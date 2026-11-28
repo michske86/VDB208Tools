@@ -34,6 +34,12 @@ window.addEventListener("DOMContentLoaded",() => {
     {title:"Klantbeleving",ids:["nps"]}
   ];
   const chartKeys = ["omzet","life","dsp","nps"].filter(key=>months.some(month=>data.month(store,key,month).value!==null));
+  const badgeFiles = new Set(["bert","foeke","freek","jonathan","myron","rodrick"]);
+  const sellers = [...(window.DIESTROYERS_VERKOPERS||[]),...(data.config.verkopers||[])];
+  const badges = new Map(sellers.map(row=>[
+    String(row.PersoneelsNr||row.personeelsNr||""),
+    String(row.Avatar||row.avatar||"").toLowerCase().replace(/\.png$/,"")
+  ]).filter(([,name])=>badgeFiles.has(name)));
 
   function winners(def) {
     const usesSample = def.type==="ratio" || def.id==="nps";
@@ -55,8 +61,13 @@ window.addEventListener("DOMContentLoaded",() => {
     });
     const first = leaders[0].person;
     const href = "home.html#resultaten?"+new URLSearchParams({verkoper:first.id,kpi:key,periode:cutoff,termijn:"jaar"});
-    return `<article class="yr-award"><span class="yr-award-label">${esc(def.label)}</span>
-      <strong>${esc(names)}</strong><span class="yr-award-number">${esc(format(score,def))}</span>
+    return `<article class="yr-award"><div class="yr-award-badges" aria-hidden="true">${leaders.map(({person})=>{
+        const name=badges.get(person.id);
+        return name?`<img src="assets/jaarreview/${name}.webp" width="300" height="300" alt="" loading="lazy">`
+          : `<span>${esc(person.name.slice(0,1))}</span>`;
+      }).join("")}</div>
+      <span class="yr-award-label">${esc(def.label)}</span><strong>${esc(names)}</strong>
+      <span class="yr-award-number">${esc(format(score,def))}</span>
       ${evidence.map(line=>`<p>${esc(line)}</p>`).join("")}
       ${leaders.length===1?`<a href="${esc(href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`;
   }
@@ -122,6 +133,8 @@ window.addEventListener("DOMContentLoaded",() => {
   let chartKey=chartKeys[0];
   const totalCards = [["omzet","Omzet"],["life","Life"],["nps","Winkel-NPS"]].filter(([key])=>annual[key].value!==null);
   const survey = data.nps.store?.ytd?.[cutoff];
+  const tape = [`${store.name} ${store.id}`,annual.life.value>0?`${count(annual.life.value)} Life`:null,
+    survey?.promoters>0?`${count(survey.promoters)} promotoren`:null,`A Year In Review ${year}`].filter(Boolean);
   const recordCards = achievements();
   const feedbackHref = "home.html#nps?"+new URLSearchParams({termijn:"jaar",periode:cutoff,onderdeel:"nps",reactietype:"promoters",reacties:"1"});
   const date = window.DIESTROYERS_IMPORT_STATUS?.omzetTot;
@@ -131,23 +144,27 @@ window.addEventListener("DOMContentLoaded",() => {
     <section class="yr-hero" aria-labelledby="yr-title">
       <div class="yr-wrap yr-hero-layout">
         <div class="yr-hero-copy">
-          <p class="yr-overline">${esc(store.name)} <span></span> ${esc(year)}</p>
+          <p class="yr-overline">Shop ${esc(store.id)} <span></span> ${esc(store.name)} <span></span> ${esc(year)}</p>
           <h1 id="yr-title" aria-label="Diestroyers: A Year In Review"><span>Diestroyers<span aria-hidden="true">:</span></span><strong>A YEAR<br>IN REVIEW<span aria-hidden="true">.</span></strong></h1>
           <p class="yr-period">${esc(rangeLabel)}${open?" · lopende maand inbegrepen":""}</p>
           <div class="yr-hero-actions"><a class="yr-button" href="#team">Ontdek het jaar <span aria-hidden="true">↓</span></a>
-            ${years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}</div>
+            ${years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}
+            <button type="button" class="yr-motion" id="yr-motion" aria-pressed="false">Beweging</button></div>
         </div>
         <div class="yr-hero-art" aria-hidden="true">
-          <div class="yr-orbit one"></div><div class="yr-orbit two"></div><div class="yr-orbit three"></div>
-          <div class="yr-disc"><div class="yr-disc-lines"></div><span>${esc(year.slice(0,2))}<br>${esc(year.slice(2))}</span></div>
-          <div class="yr-star first">✦</div><div class="yr-star second">✦</div><div class="yr-star third">✧</div>
+          <span class="yr-year-mark">${esc(year)}</span>
+          <div class="yr-stadium-light"></div>
+          <img class="yr-crew-logo" src="assets/jaarreview/diestroyers-logo.webp" width="700" height="700" alt="" fetchpriority="high">
+          <span class="yr-stamp">TEAM<br><strong>${esc(store.name)}</strong></span>
+          ${Array.from({length:14},(_,i)=>`<i class="yr-spark" style="--x:${(i*37+8)%96}%;--y:${(i*27+3)%94}%;--delay:${(i%7)*-.4}s;--r:${i*31}deg"></i>`).join("")}
         </div>
       </div>
     </section>
+    <div class="yr-tape" aria-hidden="true"><div>${[0,1].map(()=>`<span>${[...tape,...tape].map(text=>`<b>${esc(text)} <i>✦</i></b>`).join("")}</span>`).join("")}</div></div>
     <section class="yr-team" id="team" aria-labelledby="yr-team-title">
       <div class="yr-wrap">
         <h2 id="yr-team-title">Het jaar <em>in cijfers.</em></h2>
-        ${totalCards.length?`<div class="yr-totals">${totalCards.map(([key,label])=>`<article>
+        ${totalCards.length?`<div class="yr-totals yr-reveal">${totalCards.map(([key,label])=>`<article>
           <h3>${label}</h3><strong>${esc(format(annual[key].value,data.byId[key]))}</strong>
           <p>${key==="nps" && annual[key].count!=null?`${count(annual[key].count)} enquêtes`:
             `${annual[key].coverage} van ${annual[key].total} maanden met cijfers`}</p></article>`).join("")}</div>`:""}
@@ -159,9 +176,9 @@ window.addEventListener("DOMContentLoaded",() => {
         </section>`:""}
       </div>
     </section>
-    ${recordCards.length?`<section class="yr-records" aria-labelledby="yr-records-title">
+    ${recordCards.length?`<section class="yr-records" id="momenten" aria-labelledby="yr-records-title">
       <div class="yr-wrap"><h2 id="yr-records-title">Momenten die <em>blijven hangen.</em></h2>
-        <div class="yr-record-grid">${recordCards.map(item=>`<article><span aria-hidden="true">✦</span><h3>${esc(item.title)}</h3>
+        <div class="yr-record-grid yr-reveal">${recordCards.map(item=>`<article><span aria-hidden="true">✦</span><h3>${esc(item.title)}</h3>
           <strong>${esc(item.value)}</strong><p>${esc(item.description)}</p></article>`).join("")}</div>
       </div>
     </section>`:""}
@@ -171,6 +188,10 @@ window.addEventListener("DOMContentLoaded",() => {
         <div class="yr-controls" role="group" aria-label="Groep uitblinkers">${teams.map((team,index)=>`<button type="button" data-team="${index}"
           aria-controls="yr-awards" aria-pressed="${index===1}">${team.title}</button>`).join("")}</div>
         <div class="yr-awards" id="yr-awards"></div>
+        <div class="yr-awards-controls" id="yr-awards-controls" role="group" aria-label="Blader door de uitblinkers" hidden>
+          <button type="button" data-award-step="-1" aria-label="Vorige uitblinker">←</button><span id="yr-award-position" aria-live="polite"></span>
+          <button type="button" data-award-step="1" aria-label="Volgende uitblinker">→</button>
+        </div>
         <p class="yr-method">Voor ratio’s en NPS tellen minimaal ${review.minimumChances*3} geregistreerde kansen of enquêtes. De kaartjes vermelden hoeveel maanden meetellen.</p>
       </div>
     </section>
@@ -179,16 +200,18 @@ window.addEventListener("DOMContentLoaded",() => {
         <div><h2 id="yr-customers-title">In hun <em>eigen woorden.</em></h2>
           ${survey?.promoters>0?`<p class="yr-intro"><strong>${count(survey.promoters)}</strong> van ${count(survey.cards)} enquêtes gaven ons 9 of 10 op 10.</p>`:""}
           <a class="yr-text-link" href="${esc(feedbackHref)}">Lees alle promotorreacties <span aria-hidden="true">↗</span></a></div>
-        <div class="yr-quotes">${quotes.length?`<div id="yr-quote" aria-live="polite"></div>
+        <div class="yr-quotes yr-reveal">${quotes.length?`<div id="yr-quote" aria-live="polite"></div>
           ${quotes.length>1?`<div class="yr-quote-controls"><button type="button" data-quote="-1" aria-label="Vorige reactie">←</button>
           <span id="yr-quote-position"></span><button type="button" data-quote="1" aria-label="Volgende reactie">→</button></div>`:""}`:
             "<p>Voor deze periode zijn er geen korte promotorreacties in de selectie.</p>"}</div>
       </div>
     </section>
-    <footer class="yr-end"><div class="yr-wrap"><span aria-hidden="true">✦</span><h2>Bedankt, team <em>${esc(store.name)}.</em></h2>
-      <a class="yr-button" href="home.html">Terug naar het Scoreblad <span aria-hidden="true">↗</span></a>
+    <footer class="yr-end"><div class="yr-wrap yr-reveal"><span aria-hidden="true">✦</span><h2>Bedankt, team <em>${esc(store.name)}.</em></h2>
+      <div class="yr-end-actions"><button class="yr-button" type="button" id="yr-applause">Geef het team applaus <span aria-hidden="true">✦</span></button>
+      <a class="yr-button secondary" href="home.html">Terug naar het Scoreblad <span aria-hidden="true">↗</span></a></div>
+      <p id="yr-applause-status" role="status"></p>
       <p>Gebaseerd op de gepubliceerde resultaten en enquêtes van ${esc(rangeLabel.toLowerCase())}.${peildatum?" "+esc(peildatum)+".":""}</p>
-    </div></footer>`;
+    </div><div class="yr-confetti" aria-hidden="true"></div></footer>`;
 
   function drawChart() {
     const def = data.byId[chartKey];
@@ -223,20 +246,45 @@ window.addEventListener("DOMContentLoaded",() => {
   }
   function showTeam(index) {
     const team = teams[index];
-    document.getElementById("yr-awards").innerHTML = team.ids.map(awardCard).join("") ||
+    const deck = document.getElementById("yr-awards");
+    deck.innerHTML = team.ids.map(awardCard).join("") ||
       '<p class="yr-method">Voor deze editie zijn er geen uitblinkers binnen deze meetbasis.</p>';
+    deck.scrollLeft = 0;
+    const multiple = deck.querySelectorAll(".yr-award").length>1;
+    deck.classList.toggle("yr-swipe",multiple);
+    document.getElementById("yr-awards-controls").hidden = !multiple;
+    syncAwards();
     for (const button of root.querySelectorAll("[data-team]")) button.setAttribute("aria-pressed",String(Number(button.dataset.team)===index));
+  }
+  function awardIndex(deck,cards) {
+    let selected=0;
+    for (let i=1;i<cards.length;i++) {
+      if (Math.abs(cards[i].offsetLeft-deck.scrollLeft)<Math.abs(cards[selected].offsetLeft-deck.scrollLeft)) selected=i;
+    }
+    return selected;
+  }
+  function syncAwards() {
+    const deck = document.getElementById("yr-awards");
+    const cards = deck.querySelectorAll(".yr-award");
+    if (cards.length<2) return;
+    const index = awardIndex(deck,cards);
+    const label = document.getElementById("yr-award-position");
+    const position = `${index+1} / ${cards.length}`;
+    if (label.textContent!==position) label.textContent=position;
+    root.querySelector('[data-award-step="-1"]').disabled=index===0;
+    root.querySelector('[data-award-step="1"]').disabled=index===cards.length-1;
   }
   function showQuote() {
     const row = quotes[quoteIndex];
-    document.getElementById("yr-quote").innerHTML = `<span class="yr-quote-score">${esc(row.score)}/10 · Promotor</span>
+    document.getElementById("yr-quote").innerHTML = `<div class="yr-quote-card"><span class="yr-quote-score">${esc(row.score)}/10 · Promotor</span>
       <figure><blockquote>“${esc(row.comment)}”</blockquote><figcaption>${esc(data.monthLabel(row.period))}
-      ${row.sellerName?` · over ${esc(row.sellerName)}`:""}</figcaption></figure>`;
+      ${row.sellerName?` · over ${esc(row.sellerName)}`:""}</figcaption></figure></div>`;
     const position = document.getElementById("yr-quote-position");
     if (position) position.textContent = `${quoteIndex+1} / ${quotes.length}`;
   }
   if (chartKey) drawChart();
   showTeam(1);
+  document.getElementById("yr-awards").addEventListener("scroll",syncAwards,{passive:true});
   if (quotes.length) showQuote();
 
   root.addEventListener("click",event=>{
@@ -249,6 +297,12 @@ window.addEventListener("DOMContentLoaded",() => {
     }
     if (button.dataset.month!==undefined) showMonth(Number(button.dataset.month));
     if (button.dataset.team!==undefined) showTeam(Number(button.dataset.team));
+    if (button.dataset.awardStep) {
+      const deck = document.getElementById("yr-awards");
+      const cards = deck.querySelectorAll(".yr-award");
+      const index = awardIndex(deck,cards)+Number(button.dataset.awardStep);
+      if (cards[index]) deck.scrollTo({left:cards[index].offsetLeft,behavior:document.body.classList.contains("yr-still")?"auto":"smooth"});
+    }
     if (button.dataset.quote) {
       quoteIndex=(quoteIndex+Number(button.dataset.quote)+quotes.length)%quotes.length;
       showQuote();
@@ -257,12 +311,59 @@ window.addEventListener("DOMContentLoaded",() => {
   document.getElementById("yr-edition")?.addEventListener("change",event=>{
     location.href="jaarreview.html?"+new URLSearchParams({jaar:event.target.value});
   });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = document.getElementById("yr-motion");
+  let manuallyPaused = false;
+  function updateMotion() {
+    const enabled = !reduce.matches && !manuallyPaused;
+    document.body.classList.toggle("yr-still",!enabled);
+    motion.setAttribute("aria-pressed",String(enabled));
+    motion.disabled = reduce.matches;
+    motion.title = reduce.matches ? "Beweging beperkt volgens je toestelinstellingen" : "";
+    if (!enabled) root.querySelector(".yr-confetti").replaceChildren();
+  }
+  motion.addEventListener("click",()=>{manuallyPaused=!manuallyPaused;updateMotion();});
+  reduce.addEventListener("change",updateMotion);
+  updateMotion();
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries=>{
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("yr-in-view");
+        observer.unobserve(entry.target);
+      }
+    },{threshold:.17});
+    for (const element of root.querySelectorAll(".yr-reveal")) observer.observe(element);
+  }
+  let applauseTimer;
+  document.getElementById("yr-applause").addEventListener("click",()=>{
+    document.getElementById("yr-applause-status").textContent = "Applaus voor heel team "+store.name+"!";
+    if (document.body.classList.contains("yr-still")) return;
+    const layer = root.querySelector(".yr-confetti");
+    layer.innerHTML = Array.from({length:26},(_,index)=>{
+      const direction=index/26*2*Math.PI;
+      const distance=120+(index*37%220);
+      return `<i style="--tx:${Math.round(Math.cos(direction)*distance)}px;--ty:${Math.round(Math.sin(direction)*distance)-80}px;--spin:${(index*31)%480+100}deg"></i>`;
+    }).join("");
+    clearTimeout(applauseTimer);
+    applauseTimer=setTimeout(()=>{layer.replaceChildren();},1000);
+  });
   const progress = document.querySelector(".yr-scroll-progress");
+  const nav = [...document.querySelectorAll(".yr-top nav a")].filter(link=>{
+    const exists = Boolean(document.querySelector(link.hash));
+    link.hidden = !exists;
+    return exists;
+  });
   const updateProgress = ()=>{
     const distance=document.documentElement.scrollHeight-window.innerHeight;
     progress.style.transform=`scaleX(${distance>0?Math.min(1,Math.max(0,scrollY/distance)):0})`;
+    const current = nav.findLast(link=>document.querySelector(link.hash).getBoundingClientRect().top<110) || nav[0];
+    for (const link of nav) {
+      if (link===current) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    }
   };
   window.addEventListener("scroll",updateProgress,{passive:true});
-  window.addEventListener("resize",updateProgress);
+  window.addEventListener("resize",()=>{updateProgress();syncAwards();});
   updateProgress();
 },{once:true});
