@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-11-28T15:07:46.975Z",
+  "version": "2026-11-28T15:08:18.094Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -3441,7 +3441,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "Naam": "Bert",
       "ShopNr": "208",
       "OmzetTarget": 75000,
-      "LifeTarget": 6,
+      "LifeTarget": 5,
       "InsuranceTargetPct": 13,
       "AboTargetPct": 12,
       "DSPTargetPct": 45,
