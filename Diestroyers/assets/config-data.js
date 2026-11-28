@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-11-28T16:05:32.451Z",
+  "version": "2026-11-28T17:32:58.233Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -4235,5 +4235,12 @@ window.DIESTROYERS_CONFIG_DATA = {
       "NPSTarget": 65
     }
   ],
-  "archiefVersie": "2026-11-28T06:40:26.380Z"
+  "archiefVersie": "2026-11-28T06:40:26.380Z",
+  "carouselDisabled": [
+    "Teams.png",
+    "AEGIciParis011026.301126.png",
+    "Electrolux011026.311226.png",
+    "ProximusNovember2026.png",
+    "LifeNovember2026.png"
+  ]
 };
