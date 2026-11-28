@@ -180,6 +180,12 @@ main h2 em { font-style: normal; }
 .yr-timeline-moment strong { display: block; margin-top: .16rem; color: var(--moment-accent); font: 800 clamp(1.7rem,3.6vw,3.15rem)/.95 var(--display);
   font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .yr-timeline-moment p { margin-top: .55rem; max-width: 58ch; color: #f6eee3; font-size: .91rem; line-height: 1.46; }
+.yr-timeline-moment[data-kind="team"] { --moment-accent: #ff778a;
+  background: linear-gradient(135deg,transparent 63%,#92152f85 63% 71%,transparent 71% 77%,#ff516833 77% 80%,transparent 80%),
+    radial-gradient(ellipse at 24% 12%,#5d1626,transparent 80%),#201518; }
+.yr-timeline-moment[data-kind="team"] h4 { font: 800 clamp(1.45rem,2.7vw,2.15rem)/1 var(--display); }
+.yr-timeline-portraits { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .56rem; }
+.yr-timeline-portraits img { width: clamp(4.7rem,8vw,6.5rem); height: auto; object-fit: contain; filter: drop-shadow(0 .17rem .16rem #080609a0); }
 
 .yr-leaders { color: var(--paper); background: radial-gradient(ellipse at 96% 7%,#4b1018,transparent 68%),var(--night); }
 .yr-leaders h2 em { color: #ff6168; }

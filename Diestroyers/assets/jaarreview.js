@@ -43,6 +43,11 @@ window.addEventListener("DOMContentLoaded",() => {
   const open = cutoff===activeMonth;
   const rangeLabel = "Januari t.e.m. "+data.monthLabel(cutoff);
   const markedMonth = month => data.monthLabel(month)+(month===activeMonth?" · lopende maand":"");
+  const teamJoins = new Map([
+    ["2026-06",["Michiel"]],
+    ["2026-09",["Jonathan","Foeke"]],
+    ["2026-10",["Freek","Rodrick"]]
+  ]);
   const qualities = ["insurance","abonnementen","dsp","spg","srp","link","buyway","leaders"];
   const customerAwards = new Map([
     ["cards",{label:"Meeste kaartjes",unit:"kaartjes"}],
@@ -340,6 +345,11 @@ window.addEventListener("DOMContentLoaded",() => {
     }
     return months.flatMap(month=>{
       const moments=[...milestones.get(month),...days.get(month)];
+      const people=teamJoins.get(month);
+      if (people) {
+        const verb=people.length===1?"vervoegde":"vervoegden";
+        moments.push({kind:"team",people,title:`${people.join(" en ")} ${verb} het team`});
+      }
       for (const record of records.get(month)) {
         const milestone=moments.find(moment=>moment.key===record.key);
         if (milestone) milestone.description+=" "+record.description;
@@ -448,7 +458,9 @@ window.addEventListener("DOMContentLoaded",() => {
         <ol class="yr-timeline" aria-label="Memorabele momenten op volgorde">${timeline.map(({month,moments})=>`<li>
           <h3><time datetime="${month}">${esc(monthName.format(monthDate(month)))}${month===activeMonth?" · lopend":""}</time></h3>
           <div class="yr-timeline-moments">${moments.map(item=>`<article class="yr-timeline-moment" data-kind="${item.kind}">
-            <h4>${esc(item.title)}</h4><strong>${esc(item.value)}</strong><p>${esc(item.description)}</p>
+            ${item.people?`<div class="yr-timeline-portraits" aria-hidden="true">${item.people.map(name=>
+              `<img src="assets/jaarreview/${esc(name.toLowerCase())}.webp" width="300" height="300" alt="" loading="lazy">`).join("")}</div>`:""}
+            <h4>${esc(item.title)}</h4>${item.value?`<strong>${esc(item.value)}</strong>`:""}${item.description?`<p>${esc(item.description)}</p>`:""}
           </article>`).join("")}</div>
         </li>`).join("")}</ol>
       </div>
