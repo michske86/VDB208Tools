@@ -1,5 +1,5 @@
 .awardSlide {
-  position:absolute; inset:0; z-index:8; padding:54px 72px 70px;
+  position:absolute; inset:0; z-index:8; padding:28px 72px 70px;
   color:#fff8f5; font:600 30px Bahnschrift,Rajdhani,Arial,sans-serif;
   background:radial-gradient(ellipse at 22% 42%,#29090d 0,#12090b 37%,transparent 61%),linear-gradient(125deg,#110b0d,#090809 58%,#130b0e);
   opacity:0; visibility:hidden; pointer-events:none;
@@ -8,15 +8,9 @@
 .awardMode .awardSlide {
   opacity:1; visibility:visible; pointer-events:auto; transition:opacity .55s ease;
 }
-.awardHeader {
-  display:flex; align-items:flex-end; justify-content:space-between;
-  padding-bottom:25px; border-bottom:1px solid #5a3238;
-}
-.awardHeader h1 { margin:0; font-size:81px; line-height:.96; letter-spacing:-2.5px; text-transform:uppercase; }
-.awardHeader h1 span { color:#ff5358; }
-.awardSeason { padding-bottom:3px; color:#e5cdd1; font-size:30px; letter-spacing:1.5px; text-transform:uppercase; }
-.awardSeason b { color:#fff8f5; }
-.awardBody { display:grid; grid-template-columns:400px minmax(0,1fr); gap:26px; height:767px; margin-top:24px; }
+.awardHeader { margin-inline:-44px; font-family:Rajdhani,Arial,sans-serif; }
+.awardHeader h1 { margin-bottom:0; }
+.awardBody { display:grid; grid-template-columns:400px minmax(0,1fr); gap:26px; height:767px; margin-top:16px; }
 .awardHero {
   position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end;
   overflow:hidden; border:1px solid #512a31; border-radius:12px;
@@ -116,10 +110,11 @@
 .awardRowsCompact .awardSeller img { width:37px; height:37px; }
 .awardRowsCompact .awardScore { font-size:33px; }
 .awardFooter {
-  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; min-height:61px;
-  color:#e4d2d6; font-size:21px;
+  display:flex; justify-content:space-between; align-items:center; gap:24px; min-height:61px;
+  color:#e4d2d6; font-size:18px;
 }
-.awardLegend { display:flex; align-items:center; gap:17px; }
+.awardLegend { display:flex; align-items:center; gap:14px; }
 .awardLegend span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-.awardMissing { justify-self:end; font-size:18px; white-space:nowrap; }
+.awardLegend .awardPoints { min-width:24px; font-size:14px; }
+.awardFootNotes { display:grid; gap:4px; text-align:right; }
 .awardEmpty { margin:auto; color:#e4d2d6; font-size:28px; }

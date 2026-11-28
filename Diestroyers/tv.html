@@ -633,7 +633,7 @@
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/incentive-tv.js"></script>
   <link rel="stylesheet" href="assets/december-tv.css?v=8">
-  <link rel="stylesheet" href="assets/diestroyers-award.css?v=2">
+  <link rel="stylesheet" href="assets/diestroyers-award.css?v=3">
   <script src="assets/december-incentive.js?v=4"></script>
   <script src="assets/december-gate-motion.js?v=1"></script>
   <script src="assets/december-tv.js?v=8"></script>
@@ -705,9 +705,12 @@
     </section>
 
     <section class="awardSlide" id="awardSlide" aria-labelledby="awardTitle">
-      <header class="awardHeader">
-        <h1 id="awardTitle">The Diestroyers <span>Award</span></h1>
-        <div class="awardSeason">Big 7 <b id="awardPeriod"></b></div>
+      <header class="kpiServiceHeader awardHeader">
+        <div>
+          <div class="kpiServiceLabel">Big 7</div>
+          <h1 class="kpiServiceName" id="awardTitle">The Diestroyers Award</h1>
+        </div>
+        <div class="kpiTargetPeriods" id="awardPeriod"></div>
       </header>
       <div class="awardBody">
         <div class="awardHero">
@@ -731,8 +734,10 @@
           <span><b class="awardPoints awardYellow">1</b> 90–&lt;100%</span>
           <span><b class="awardPoints awardRed">0</b> &lt;90%</span>
         </div>
-        <span>Bij gelijke totaalscore beslist het aantal geschreven Life-stuks.</span>
-        <span class="awardMissing" id="awardMissing" hidden>— = geen scorebare cijfers</span>
+        <div class="awardFootNotes">
+          <span>Bij gelijke totaalscore beslist het aantal geschreven Life-stuks.</span>
+          <span id="awardMissing" hidden>— = geen scorebare cijfers</span>
+        </div>
       </footer>
     </section>
 
@@ -1378,7 +1383,7 @@
       const tied=(a,b)=>Boolean(b&&a.score===b.score&&a.life===b.life);
       const leaders=entries[0]?.score!=null?entries.filter(entry=>tied(entry,entries[0])):[];
       const winner=leaders[0];
-      document.getElementById('awardPeriod').textContent=`· Jaarstand ${yearPeriod.slice(0,4)} (YTD)`;
+      document.getElementById('awardPeriod').textContent=`YTD · ${yearPeriod.slice(0,4)}`;
       document.getElementById('awardWinner').innerHTML=leaders.length===1
         ? `${awardAvatar(winner.name)}<div><small>Huidige winnaar</small><strong>${esc(winner.name)}</strong></div>`
         : leaders.length>1
