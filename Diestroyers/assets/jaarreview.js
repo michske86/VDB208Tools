@@ -214,8 +214,7 @@ window.addEventListener("DOMContentLoaded",() => {
     const amount=key==="omzet"?currency.format(Math.abs(delta)):count(Math.abs(delta))+unit;
     return {delta,amount,month:monthName.format(monthDate(months[index-1]))};
   }
-  function momentStory(item,month) {
-    const {key,row,label,record,place,highest}=item;
+  function recordStory({key,row,label,tied}) {
     const def=data.byId[key];
     const value=format(row.value,def);
     let story;
@@ -224,14 +223,9 @@ window.addEventListener("DOMContentLoaded",() => {
     else if (key==="life") story=`${count(row.value)} Life-verkopen op de teller. Dat is wat het team deze maand samen voor elkaar kreeg.`;
     else if (key==="omzet") story=`Het team zette ${value} omzet neer. Een stevige bijdrage aan de jaarstand.`;
     else story=`Op ${label} zette het team deze maand ${value} neer.`;
-    if (month===activeMonth) {
-      return story+(row.value>highest && Number.isFinite(highest)
-        ?" Daarmee ligt de tussenstand al boven de beste afgesloten maand.":" De maand loopt nog.");
-    }
-    if (record) return story+" Daarmee zetten we voor deze KPI onze beste afgesloten maand van het jaar neer.";
-    if (place===2) return story+" Slechts één afgesloten maand scoorde dit jaar nog hoger op deze KPI.";
-    if (place===3) return story+" Slechts twee afgesloten maanden scoorden dit jaar nog hoger op deze KPI.";
-    return story;
+    return story+(tied
+      ?" Daarmee evenaart deze maand het beste resultaat van het jaar voor deze KPI."
+      :" Daarmee zetten we voor deze KPI onze beste afgesloten maand van het jaar neer.");
   }
   function qualifiesForTimeline(key,row) {
     if (row.value===null) return false;
@@ -262,10 +256,9 @@ window.addEventListener("DOMContentLoaded",() => {
         card:(threshold,month,index,previous)=>{
           const day=String(perfectScores[index][threshold-previous-1]?.dateIso || "").slice(0,10);
           const date=new Date(day+"T00:00:00Z");
-          const when=day.startsWith(month+"-") && Number.isFinite(date.getTime())
-            ? "Op "+dayName.format(date)
-            : "In "+monthName.format(monthDate(month));
-          return {title:"Perfecte klantenscores",value:`${count(threshold)} × 10/10`,
+          const exactDate=day.startsWith(month+"-") && Number.isFinite(date.getTime());
+          const when=exactDate?"Op "+dayName.format(date):"In "+monthName.format(monthDate(month));
+          return {day:exactDate?day:null,title:"Perfecte klantenscores",value:`${count(threshold)} × 10/10`,
             description:`${when} kregen we onze ${count(threshold)}ste 10/10-score van ${year} binnen.`};
         }},
       {thresholds:[100,200,300,400,500],amount:index=>readings.get("life")[index].count,
@@ -302,7 +295,7 @@ window.addEventListener("DOMContentLoaded",() => {
     if (topDay?.[1]>1) {
       const [day,tens]=topDay;
       highlights.get(day.slice(0,7)).push({
-        title:"De ene 10 na de andere",value:`${count(tens)} × 10/10`,
+        day,title:"De ene 10 na de andere",value:`${count(tens)} × 10/10`,
         description:`Op ${dayName.format(new Date(day+"T00:00:00Z"))} kwamen op één dag ${count(tens)} enquêtes met een 10/10 binnen.`
       });
     }
@@ -313,7 +306,7 @@ window.addEventListener("DOMContentLoaded",() => {
       const [best,runnerUp]=days;
       if (!runnerUp || best.omzet<2*runnerUp.omzet) continue;
       highlights.get(month).push({
-        title:"Een uitzonderlijke omzetdag",value:currency.format(best.omzet),
+        day:best.datum,title:"Een uitzonderlijke omzetdag",value:currency.format(best.omzet),
         description:`Op ${dayName.format(new Date(best.datum+"T00:00:00Z"))} draaiden we ${currency.format(best.omzet)} omzet. Dat was minstens het dubbele van de eerstvolgende gepubliceerde omzetdag in de ranglijst van die maand.`
       });
     }
@@ -323,36 +316,27 @@ window.addEventListener("DOMContentLoaded",() => {
     const perfectScores=perfectScoreMonths();
     const milestones=milestonesByMonth(perfectScores);
     const days=unusualDays(perfectScores);
-    const benchmarks=timelineMetrics.map(({key,label,best})=>{
+    const records=timelineMetrics.flatMap(({key,label,best})=>{
       const rows=readings.get(key);
-      const closed=rows.filter((row,index)=>months[index]<activeMonth && qualifiesForTimeline(key,row)).map(row=>row.value);
-      return {key,label,best,rows,closed,highest:Math.max(...closed)};
+      const closed=rows.filter((row,index)=>months[index]<activeMonth && qualifiesForTimeline(key,row));
+      if (closed.length<2) return [];
+      const highest=Math.max(...closed.map(row=>row.value));
+      if (highest<=0) return [];
+      return [{key,label,best,rows,highest,tied:closed.filter(row=>row.value===highest).length>1}];
     });
-    const appearances=new Map();
     return months.flatMap((month,index)=>{
-      const candidates=benchmarks.filter(({key,rows})=>qualifiesForTimeline(key,rows[index]))
-        .map(({key,label,best,rows,closed,highest})=>{
-          const row=rows[index];
-          const below=closed.filter(value=>value<row.value).length;
-          const equal=closed.filter(value=>value===row.value).length;
-          const rank=closed.length>1?(below+equal/2)/closed.length:.5;
-          const place=closed.length-below-equal+1;
-          const record=month<activeMonth && closed.length>1 && row.value>0 && place===1;
-          const recordAbove100=record && isRate(data.byId[key]) && row.value>100;
-          return {key,label,best,row,rank,place:closed.length>3?place:null,record,highest,recordAbove100};
-        });
-      // Use variety to break ties between similarly strong results.
-      candidates.sort((a,b)=>Number(b.recordAbove100)-Number(a.recordAbove100) || Number(b.record)-Number(a.record) ||
-        Math.floor(b.rank*10)-Math.floor(a.rank*10)
-        || (appearances.get(a.key)||0)-(appearances.get(b.key)||0) || b.rank-a.rank);
-      const nps=readings.get("nps")[index];
-      const item=candidates[0] || (nps.value!==null && nps.count>0 ? {key:"nps",label:"Winkel-NPS",row:nps} : null);
       const moments=[...milestones.get(month),...days.get(month)];
-      if (item && (item.record || (item.place>0 && item.place<=3) || !moments.length)) {
-        const {key,row}=item;
-        appearances.set(key,(appearances.get(key)||0)+1);
-        const value=format(row.value,data.byId[key])+(key==="life"?" stuks":"");
-        moments.unshift({title:item.record?item.best:item.label,value,description:momentStory(item,month)});
+      const undated=month+"-99";
+      moments.sort((a,b)=>(a.day || undated).localeCompare(b.day || undated));
+      if (month<activeMonth) {
+        const candidates=records.filter(({key,rows,highest})=>rows[index].value===highest && qualifiesForTimeline(key,rows[index]));
+        const item=candidates.find(({key,highest})=>isRate(data.byId[key]) && highest>100) || candidates[0];
+        if (item) {
+          const {key,best,rows}=item;
+          const row=rows[index];
+          const value=format(row.value,data.byId[key])+(key==="life"?" stuks":"");
+          moments.push({title:best,value,description:recordStory({...item,row})});
+        }
       }
       return moments.length?[{month,moments}]:[];
     });
@@ -451,7 +435,7 @@ window.addEventListener("DOMContentLoaded",() => {
     </section>
     ${timeline.length?`<section class="yr-records" id="momenten" aria-labelledby="yr-records-title">
       <div class="yr-wrap"><h2 id="yr-records-title">Momenten die <em>blijven hangen.</em></h2>
-        <ol class="yr-timeline" aria-label="Momenten per maand">${timeline.map(({month,moments})=>`<li>
+        <ol class="yr-timeline" aria-label="Memorabele momenten op volgorde">${timeline.map(({month,moments})=>`<li>
           <h3><time datetime="${month}">${esc(monthName.format(monthDate(month)))}${month===activeMonth?" · lopend":""}</time></h3>
           <div class="yr-timeline-moments">${moments.map(item=>`<article class="yr-timeline-moment">
             <h4>${esc(item.title)}</h4><strong>${esc(item.value)}</strong><p>${esc(item.description)}</p>
