@@ -878,8 +878,10 @@
     const verkopers = Array.isArray(window.DIESTROYERS_VERKOPERS) ? window.DIESTROYERS_VERKOPERS : [];
     const incentives = Array.isArray(window.DIESTROYERS_INCENTIVES) ? window.DIESTROYERS_INCENTIVES : [];
     const agenda = Array.isArray(window.DIESTROYERS_AGENDA) ? window.DIESTROYERS_AGENDA : [];
-    const carouselImages = Array.isArray(window.DIESTROYERS_CAROUSEL) ? window.DIESTROYERS_CAROUSEL.filter(Boolean) : [];
     const adminConfig = window.DIESTROYERS_CONFIG_DATA || {};
+    const carouselDisabled = new Set(Array.isArray(adminConfig.carouselDisabled) ? adminConfig.carouselDisabled : []);
+    const carouselImages = (Array.isArray(window.DIESTROYERS_CAROUSEL) ? window.DIESTROYERS_CAROUSEL : [])
+      .filter(file=>typeof file==='string').map(file=>file.trim()).filter(file=>file && !carouselDisabled.has(file));
     const incentiveData=window.DIESTROYERS_TV_INCENTIVES;
     const incentiveRenderer=window.DIESTROYERS_TV_INCENTIVE_SLIDE;
     const tvIncentives=incentiveData&&incentiveRenderer&&Array.isArray(adminConfig.tvIncentives)

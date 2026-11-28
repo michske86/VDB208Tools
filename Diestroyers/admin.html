@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/scoreblad.css?v=16">
+  <link rel="stylesheet" href="assets/scoreblad.css?v=17">
 </head>
 <body class="scoreblad">
   <div id="adminApp" inert>
@@ -37,6 +37,7 @@
           <option value="resultaten">Resultaten aanpassen</option>
           <option value="archief">Archief</option>
           <option value="datakwaliteit">Datakwaliteit</option>
+          <option value="carousel">Carrousel</option>
           <option value="tv-incentives">Incentives</option>
           <option value="validatie">Validatie</option>
         </select>
@@ -114,6 +115,11 @@
           </div></div>
         </details>
       </section>
+      <section id="carousel" class="admin-section" hidden aria-labelledby="carouselTitle">
+        <h2 id="carouselTitle">TV-carrousel</h2>
+        <p class="score-muted">Vink aan welke afbeeldingen op de TV mogen verschijnen en sla je wijzigingen op.</p>
+        <div id="carouselImages"></div>
+      </section>
       <section id="tv-incentives" class="admin-section" hidden>
         <h2>TV-incentives</h2>
         <p class="score-muted">Gebruik volledige kalendermaanden. Actief bepaalt of de incentive op de TV verschijnt.</p>
@@ -178,6 +184,6 @@
   <script src="assets/resultaat-correcties.js?v=4"></script>
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/december-incentive.js?v=4"></script>
-  <script src="assets/admin.js?v=18"></script>
+  <script src="assets/admin.js?v=19"></script>
 </body>
 </html>

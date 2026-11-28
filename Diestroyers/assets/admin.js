@@ -592,6 +592,32 @@
     renderTargets();
   }
 
+  function renderCarousel() {
+    const container=$("carouselImages");
+    const source=window.DIESTROYERS_CAROUSEL;
+    const files=Array.isArray(source) ? [...new Set(source.filter(file=>typeof file==="string").map(file=>file.trim()).filter(Boolean))] : [];
+    const disabled=new Set(state.carouselDisabled);
+    container.innerHTML=files.length ? `<ul class="admin-records admin-carousel-list">${files.map(file=>{
+      const path=/^https?:\/\//i.test(file) || file.startsWith("assets/") ? file : "assets/carousel/"+file;
+      return `<li class="admin-record admin-carousel-item">
+        <label class="admin-checkbox"><input type="checkbox" value="${escape(file)}"${disabled.has(file)?"":" checked"}>
+          <span>${escape(file)}</span></label>
+        <a class="score-button" href="${escape(path)}" target="_blank" rel="noopener" aria-label="Bekijk ${escape(file)}">Bekijk</a>
+      </li>`;
+    }).join("")}</ul>` : '<p class="score-empty">Er staan geen afbeeldingen in de carrousel.</p>';
+  }
+
+  function changeCarousel(event) {
+    const checkbox=event.target.closest('input[type="checkbox"]');
+    if (!checkbox) return;
+    const disabled=new Set(state.carouselDisabled);
+    if (checkbox.checked) disabled.delete(checkbox.value);
+    else disabled.add(checkbox.value);
+    if (disabled.size) state.carouselDisabled=[...disabled];
+    else delete state.carouselDisabled;
+    $("saveStatus").textContent="";
+  }
+
   function showIncentives(selected = -1) {
     const container = $("tvIncentiveTable");
     const totals = monthly.monthlyCounts(window.DIESTROYERS_RESULTATEN || [],window.DIESTROYERS_HISTORIEK_MAAND || [],state.shop);
@@ -810,6 +836,7 @@
     buttons.forEach(button=>{button.disabled=true;});
     $("targetEditor").inert=true;
     $("targetCopy").inert=true;
+    $("carouselImages").inert=true;
     try {
       const token = remembered || await requestToken();
       if (!token) return;
@@ -851,6 +878,7 @@
     } finally {
       $("targetEditor").inert=false;
       $("targetCopy").inert=false;
+      $("carouselImages").inert=false;
       buttons.forEach(button=>{button.disabled=false;});
     }
   }
@@ -1043,12 +1071,14 @@
     if (editor) { updateShop(); renderTargets(); }
     if (current==="datakwaliteit") renderQuality();
     if (current==="archief") renderArchive();
+    if (current==="carousel") renderCarousel();
     if (current==="tv-incentives") { updateShop(); showIncentives(); }
     if (current==="validatie") validate();
   }
   function init() {
     state.shop ??= {shopNr:"208",naam:"Diest"};
     for (const key of ["district","verkopers","targets","tvIncentives"]) if (!Array.isArray(state[key])) state[key]=[];
+    if (!Array.isArray(state.carouselDisabled)) delete state.carouselDisabled;
     $("shopNr").value=state.shop.shopNr || "";
     $("shopName").value=state.shop.naam || "";
     $("adminShop").textContent=[state.shop.naam,state.shop.shopNr].filter(Boolean).join(" · ");
@@ -1065,6 +1095,7 @@
       state.district.push({ShopNr:"",Winkel:"",Regio:"Regio",Actief:"Ja"});
       renderRecords("district",state.district.length-1);
     };
+    $("carouselImages").onchange=changeCarousel;
     $("addTvIncentive").onclick=addIncentive;
     const date=new Date();
     const latest=(window.DIESTROYERS_RESULTATEN || [])
@@ -1095,7 +1126,8 @@
     renderRecords("verkopers");
     renderRecords("district");
     bindDecember();
-    if (new URLSearchParams(location.search).get("sectie")==="archief") $("adminSection").value="archief";
+    const section=new URLSearchParams(location.search).get("sectie");
+    if (["archief","carousel"].includes(section)) $("adminSection").value=section;
     showSection();
     showEntry();
   }
