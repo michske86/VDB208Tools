@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-11-28T16:04:31.524Z",
+  "version": "2026-11-28T16:04:39.593Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -2548,7 +2548,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2565,7 +2565,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2599,7 +2599,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2616,7 +2616,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2633,7 +2633,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2650,7 +2650,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2667,7 +2667,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2684,7 +2684,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2701,7 +2701,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2718,7 +2718,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2735,7 +2735,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2752,7 +2752,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2888,7 +2888,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2905,7 +2905,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2939,7 +2939,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2956,7 +2956,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2973,7 +2973,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -2990,7 +2990,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3007,7 +3007,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3024,7 +3024,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3041,7 +3041,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3058,7 +3058,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3075,7 +3075,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3092,7 +3092,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3228,7 +3228,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3245,7 +3245,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3279,7 +3279,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3296,7 +3296,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3313,7 +3313,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3330,7 +3330,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3347,7 +3347,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3364,7 +3364,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3381,7 +3381,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3398,7 +3398,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3415,7 +3415,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3432,7 +3432,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3568,7 +3568,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3585,7 +3585,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3619,7 +3619,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3636,7 +3636,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3653,7 +3653,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3670,7 +3670,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3687,7 +3687,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3704,7 +3704,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3721,7 +3721,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3738,7 +3738,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3755,7 +3755,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3772,7 +3772,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3908,7 +3908,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3925,7 +3925,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3959,7 +3959,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3976,7 +3976,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -3993,7 +3993,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4010,7 +4010,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4027,7 +4027,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4044,7 +4044,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4061,7 +4061,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4078,7 +4078,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4095,7 +4095,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
@@ -4112,7 +4112,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "SRPTargetPct": 24,
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
-      "MonsterTarget": 0,
+      "MonsterTarget": 2500,
       "NPSTarget": 70
     },
     {
