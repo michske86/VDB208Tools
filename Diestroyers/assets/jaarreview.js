@@ -240,7 +240,56 @@ window.addEventListener("DOMContentLoaded",() => {
     if (def.type==="ratio") return row.value>0 && row.chances>=review.minimumChances && row.count>0;
     return true;
   }
+  function perfectScoreMonths() {
+    const detailsByMonth=new Map(months.map(month=>[month,[]]));
+    for (const row of data.nps.details || []) detailsByMonth.get(row.period)?.push(row);
+    return months.map(month=>{
+      const rows=detailsByMonth.get(month);
+      const cards=data.nps.store?.month?.[month]?.cards;
+      const uniqueIds=new Set(rows.map(row=>row.id));
+      if (rows.length!==cards || uniqueIds.size!==cards || rows.some(row=>
+        !row.id || !Number.isInteger(row.score) || row.score<0 || row.score>10)) return null;
+      return rows.filter(row=>row.score===10).sort((a,b)=>String(a.dateIso).localeCompare(String(b.dateIso)));
+    });
+  }
+  function milestonesByMonth() {
+    const perfectScores=perfectScoreMonths();
+    const milestoneDate=new Intl.DateTimeFormat("nl-BE",{day:"numeric",month:"long",timeZone:"UTC"});
+    const milestoneTypes=[
+      {thresholds:[100,250,500,750,1000],amount:index=>readings.get("insurance")[index].count,
+        card:(threshold,month)=>({title:"Een mijlpaal voor Insurance",value:`${count(threshold)} polissen`,
+          description:`In ${monthName.format(monthDate(month))} schreven we onze ${count(threshold)}ste Insurance van ${year}.`})},
+      {thresholds:[100,200,300,400,500],amount:index=>perfectScores[index]?.length,
+        card:(threshold,month,index,previous)=>{
+          const day=String(perfectScores[index][threshold-previous-1]?.dateIso || "").slice(0,10);
+          const date=new Date(day+"T00:00:00Z");
+          const when=day.startsWith(month+"-") && Number.isFinite(date.getTime())
+            ? "Op "+milestoneDate.format(date)
+            : "In "+monthName.format(monthDate(month));
+          return {title:"Perfecte klantenscores",value:`${count(threshold)} × 10/10`,
+            description:`${when} kregen we onze ${count(threshold)}ste 10/10-score van ${year} binnen.`};
+        }},
+      {thresholds:[100,200,300,400,500],amount:index=>readings.get("life")[index].count,
+        card:(threshold,month)=>({title:"Een mijlpaal voor Life",value:`${count(threshold)} stuks`,
+          description:`In ${monthName.format(monthDate(month))} verkocht het team zijn ${count(threshold)}ste Life van ${year}.`})}
+    ];
+    const milestones=new Map();
+    for (const {thresholds,amount,card} of milestoneTypes) {
+      let total=0;
+      // An ordinal milestone needs an unbroken run of published counts from January.
+      for (const [index,month] of months.entries()) {
+        const value=amount(index);
+        if (!Number.isInteger(value) || value<0) break;
+        const previous=total;
+        total+=value;
+        const threshold=thresholds.findLast(point=>previous<point && point<=total);
+        if (threshold && !milestones.has(month)) milestones.set(month,card(threshold,month,index,previous));
+      }
+    }
+    return milestones;
+  }
   function monthlyHighlights() {
+    const milestones=milestonesByMonth();
     const benchmarks=timelineMetrics.map(({key,label,best})=>{
       const rows=readings.get(key);
       const closed=rows.filter((row,index)=>months[index]<activeMonth && qualifiesForTimeline(key,row)).map(row=>row.value);
@@ -256,21 +305,24 @@ window.addEventListener("DOMContentLoaded",() => {
           const rank=closed.length>1?(below+equal/2)/closed.length:.5;
           const place=closed.length-below-equal+1;
           const record=month<activeMonth && closed.length>1 && row.value>0 && place===1;
-          const milestone=record && isRate(data.byId[key]) && row.value>100;
-          return {key,label,best,row,rank,place:closed.length>3?place:null,record,highest,milestone};
+          const recordAbove100=record && isRate(data.byId[key]) && row.value>100;
+          return {key,label,best,row,rank,place:closed.length>3?place:null,record,highest,recordAbove100};
         });
       // Use variety to break ties between similarly strong results.
-      candidates.sort((a,b)=>Number(b.milestone)-Number(a.milestone) || Number(b.record)-Number(a.record) ||
+      candidates.sort((a,b)=>Number(b.recordAbove100)-Number(a.recordAbove100) || Number(b.record)-Number(a.record) ||
         Math.floor(b.rank*10)-Math.floor(a.rank*10)
         || (appearances.get(a.key)||0)-(appearances.get(b.key)||0) || b.rank-a.rank);
       const nps=readings.get("nps")[index];
       const item=candidates[0] || (nps.value!==null && nps.count>0 ? {key:"nps",label:"Winkel-NPS",row:nps} : null);
+      const milestone=milestones.get(month);
+      if (milestone && !item?.recordAbove100) return [{month,...milestone}];
       if (!item) return [];
       const {key,row}=item;
       appearances.set(key,(appearances.get(key)||0)+1);
       const def=data.byId[key];
       const value=format(row.value,def)+(key==="life"?" stuks":"");
-      return [{month,title:item.record?item.best:item.label,value,description:momentStory(item,month)}];
+      const description=[momentStory(item,month),milestone?.description].filter(Boolean).join(" ");
+      return [{month,title:item.record?item.best:item.label,value,description}];
     });
   }
   function positiveComments() {
