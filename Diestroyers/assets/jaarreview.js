@@ -73,10 +73,7 @@ window.addEventListener("DOMContentLoaded",() => {
     {label:"Kwaliteiten · Big 7",keys:big7},
     {label:"Klantbeleving",keys:["nps"]}
   ];
-  const chartReadings = new Map(chartGroups.flatMap(({keys})=>keys.map(key=>[key,readings.get(key).map(row=>
-    isRate(data.byId[key]) && (row.value<0 || row.value>100) ? {...row,value:null,count:null,chances:null,invalid:true} : row
-  )])));
-  const chartKeys = chartGroups.flatMap(({keys})=>keys).filter(key=>chartReadings.get(key).some(row=>row.value!==null));
+  const chartKeys = chartGroups.flatMap(({keys})=>keys).filter(key=>readings.get(key).some(row=>row.value!==null));
   const highlightSample = review.minimumChances*2;
   const badgeFiles = new Set(["bert","foeke","freek","jonathan","myron","rodrick"]);
   const sellers = [...(window.DIESTROYERS_VERKOPERS||[]),...(data.config.verkopers||[])];
@@ -221,7 +218,7 @@ window.addEventListener("DOMContentLoaded",() => {
     const def=data.byId[key];
     const value=format(row.value,def);
     let story;
-    if (def.type==="ratio") story=`Bij ${label} verzilverde het team ${count(row.count)} van de ${count(row.chances)} kansen. Dat leverde ${value} op.`;
+    if (def.type==="ratio") story=`Bij ${label} noteerde het team ${count(row.count)} stuks bij ${count(row.chances)} kansen. Dat leverde ${value} op.`;
     else if (key==="nps") story=`Onze klanten lieten van zich horen. Uit ${count(row.count)} enquêtes kwam een NPS van ${value}.`;
     else if (key==="life") story=`${count(row.value)} Life-verkopen op de teller. Dat is wat het team deze maand samen voor elkaar kreeg.`;
     else if (key==="omzet") story=`Het team zette ${value} omzet neer. Een stevige bijdrage aan de jaarstand.`;
@@ -241,8 +238,8 @@ window.addEventListener("DOMContentLoaded",() => {
     if (row.value===null) return false;
     const def=data.byId[key];
     if (key==="nps") return row.count>=highlightSample;
-    if (def.type==="percentage") return row.value>0 && row.value<=100;
-    if (def.type==="ratio") return row.value>0 && row.value<=100 && row.chances>=review.minimumChances && row.count>0;
+    if (def.type==="percentage") return row.value>0;
+    if (def.type==="ratio") return row.value>0 && row.chances>=review.minimumChances && row.count>0;
     return true;
   }
   function monthlyHighlights() {
@@ -260,10 +257,12 @@ window.addEventListener("DOMContentLoaded",() => {
           const equal=closed.filter(value=>value===row.value).length;
           const rank=closed.length>1?(below+equal/2)/closed.length:.5;
           const record=month<activeMonth && closed.length>1 && row.value>0 && row.value===highest;
-          return {key,label,best,row,rank,record,highest};
+          const milestone=record && isRate(data.byId[key]) && row.value>100;
+          return {key,label,best,row,rank,record,highest,milestone};
         });
       // Use variety to break ties between similarly strong results.
-      candidates.sort((a,b)=>Number(b.record)-Number(a.record) || Math.floor(b.rank*10)-Math.floor(a.rank*10)
+      candidates.sort((a,b)=>Number(b.milestone)-Number(a.milestone) || Number(b.record)-Number(a.record) ||
+        Math.floor(b.rank*10)-Math.floor(a.rank*10)
         || (appearances.get(a.key)||0)-(appearances.get(b.key)||0) || b.rank-a.rank);
       const nps=readings.get("nps")[index];
       const item=candidates[0] || (nps.value!==null && nps.count>0 ? {key:"nps",label:"Winkel-NPS",row:nps} : null);
@@ -409,7 +408,7 @@ window.addEventListener("DOMContentLoaded",() => {
 
   function drawChart() {
     const def = data.byId[chartKey];
-    const values = chartReadings.get(chartKey);
+    const values = readings.get(chartKey);
     const measured = values.filter(row=>row.value!==null);
     const high = Math.max(1,...measured.map(row=>row.value));
     const low = Math.min(0,...measured.map(row=>row.value));
@@ -422,35 +421,25 @@ window.addEventListener("DOMContentLoaded",() => {
           const height = result.value===null ? 0 : Math.abs(result.value)/(high-low)*100;
           const label = shortMonth.format(new Date(months[index]+"-01T00:00:00Z")).slice(0,3);
           const classes=[result.value===null?"missing":result.value<0?"negative":"",months[index]===activeMonth?"current-month":""];
-          const reading=result.invalid?"percentage buiten bereik":result.value===null?"cijfers ontbreken":format(result.value,def);
+          const reading=result.value===null?"cijfers ontbreken":format(result.value,def);
           return `<button type="button" data-month="${index}" aria-pressed="false" class="${classes.join(" ").trim()}"
             style="--bar:${height}%" aria-label="${esc(markedMonth(months[index])+": "+reading)}">
             <span class="yr-bar-area"><span></span></span><span class="yr-month-label">${esc(label)}</span></button>`;
         }).join("")}</div>
-      ${open?'<p class="yr-chart-legend"><span></span> Lopende maand</p>':""}
-      ${values.some(row=>row.invalid)?'<p class="yr-chart-note">De jaarstand gebruikt de maanden met een geldig percentage (0–100%).</p>':""}`;
+      ${open?'<p class="yr-chart-legend"><span></span> Lopende maand</p>':""}`;
     showMonth(chartMonth);
-  }
-  function chartAnnual(def,rows) {
-    if (!rows.some(row=>row.invalid)) return annual[def.id];
-    const valid=rows.filter(row=>row.value!==null);
-    if (def.type==="percentage") return {value:valid.length?valid.reduce((sum,row)=>sum+row.value,0)/valid.length:null};
-    const measured=valid.filter(row=>row.chances>0 && row.count!==null);
-    const chances=measured.reduce((sum,row)=>sum+row.chances,0);
-    const count=measured.reduce((sum,row)=>sum+row.count,0);
-    return {value:chances?100*count/chances:null,chances};
   }
   function showMonth(index) {
     chartMonth=index;
     const month = months[index];
     const def = data.byId[chartKey];
-    const rows=chartReadings.get(chartKey);
-    const result = month ? rows[index] : chartAnnual(def,rows);
+    const rows=readings.get(chartKey);
+    const result = month ? rows[index] : annual[chartKey];
     const difference = monthDifference(chartKey,rows,index);
     const volume = sample(result,def);
     const change=difference && (difference.delta?`${difference.delta>0?"+":"−"}${difference.amount} t.o.v. ${difference.month}`
       : "Gelijk aan "+difference.month);
-    const reading=result.invalid?"Percentage buiten bereik":result.value===null?"Cijfers ontbreken":format(result.value,def);
+    const reading=result.value===null?"Cijfers ontbreken":format(result.value,def);
     root.querySelector(".yr-chart-reading").innerHTML = `<span>${esc(month ? markedMonth(month) : rangeLabel)}</span>
       <strong>${esc(reading)}</strong>
       ${volume!=null?`<span>${count(volume)} ${sampleUnit(def)}</span>`:""}

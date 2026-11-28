@@ -118,7 +118,6 @@ main h2 em { font-style: normal; }
 .yr-chart-head h3 { font: 800 clamp(1.6rem,3vw,2.3rem)/1 var(--display); }
 .yr-chart-picker { display: flex; align-items: center; gap: .45rem; max-width: 100%; font-weight: 750; font-size: .82rem; }
 .yr-chart-picker select { min-width: 0; min-height: 44px; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .35rem; background: #fffaf3; color: var(--ink); }
-.yr-chart-note { margin-top: .35rem; font-size: .75rem; color: #584347; }
 .yr-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
 .yr-controls button { min-height: 44px; padding: .45rem clamp(.5rem,2vw,1.1rem); border: 1px solid currentColor; border-radius: 100vw; background: transparent; color: inherit; font-size: .85rem; font-weight: 750; }
 .yr-controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
