@@ -63,8 +63,19 @@ window.addEventListener("DOMContentLoaded",() => {
     ...qualities.map(key=>({key,label:data.byId[key].label,best:`Beste afgesloten maand voor ${data.byId[key].label}`})),
     ...monthlyMetrics
   ];
-  const readings = new Map(timelineMetrics.map(({key})=>[key,months.map(month=>data.month(store,key,month))]));
-  const chartKeys = monthlyMetrics.map(({key})=>key).filter(key=>readings.get(key).some(row=>row.value!==null));
+  const big7 = [...new Set(window.Diestroyers.config.big7)].filter(key=>data.byId[key] && !["omzet","nps"].includes(key));
+  const readings = new Map([...new Set([...timelineMetrics.map(({key})=>key),...big7])]
+    .map(key=>[key,months.map(month=>data.month(store,key,month))]));
+  const isRate = def => def.type==="ratio" || def.type==="percentage";
+  const chartGroups = [
+    {label:"Omzet",keys:["omzet"]},
+    {label:"Kwaliteiten · Big 7",keys:big7},
+    {label:"Klantbeleving",keys:["nps"]}
+  ];
+  const chartReadings = new Map(chartGroups.flatMap(({keys})=>keys.map(key=>[key,readings.get(key).map(row=>
+    isRate(data.byId[key]) && (row.value<0 || row.value>100) ? {...row,value:null,count:null,chances:null,invalid:true} : row
+  )])));
+  const chartKeys = chartGroups.flatMap(({keys})=>keys).filter(key=>chartReadings.get(key).some(row=>row.value!==null));
   const highlightSample = review.minimumChances*2;
   const badgeFiles = new Set(["bert","foeke","freek","jonathan","myron","rodrick"]);
   const sellers = [...(window.DIESTROYERS_VERKOPERS||[]),...(data.config.verkopers||[])];
@@ -102,14 +113,12 @@ window.addEventListener("DOMContentLoaded",() => {
         const survey=profile?.ytd?.[period];
         const value=survey?.[key];
         if (!Number.isFinite(value) || value<=0) return [];
-        const measured=months.filter(month=>month<=period && profile.month?.[month]?.cards>0);
-        const evidence=measured.length ? `Meetperiode ${monthPeriod(measured)} · ${measured.length}/${Number(period.slice(5))} maanden met kaartjes`
-          : `Jaarstand t.e.m. ${data.monthLabel(period)}`;
-        return [{person,value,evidence}];
+        return [{person,value}];
       }
       const survey=data.avvProfile(person)?.ytd?.[key];
       if (!Number.isFinite(survey?.value) || !(survey.responses>=minimumAwardSample)) return [];
-      return [{person,value:survey.value,evidence:`${count(survey.responses)} antwoorden · jaarstand t.e.m. ${data.monthLabel(period)}`}];
+      const evidence=`${count(survey.responses)} antwoorden`+(period<cutoff?` · t.e.m. ${data.monthLabel(period)}`:"");
+      return [{person,value:survey.value,evidence}];
     }).sort((a,b)=>b.value-a.value);
     if (!candidates.length) return null;
     return {
@@ -127,10 +136,7 @@ window.addEventListener("DOMContentLoaded",() => {
       label:def.label,value:format(leaders[0].result.value,def),short,
       leaders:leaders.map(({person,result})=>{
         const volume=sample(result,def);
-        const measured=awardMonths(person,def);
-        const details=[measured.length?`Meetperiode ${monthPeriod(measured)}`:null,
-          `${measured.length}/${months.length} maanden met cijfers`,volume>0?`${count(volume)} ${sampleUnit(def)}`:null];
-        return {person,evidence:details.filter(Boolean).join(" · ")};
+        return {person,evidence:volume>0?`${count(volume)} ${sampleUnit(def)}`:""};
       }),
       href:"home.html#resultaten?"+new URLSearchParams({verkoper:leaders[0].person.id,kpi:key,periode:cutoff,termijn:"jaar"})
     };
@@ -149,7 +155,7 @@ window.addEventListener("DOMContentLoaded",() => {
       <span class="yr-award-label">${esc(award.label)}</span><strong>${esc(names)}</strong>
       <span class="yr-award-number">${esc(award.value)}</span>
       ${award.short?'<span class="yr-award-short">Sterk in een kortere meetperiode</span>':""}
-      ${leaders.map(({person,evidence})=>`<p>${esc(leaders.length>1?person.name+" · "+evidence:evidence)}</p>`).join("")}
+      ${leaders.filter(({evidence})=>evidence).map(({person,evidence})=>`<p>${esc(leaders.length>1?person.name+" · "+evidence:evidence)}</p>`).join("")}
       ${!shared && leaders.length===1?`<a href="${esc(award.href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`};
   }
   function quarterNps(periods) {
@@ -198,20 +204,37 @@ window.addEventListener("DOMContentLoaded",() => {
     });
     return cards;
   }
-  function monthChange(key,index) {
-    if (index<1) return "";
-    const previous=readings.get(key)[index-1].value;
-    const current=readings.get(key)[index].value;
-    if (previous===null || current===null) return "";
-    const def=data.byId[key];
-    const isRate=def.type==="ratio" || def.type==="percentage";
-    const precision=key==="nps" || isRate ? 10 : 1;
+  function monthDifference(key,rows,index) {
+    const previous=rows[index-1]?.value;
+    const current=rows[index]?.value;
+    if (previous==null || current==null) return null;
+    const rate=isRate(data.byId[key]);
+    const precision=key==="nps" || rate ? 10 : 1;
     const delta=Math.round((current-previous)*precision)/precision;
-    const month=monthName.format(monthDate(months[index-1]));
-    if (!delta) return "Gelijk aan "+month;
-    const unit=isRate?" procentpunt":key==="life"?" stuks":" punten";
+    const unit=rate?" procentpunt":key==="life"?" stuks":" punten";
     const amount=key==="omzet"?currency.format(Math.abs(delta)):count(Math.abs(delta))+unit;
-    return `${delta>0?"+":"−"}${amount} t.o.v. ${month}`;
+    return {delta,amount,month:monthName.format(monthDate(months[index-1]))};
+  }
+  function momentStory(item,index,month) {
+    const {key,row,label,record,rank,highest}=item;
+    const def=data.byId[key];
+    const value=format(row.value,def);
+    let story;
+    if (def.type==="ratio") story=`Bij ${label} verzilverde het team ${count(row.count)} van de ${count(row.chances)} kansen. Dat leverde ${value} op.`;
+    else if (key==="nps") story=`Onze klanten lieten van zich horen. Uit ${count(row.count)} enquêtes kwam een NPS van ${value}.`;
+    else if (key==="life") story=`${count(row.value)} Life-verkopen op de teller. Dat is wat het team deze maand samen voor elkaar kreeg.`;
+    else if (key==="omzet") story=`Het team zette ${value} omzet neer. Een stevige bijdrage aan de jaarstand.`;
+    else story=`Op ${label} zette het team deze maand ${value} neer.`;
+    if (month===activeMonth) {
+      return story+(row.value>highest && Number.isFinite(highest)
+        ?" Daarmee ligt de tussenstand al boven de beste afgesloten maand.":" De maand loopt nog.");
+    }
+    if (record) return story+" Daarmee zetten we voor deze KPI onze beste afgesloten maand van het jaar neer.";
+    const rows=readings.get(key), previous=rows[index-1];
+    const change=previous && qualifiesForTimeline(key,previous) ? monthDifference(key,rows,index) : null;
+    if (change?.delta>0) return story+` Daarmee gingen we ${change.amount} vooruit tegenover ${change.month}.`;
+    if (rank>=.7) return story+" Daarmee hoort deze maand bij onze sterkste van het jaar voor deze KPI.";
+    return story;
   }
   function qualifiesForTimeline(key,row) {
     if (row.value===null) return false;
@@ -236,7 +259,7 @@ window.addEventListener("DOMContentLoaded",() => {
           const equal=closed.filter(value=>value===row.value).length;
           const rank=closed.length>1?(below+equal/2)/closed.length:.5;
           const record=month<activeMonth && closed.length>1 && row.value>0 && row.value===highest;
-          return {key,label,best,row,rank,record};
+          return {key,label,best,row,rank,record,highest};
         });
       // Use variety to break ties between similarly strong results.
       candidates.sort((a,b)=>Number(b.record)-Number(a.record) || Math.floor(b.rank*10)-Math.floor(a.rank*10)
@@ -248,11 +271,7 @@ window.addEventListener("DOMContentLoaded",() => {
       appearances.set(key,(appearances.get(key)||0)+1);
       const def=data.byId[key];
       const value=format(row.value,def)+(key==="life"?" stuks":"");
-      const volume=sample(row,def);
-      const evidence=def.type==="ratio"?`${count(row.count)} op ${count(volume)} kansen`:key==="nps"?`${count(volume)} enquêtes`:"";
-      const previous=readings.get(key)[index-1];
-      const change=previous && qualifiesForTimeline(key,previous) ? monthChange(key,index) : "";
-      return [{month,title:item.record?item.best:item.label,value,description:[evidence,change].filter(Boolean).join(" · ")}];
+      return [{month,title:item.record?item.best:item.label,value,description:momentStory(item,index,month)}];
     });
   }
   function positiveComments() {
@@ -270,12 +289,11 @@ window.addEventListener("DOMContentLoaded",() => {
       seen.add(key);
       return true;
     });
-    const groups=quarters.map((_,index)=>options.filter(row=>quarterOf(row.period)===index));
-    const selected=[];
-    const representedMonths=new Set(), representedSellers=new Set();
-    while (selected.length<8 && groups.some(group=>group.length)) {
-      for (const group of groups) {
-        if (!group.length || selected.length>=8) continue;
+    return quarters.map((_,index)=>{
+      const group=options.filter(row=>quarterOf(row.period)===index);
+      const selected=[];
+      const representedMonths=new Set(), representedSellers=new Set();
+      while (selected.length<10 && group.length) {
         group.sort((a,b)=>Number(representedMonths.has(a.period))-Number(representedMonths.has(b.period))
           || Number(representedSellers.has(a.sellerName))-Number(representedSellers.has(b.sellerName)));
         const row=group.shift();
@@ -283,12 +301,12 @@ window.addEventListener("DOMContentLoaded",() => {
         representedMonths.add(row.period);
         representedSellers.add(row.sellerName);
       }
-    }
-    return selected.sort((a,b)=>String(a.dateIso).localeCompare(String(b.dateIso)));
+      return selected.sort((a,b)=>String(a.dateIso).localeCompare(String(b.dateIso)));
+    });
   }
 
-  const quotes = positiveComments();
-  let quoteIndex=0;
+  const quoteGroups = positiveComments();
+  const firstQuoteQuarter = quoteGroups.findIndex(group=>group.length);
   let chartKey=chartKeys[0], chartMonth=-1;
   const totalCards = [["omzet","Omzet"],["life","Life"],["nps","Winkel-NPS"]].filter(([key])=>annual[key].value!==null);
   const survey = data.nps.store?.ytd?.[cutoff];
@@ -308,8 +326,7 @@ window.addEventListener("DOMContentLoaded",() => {
           <h1 id="yr-title" aria-label="Diestroyers: A Year In Review"><span>Diestroyers<span aria-hidden="true">:</span></span><strong>A YEAR<br>IN REVIEW<span aria-hidden="true">.</span></strong></h1>
           <p class="yr-period">${esc(rangeLabel)}${open?" · lopende maand inbegrepen":""}</p>
           <div class="yr-hero-actions"><a class="yr-button" href="${openingCards.length?"#jaarhoogtepunten":"#team"}">Ontdek het jaar <span aria-hidden="true">↓</span></a>
-            ${years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}
-            <button type="button" class="yr-motion" id="yr-motion" aria-pressed="false">Beweging</button></div>
+            ${years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}</div>
         </div>
         <div class="yr-hero-art" aria-hidden="true">
           <span class="yr-year-mark">${esc(year)}</span>
@@ -333,16 +350,18 @@ window.addEventListener("DOMContentLoaded",() => {
         <h2 id="yr-team-title">Het jaar <em>in cijfers.</em></h2>
         ${totalCards.length?`<div class="yr-totals yr-reveal">${totalCards.map(([key,label])=>`<article>
           <h3>${label}</h3><strong>${esc(format(annual[key].value,data.byId[key]))}</strong>
-          <p>${key==="nps" && annual[key].count!=null?`${count(annual[key].count)} enquêtes`:
-            `${annual[key].coverage} van ${annual[key].total} maanden met cijfers`}</p></article>`).join("")}</div>`:""}
+          ${key==="nps" && annual[key].count!=null?`<p>${count(annual[key].count)} enquêtes</p>`:""}</article>`).join("")}</div>`:""}
         <section class="yr-quarters yr-reveal" aria-labelledby="yr-quarter-title">
           <h3 id="yr-quarter-title">Van de aftrap tot nu</h3>
           <div class="yr-quarter-grid">${quarters.map(quarterCard).join("")}</div>
         </section>
         ${chartKeys.length?`<section class="yr-chart-panel" aria-labelledby="yr-chart-title">
           <div class="yr-chart-head"><h3 id="yr-chart-title">Maand voor maand</h3>
-            <div class="yr-controls" role="group" aria-label="KPI in de maandgrafiek">${chartKeys.map(key=>
-              `<button type="button" data-kpi="${key}" aria-pressed="${key===chartKey}">${esc(data.byId[key].label)}</button>`).join("")}</div></div>
+            <label class="yr-chart-picker">KPI<select id="yr-chart-kpi">${chartGroups.map(({label,keys})=>{
+              const available=keys.filter(key=>chartKeys.includes(key));
+              return available.length?`<optgroup label="${esc(label)}">${available.map(key=>
+                `<option value="${esc(key)}">${esc(data.byId[key].label)}</option>`).join("")}</optgroup>`:"";
+            }).join("")}</select></label></div>
           <div id="yr-chart"></div>
         </section>`:""}
       </div>
@@ -361,29 +380,23 @@ window.addEventListener("DOMContentLoaded",() => {
         <p class="yr-intro">De hoogste jaarstanden per verkoper, met aparte uitblinkers voor kaartjes en promotoren.</p>
         <div class="yr-controls" role="group" aria-label="Groep uitblinkers">${teams.map((team,index)=>`<button type="button" data-team="${index}"
           aria-controls="yr-awards" aria-pressed="${index===1}">${team.title}</button>`).join("")}</div>
-        <p class="yr-awards-hint" id="yr-awards-hint" hidden>Swipe of gebruik de pijlen om verder te bladeren.</p>
         <div class="yr-awards" id="yr-awards"></div>
         <div class="yr-awards-controls" id="yr-awards-controls" role="group" aria-label="Blader door de uitblinkers" hidden>
           <button type="button" data-award-step="-1" aria-label="Vorige uitblinker">←</button><span id="yr-award-position" aria-live="polite"></span>
           <button type="button" data-award-step="1" aria-label="Volgende uitblinker">→</button>
         </div>
-        <p class="yr-method">Voor de meeste KPI’s krijgt een uitblinker met minstens ${minimumAwardMonths} van de ${months.length} gemeten maanden voorrang${months.length>=4?", met cijfers in beide helften van de getoonde periode":""}.
-          Voor ratio’s, NPS, Akte van Vertrouwen en Laagste Prijs Garantie zijn minstens ${minimumAwardSample} kansen of antwoorden nodig. Bij kaartjes en promotoren telt het jaartotaal.</p>
       </div>
     </section>
     <section class="yr-customers" id="klantstemmen" aria-labelledby="yr-customers-title">
       <div class="yr-wrap yr-customers-layout">
         <div><h2 id="yr-customers-title">In hun <em>eigen woorden.</em></h2>
           ${survey?.promoters>0?`<p class="yr-intro"><strong>${count(survey.promoters)}</strong> van ${count(survey.cards)} enquêtes gaven ons 9 of 10 op 10.</p>`:""}
-          ${quotes.length?'<p class="yr-intro">Complimenten uit de verschillende kwartalen, op volgorde van het jaar.</p>':""}
           ${shared?"":`<a class="yr-text-link" href="${esc(feedbackHref)}">Lees alle promotorreacties <span aria-hidden="true">↗</span></a>`}</div>
-        <div class="yr-quotes yr-reveal">${quotes.length?`<div class="yr-controls yr-quote-quarters" role="group" aria-label="Kwartaal van de klantreacties">
-          ${quarters.map((_,index)=>quotes.some(row=>quarterOf(row.period)===index)?`<button type="button" data-quote-quarter="${index}"
-            aria-label="Klantreacties uit kwartaal ${index+1}" aria-pressed="false">K${index+1}</button>`:"").join("")}</div>
-          <div id="yr-quote" aria-live="polite"></div>
-          ${quotes.length>1?`<div class="yr-quote-controls"><button type="button" data-quote="-1" aria-label="Vorige reactie">←</button>
-          <span id="yr-quote-position"></span><button type="button" data-quote="1" aria-label="Volgende reactie">→</button></div>`:""}`:
-            "<p>Voor deze periode zijn er geen korte promotorreacties in de selectie.</p>"}</div>
+        <div class="yr-quotes yr-reveal">${firstQuoteQuarter>=0?`<div class="yr-quote-toolbar">
+          <div class="yr-controls yr-quote-quarters" role="group" aria-label="Kwartaal van de klantreacties">${quoteGroups.map((group,index)=>group.length?`<button type="button" data-quote-quarter="${index}"
+            aria-label="Klantreacties uit kwartaal ${index+1}" aria-controls="yr-quote" aria-pressed="false">K${index+1}</button>`:"").join("")}</div>
+          <p id="yr-quote-count" role="status"></p></div><ul id="yr-quote" class="yr-quote-grid" aria-label="Klantreacties"></ul>`:
+          "<p>Voor deze periode zijn er geen promotorreacties in de selectie.</p>"}</div>
       </div>
     </section>
     <footer class="yr-end"><div class="yr-wrap yr-reveal"><span aria-hidden="true">✦</span><h2>Bedankt, team <em>${esc(store.name)}.</em></h2>
@@ -395,7 +408,7 @@ window.addEventListener("DOMContentLoaded",() => {
 
   function drawChart() {
     const def = data.byId[chartKey];
-    const values = readings.get(chartKey);
+    const values = chartReadings.get(chartKey);
     const measured = values.filter(row=>row.value!==null);
     const high = Math.max(1,...measured.map(row=>row.value));
     const low = Math.min(0,...measured.map(row=>row.value));
@@ -408,23 +421,38 @@ window.addEventListener("DOMContentLoaded",() => {
           const height = result.value===null ? 0 : Math.abs(result.value)/(high-low)*100;
           const label = shortMonth.format(new Date(months[index]+"-01T00:00:00Z")).slice(0,3);
           const classes=[result.value===null?"missing":result.value<0?"negative":"",months[index]===activeMonth?"current-month":""];
+          const reading=result.invalid?"percentage buiten bereik":result.value===null?"cijfers ontbreken":format(result.value,def);
           return `<button type="button" data-month="${index}" aria-pressed="false" class="${classes.join(" ").trim()}"
-            style="--bar:${height}%" aria-label="${esc(markedMonth(months[index])+": "+(result.value===null?"cijfers ontbreken":format(result.value,def)))}">
+            style="--bar:${height}%" aria-label="${esc(markedMonth(months[index])+": "+reading)}">
             <span class="yr-bar-area"><span></span></span><span class="yr-month-label">${esc(label)}</span></button>`;
         }).join("")}</div>
-      ${open?'<p class="yr-chart-legend"><span></span> Lopende maand</p>':""}`;
+      ${open?'<p class="yr-chart-legend"><span></span> Lopende maand</p>':""}
+      ${values.some(row=>row.invalid)?'<p class="yr-chart-note">De jaarstand gebruikt de maanden met een geldig percentage (0–100%).</p>':""}`;
     showMonth(chartMonth);
+  }
+  function chartAnnual(def,rows) {
+    if (!rows.some(row=>row.invalid)) return annual[def.id];
+    const valid=rows.filter(row=>row.value!==null);
+    if (def.type==="percentage") return {value:valid.length?valid.reduce((sum,row)=>sum+row.value,0)/valid.length:null};
+    const measured=valid.filter(row=>row.chances>0 && row.count!==null);
+    const chances=measured.reduce((sum,row)=>sum+row.chances,0);
+    const count=measured.reduce((sum,row)=>sum+row.count,0);
+    return {value:chances?100*count/chances:null,chances};
   }
   function showMonth(index) {
     chartMonth=index;
     const month = months[index];
     const def = data.byId[chartKey];
-    const result = month ? readings.get(chartKey)[index] : annual[chartKey];
-    const change = monthChange(chartKey,index);
+    const rows=chartReadings.get(chartKey);
+    const result = month ? rows[index] : chartAnnual(def,rows);
+    const difference = monthDifference(chartKey,rows,index);
     const volume = sample(result,def);
+    const change=difference && (difference.delta?`${difference.delta>0?"+":"−"}${difference.amount} t.o.v. ${difference.month}`
+      : "Gelijk aan "+difference.month);
+    const reading=result.invalid?"Percentage buiten bereik":result.value===null?"Cijfers ontbreken":format(result.value,def);
     root.querySelector(".yr-chart-reading").innerHTML = `<span>${esc(month ? markedMonth(month) : rangeLabel)}</span>
-      <strong>${esc(result.value===null?"Cijfers ontbreken":format(result.value,def))}</strong>
-      ${volume!==null?`<span>${count(volume)} ${sampleUnit(def)}</span>`:""}
+      <strong>${esc(reading)}</strong>
+      ${volume!=null?`<span>${count(volume)} ${sampleUnit(def)}</span>`:""}
       ${change?`<span class="yr-chart-change">${esc(change)}${month===activeMonth?" · voorlopig":""}</span>`:""}`;
     for (const button of root.querySelectorAll("[data-month]")) button.setAttribute("aria-pressed",String(Number(button.dataset.month)===index));
     root.querySelector("[data-chart-year]").setAttribute("aria-pressed",String(!month));
@@ -438,7 +466,6 @@ window.addEventListener("DOMContentLoaded",() => {
     const multiple = deck.querySelectorAll(".yr-award").length>1;
     deck.classList.toggle("yr-swipe",multiple);
     document.getElementById("yr-awards-controls").hidden = !multiple;
-    document.getElementById("yr-awards-hint").hidden = !multiple;
     syncAwards();
     for (const button of root.querySelectorAll("[data-team]")) button.setAttribute("aria-pressed",String(Number(button.dataset.team)===index));
   }
@@ -460,30 +487,34 @@ window.addEventListener("DOMContentLoaded",() => {
     root.querySelector('[data-award-step="-1"]').disabled=index===0;
     root.querySelector('[data-award-step="1"]').disabled=index===cards.length-1;
   }
-  function showQuote() {
-    const row = quotes[quoteIndex];
-    document.getElementById("yr-quote").innerHTML = `<div class="yr-quote-card"><span class="yr-quote-score">${esc(row.score)}/10 · Promotor</span>
+  function showQuotes(index) {
+    const rows=quoteGroups[index];
+    document.getElementById("yr-quote").innerHTML=rows.map(row=>`<li class="yr-quote-card">
+      <span class="yr-quote-score">${esc(row.score)}/10</span>
       <figure><blockquote>“${esc(row.comment)}”</blockquote><figcaption>${esc(data.monthLabel(row.period))}
-      ${row.sellerName?` · over ${esc(row.sellerName)}`:""}</figcaption></figure></div>`;
-    const position = document.getElementById("yr-quote-position");
-    if (position) position.textContent = `${quoteIndex+1} / ${quotes.length}`;
+        ${row.sellerName?` · over ${esc(row.sellerName)}`:""}</figcaption></figure></li>`).join("");
+    document.getElementById("yr-quote-count").textContent=`K${index+1} · ${rows.length} ${rows.length===1?"reactie":"reacties"}`;
     for (const control of root.querySelectorAll("[data-quote-quarter]")) {
-      control.setAttribute("aria-pressed",String(Number(control.dataset.quoteQuarter)===quarterOf(row.period)));
+      control.setAttribute("aria-pressed",String(Number(control.dataset.quoteQuarter)===index));
     }
   }
-  if (chartKey) drawChart();
+  if (chartKey) {
+    const picker=document.getElementById("yr-chart-kpi");
+    picker.value=chartKey;
+    picker.addEventListener("change",()=>{
+      chartKey=picker.value;
+      drawChart();
+    });
+    drawChart();
+  }
   showTeam(1);
   document.getElementById("yr-awards").addEventListener("scroll",syncAwards,{passive:true});
-  if (quotes.length) showQuote();
+  if (firstQuoteQuarter>=0) showQuotes(firstQuoteQuarter);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   root.addEventListener("click",event=>{
     const button=event.target.closest("button");
     if (!button) return;
-    if (button.dataset.kpi && button.dataset.kpi!==chartKey) {
-      chartKey=button.dataset.kpi;
-      for (const control of root.querySelectorAll("[data-kpi]")) control.setAttribute("aria-pressed",String(control===button));
-      drawChart();
-    }
     if (button.dataset.month!==undefined) showMonth(Number(button.dataset.month));
     if (button.hasAttribute("data-chart-year")) showMonth(-1);
     if (button.dataset.team!==undefined) showTeam(Number(button.dataset.team));
@@ -491,36 +522,15 @@ window.addEventListener("DOMContentLoaded",() => {
       const deck = document.getElementById("yr-awards");
       const cards = deck.querySelectorAll(".yr-award");
       const index = awardIndex(deck,cards)+Number(button.dataset.awardStep);
-      if (cards[index]) deck.scrollTo({left:cards[index].offsetLeft,behavior:document.body.classList.contains("yr-still")?"auto":"smooth"});
+      if (cards[index]) deck.scrollTo({left:cards[index].offsetLeft,behavior:reduceMotion.matches?"auto":"smooth"});
     }
-    if (button.dataset.quote) {
-      quoteIndex=(quoteIndex+Number(button.dataset.quote)+quotes.length)%quotes.length;
-      showQuote();
-    }
-    if (button.dataset.quoteQuarter!==undefined) {
-      const index=quotes.findIndex(row=>quarterOf(row.period)===Number(button.dataset.quoteQuarter));
-      if (index!==-1) { quoteIndex=index; showQuote(); }
-    }
+    if (button.dataset.quoteQuarter!==undefined) showQuotes(Number(button.dataset.quoteQuarter));
   });
   document.getElementById("yr-edition")?.addEventListener("change",event=>{
     const edition=new URLSearchParams({jaar:event.target.value});
     if (shared) edition.set("delen","1");
     location.href="jaarreview.html?"+edition;
   });
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const motion = document.getElementById("yr-motion");
-  let manuallyPaused = false;
-  function updateMotion() {
-    const enabled = !reduce.matches && !manuallyPaused;
-    document.body.classList.toggle("yr-still",!enabled);
-    motion.setAttribute("aria-pressed",String(enabled));
-    motion.disabled = reduce.matches;
-    motion.title = reduce.matches ? "Beweging beperkt volgens je toestelinstellingen" : "";
-    if (!enabled) root.querySelector(".yr-confetti").replaceChildren();
-  }
-  motion.addEventListener("click",()=>{manuallyPaused=!manuallyPaused;updateMotion();});
-  reduce.addEventListener("change",updateMotion);
-  updateMotion();
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries=>{
       for (const entry of entries) {
@@ -534,7 +544,7 @@ window.addEventListener("DOMContentLoaded",() => {
   let applauseTimer;
   document.getElementById("yr-applause").addEventListener("click",()=>{
     document.getElementById("yr-applause-status").textContent = "Applaus voor heel team "+store.name+"!";
-    if (document.body.classList.contains("yr-still")) return;
+    if (reduceMotion.matches) return;
     const layer = root.querySelector(".yr-confetti");
     layer.innerHTML = Array.from({length:26},(_,index)=>{
       const direction=index/26*2*Math.PI;
