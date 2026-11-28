@@ -32,6 +32,7 @@
   const alias = field => field[0].toLowerCase()+field.slice(1);
   const targetIdentity = new Set(["Periode","periode","EntiteitType","entiteitType","Naam","naam","ShopNr","shopNr"]);
   const sellerDrafts = new WeakSet();
+  const carouselChanges = new Map();
   let published = JSON.stringify(base);
   let publishedCorrections = base?.resultaatCorrecties || [];
   let remembered = readToken();
@@ -600,7 +601,7 @@
     container.innerHTML=files.length ? `<ul class="admin-records admin-carousel-list">${files.map(file=>{
       const path=/^https?:\/\//i.test(file) || file.startsWith("assets/") ? file : "assets/carousel/"+file;
       return `<li class="admin-record admin-carousel-item">
-        <label class="admin-checkbox"><input type="checkbox" value="${escape(file)}"${disabled.has(file)?"":" checked"}>
+        <label class="admin-checkbox"><input type="checkbox" value="${escape(file)}"${(carouselChanges.get(file) ?? !disabled.has(file))?" checked":""}>
           <span>${escape(file)}</span></label>
         <a class="score-button" href="${escape(path)}" target="_blank" rel="noopener" aria-label="Bekijk ${escape(file)}">Bekijk</a>
       </li>`;
@@ -610,12 +611,20 @@
   function changeCarousel(event) {
     const checkbox=event.target.closest('input[type="checkbox"]');
     if (!checkbox) return;
-    const disabled=new Set(state.carouselDisabled);
-    if (checkbox.checked) disabled.delete(checkbox.value);
-    else disabled.add(checkbox.value);
-    if (disabled.size) state.carouselDisabled=[...disabled];
-    else delete state.carouselDisabled;
+    const wasActive=!(state.carouselDisabled || []).includes(checkbox.value);
+    if (checkbox.checked===wasActive) carouselChanges.delete(checkbox.value);
+    else carouselChanges.set(checkbox.value,checkbox.checked);
     $("saveStatus").textContent="";
+  }
+
+  function applyCarouselChanges(config) {
+    const disabled=new Set(Array.isArray(config.carouselDisabled)?config.carouselDisabled:[]);
+    for (const [file,active] of carouselChanges) {
+      if (active) disabled.delete(file);
+      else disabled.add(file);
+    }
+    if (disabled.size) config.carouselDisabled=[...disabled];
+    else delete config.carouselDisabled;
   }
 
   function showIncentives(selected = -1) {
@@ -791,6 +800,38 @@
   function serialize(data) {
     return "window.DIESTROYERS_CONFIG_DATA = "+JSON.stringify(data,null,2)+";\n";
   }
+  async function readCurrentConfig(headers) {
+    const response=await fetch(configEndpoint+"?ref=main",{headers,cache:"no-store"});
+    checkResponse(response);
+    return response.json();
+  }
+  function writeConfig(headers,file,data,message) {
+    return fetch(configEndpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},
+      body:JSON.stringify({branch:"main",sha:file.sha,message,content:base64(serialize(data))})});
+  }
+  async function saveCarousel(headers) {
+    const otherSettings=({carouselDisabled,version,source,...config})=>JSON.stringify(config);
+    for (let attempt=0;attempt<2;attempt++) {
+      const file=await readCurrentConfig(headers);
+      const current=JSON.parse(parseConfig(file));
+      const saved={...current};
+      applyCarouselChanges(saved);
+      if (JSON.stringify(saved)!==JSON.stringify(current)) {
+        saved.version=new Date().toISOString();
+        saved.source="admin";
+        const response=await writeConfig(headers,file,saved,"Update Diestroyers carousel visibility");
+        if (response.status===409 && attempt===0) continue;
+        checkResponse(response);
+      }
+      // Other drafts keep their original concurrency check if their baseline has changed.
+      if (published && otherSettings(JSON.parse(published))===otherSettings(current)) published=JSON.stringify(saved);
+      if (saved.carouselDisabled) state.carouselDisabled=saved.carouselDisabled;
+      else delete state.carouselDisabled;
+      carouselChanges.clear();
+      renderCarousel();
+      return;
+    }
+  }
   async function publishArchive(headers,saved,changes) {
     const repo="https://api.github.com/repos/michske86/VDB208Tools";
     const request=async url=>{
@@ -831,7 +872,10 @@
   async function save(event) {
     const buttons=[$("saveConfig"),$("saveData")];
     if (buttons.some(button=>button.disabled)) return;
-    const output=event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus"), errors=validate();
+    const carousel=$("adminSection").value==="carousel";
+    const output=event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
+    if (carousel && !carouselChanges.size) { status(output,["Er zijn geen carrouselwijzigingen om op te slaan."],true); return; }
+    const errors=carousel?[]:validate();
     if (errors.length) { status(output,errors); return; }
     buttons.forEach(button=>{button.disabled=true;});
     $("targetEditor").inert=true;
@@ -842,6 +886,12 @@
       if (!token) return;
       output.textContent="Configuratie wordt opgeslagen op GitHub…";
       const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+      if (carousel) {
+        await saveCarousel(headers);
+        rememberToken(token);
+        status(output,["Carrousel opgeslagen op GitHub. De TV neemt dit over na publicatie."],true);
+        return;
+      }
       const pendingErrors = validate();
       if (pendingErrors.length) { status(output,pendingErrors); return; }
       const saved=structuredClone(snapshot());
@@ -855,13 +905,9 @@
         if (keep.length) state.resultaatCorrecties=keep;
         else delete state.resultaatCorrecties;
       } else {
-        const current=await fetch(configEndpoint+"?ref=main",{headers,cache:"no-store"});
-        checkResponse(current);
-        const file=await current.json();
+        const file=await readCurrentConfig(headers);
         if (parseConfig(file)!==published) throw new Error("De configuratie is intussen gewijzigd. Download je versie en herlaad Admin.");
-        const response=await fetch(configEndpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},
-          body:JSON.stringify({branch:"main",sha:file.sha,message:"Update Diestroyers configuration from Admin",content:base64(serialize(saved))})});
-        checkResponse(response);
+        checkResponse(await writeConfig(headers,file,saved,"Update Diestroyers configuration from Admin"));
       }
       const sent=JSON.stringify(saved);
       published=sent;
@@ -890,7 +936,9 @@
     const errors = validate();
     if (errors.length) { status($("saveStatus"),errors); return; }
     const link = document.createElement("a");
-    link.href=URL.createObjectURL(new Blob([serialize(snapshot())],{type:"text/javascript;charset=utf-8"}));
+    const data=snapshot();
+    if (carouselChanges.size) applyCarouselChanges(data);
+    link.href=URL.createObjectURL(new Blob([serialize(data)],{type:"text/javascript;charset=utf-8"}));
     link.download="config-data.js";
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
@@ -1068,6 +1116,7 @@
     const editor=current==="targets" || current==="resultaten";
     for (const panel of document.querySelectorAll(".admin-section")) panel.hidden=panel.id!==(editor?"targets":current);
     $("saveConfig").hidden=editor || ["datakwaliteit","archief"].includes(current);
+    $("saveConfig").textContent=current==="carousel"?"Carrousel opslaan":"Wijzigingen opslaan";
     if (editor) { updateShop(); renderTargets(); }
     if (current==="datakwaliteit") renderQuality();
     if (current==="archief") renderArchive();

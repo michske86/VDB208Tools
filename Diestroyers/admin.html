@@ -178,12 +178,14 @@
       <a href="home.html">Terug naar Home</a>
     </form>
   </dialog>
-  <script src="assets/config-data.js"></script>
+  <script>
+    document.write('<script src="assets/config-data.js?cfg='+Date.now()+'"><\/script>');
+  </script>
   <script src="assets/dashboard-data.js"></script>
   <script src="assets/archief.js?v=1" data-load-archive></script>
   <script src="assets/resultaat-correcties.js?v=4"></script>
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/december-incentive.js?v=4"></script>
-  <script src="assets/admin.js?v=19"></script>
+  <script src="assets/admin.js?v=20"></script>
 </body>
 </html>

@@ -838,7 +838,7 @@
     if(tvParams.has('export')) document.body.dataset.tvExport='';
     const configUrl=version=>'assets/config-data.js'+(version?'?cfg='+encodeURIComponent(version):'');
     const requestedConfig=tvParams.get('cfg')||'';
-    document.write('<script src="'+configUrl(/^[a-z0-9:_.-]{1,64}$/i.test(requestedConfig)?requestedConfig:'')+'"><\/script>');
+    document.write('<script src="'+configUrl(/^[a-z0-9:_.-]{1,64}$/i.test(requestedConfig)?requestedConfig:Date.now())+'"><\/script>');
     const requestedRevision = tvParams.get('rev') || '';
     const dataUrl = revision => 'assets/dashboard-data.js' + (revision ? '?rev=' + revision : '');
     document.write('<script src="' + dataUrl(/^[a-f0-9]{64}$/.test(requestedRevision) ? requestedRevision : '') + '"><\/script>');
@@ -2095,7 +2095,7 @@
         return text.startsWith('window.DIESTROYERS_DATA_REVISION = "'+revision+'";')?revision:'';
       }
       async function configUpdate(){
-        const response=await fetch(configUrl(''),{cache:'no-cache'});
+        const response=await fetch(configUrl(Date.now()),{cache:'no-store'});
         if(!response.ok) return '';
         const match=(await response.text()).match(/^\s*window\.DIESTROYERS_CONFIG_DATA\s*=\s*([\s\S]+);\s*$/);
         if(!match) return '';
