@@ -176,7 +176,7 @@ window.addEventListener("DOMContentLoaded",() => {
     const nps=quarterNps(periods);
     if (nps) lines.push(`<div><dt>NPS</dt><dd>${count(nps.value)}<small>${count(nps.cards)} enquêtes</small></dd></div>`);
     const range = periods.length>1 ? displayMonth(periods[0])+"–"+displayMonth(periods.at(-1)) : displayMonth(periods[0]);
-    return `<article><h4>Q${index+1} <span>${esc(range)}${periods.includes(activeMonth)?" · lopend":""}</span></h4>
+    return `<article><h4><b>Q${index+1}</b> <span>${esc(range)}${periods.includes(activeMonth)?" · lopend":""}</span></h4>
       <dl>${lines.join("")}</dl></article>`;
   }
   function openingHighlights() {
@@ -249,7 +249,7 @@ window.addEventListener("DOMContentLoaded",() => {
   }
   function milestonesByMonth(perfectScores) {
     const milestones=new Map(months.map(month=>[month,[]]));
-    const add=(index,moment)=>milestones.get(months[index]).push(moment);
+    const add=(index,moment)=>milestones.get(months[index]).push({...moment,kind:"milestone"});
     const volumeThresholds=[50,100,200,250,300,500,750,1000,1500,2000,2500,3000,5000,7500,10000];
     const volumeKeys=["life",...qualities.filter(key=>data.byId[key].type==="ratio")];
     const volumeUnits={life:"Life-verkopen",insurance:"Insurance-polissen",abonnementen:"abonnementen"};
@@ -304,7 +304,7 @@ window.addEventListener("DOMContentLoaded",() => {
     if (topDay?.[1]>1) {
       const [day,tens]=topDay;
       highlights.get(day.slice(0,7)).push({
-        day,title:"De ene 10 na de andere",value:`${count(tens)} × 10/10`,
+        day,kind:"day",title:"De ene 10 na de andere",value:`${count(tens)} × 10/10`,
         description:`Op ${dayName.format(new Date(day+"T00:00:00Z"))} kwamen op één dag ${count(tens)} enquêtes met een 10/10 binnen.`
       });
     }
@@ -315,7 +315,7 @@ window.addEventListener("DOMContentLoaded",() => {
       const [best,runnerUp]=days;
       if (!runnerUp || best.omzet<2*runnerUp.omzet) continue;
       highlights.get(month).push({
-        day:best.datum,title:"Een uitzonderlijke omzetdag",value:currency.format(best.omzet),
+        day:best.datum,kind:"day",title:"Een uitzonderlijke omzetdag",value:currency.format(best.omzet),
         description:`Op ${dayName.format(new Date(best.datum+"T00:00:00Z"))} draaiden we ${currency.format(best.omzet)} omzet. Dat was minstens het dubbele van de eerstvolgende gepubliceerde omzetdag in de ranglijst van die maand.`
       });
     }
@@ -336,7 +336,7 @@ window.addEventListener("DOMContentLoaded",() => {
       const row=rows[index];
       const value=format(row.value,data.byId[key])+(key==="life"?" stuks":"");
       const tied=closed.filter(row=>row.value===highest).length>1;
-      records.get(months[index]).push({key,title:best,value,description:recordStory({key,row,label,tied})});
+      records.get(months[index]).push({key,kind:"record",title:best,value,description:recordStory({key,row,label,tied})});
     }
     return months.flatMap(month=>{
       const moments=[...milestones.get(month),...days.get(month)];
@@ -399,7 +399,7 @@ window.addEventListener("DOMContentLoaded",() => {
       <div class="yr-wrap yr-hero-layout">
         <div class="yr-hero-copy">
           <p class="yr-overline">Shop ${esc(store.id)} <span></span> ${esc(store.name)} <span></span> ${esc(year)}</p>
-          <h1 id="yr-title" aria-label="Diestroyers: A Year In Review"><span>Diestroyers<span aria-hidden="true">:</span></span><strong>A YEAR<br>IN REVIEW<span aria-hidden="true">.</span></strong></h1>
+          <h1 id="yr-title" aria-label="Diestroyers: A Year In Review"><span>Diestroyers<span aria-hidden="true">:</span></span><strong>A YEAR<br><span class="yr-hero-accent">IN REVIEW<span aria-hidden="true">.</span></span></strong></h1>
           <p class="yr-period">${esc(rangeLabel)}${open?" · lopende maand inbegrepen":""}</p>
           <div class="yr-hero-actions"><a class="yr-button" href="${openingCards.length?"#jaarhoogtepunten":"#team"}">Ontdek het jaar <span aria-hidden="true">↓</span></a>
             ${!publicEdition && years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}</div>
@@ -443,10 +443,11 @@ window.addEventListener("DOMContentLoaded",() => {
       </div>
     </section>
     ${timeline.length?`<section class="yr-records" id="momenten" aria-labelledby="yr-records-title">
-      <div class="yr-wrap"><h2 id="yr-records-title">Momenten die <em>blijven hangen.</em></h2>
+      <div class="yr-wrap">
+        <div class="yr-records-intro"><h2 id="yr-records-title">Momenten die <em>blijven hangen.</em></h2></div>
         <ol class="yr-timeline" aria-label="Memorabele momenten op volgorde">${timeline.map(({month,moments})=>`<li>
           <h3><time datetime="${month}">${esc(monthName.format(monthDate(month)))}${month===activeMonth?" · lopend":""}</time></h3>
-          <div class="yr-timeline-moments">${moments.map(item=>`<article class="yr-timeline-moment">
+          <div class="yr-timeline-moments">${moments.map(item=>`<article class="yr-timeline-moment" data-kind="${item.kind}">
             <h4>${esc(item.title)}</h4><strong>${esc(item.value)}</strong><p>${esc(item.description)}</p>
           </article>`).join("")}</div>
         </li>`).join("")}</ol>
