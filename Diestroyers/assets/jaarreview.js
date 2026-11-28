@@ -45,7 +45,11 @@ window.addEventListener("DOMContentLoaded",() => {
     {key:"life",best:"Meeste Life in één maand",label:"Life-verkopen"},
     {key:"nps",best:"Hoogste winkel-NPS in één maand",label:"Winkel-NPS"}
   ];
-  const readings = new Map(monthlyMetrics.map(({key})=>[key,months.map(month=>data.month(store,key,month))]));
+  const timelineMetrics = [
+    ...teams[1].ids.map(key=>({key,label:data.byId[key].label,best:`Beste afgesloten maand voor ${data.byId[key].label}`})),
+    ...monthlyMetrics
+  ];
+  const readings = new Map(timelineMetrics.map(({key})=>[key,months.map(month=>data.month(store,key,month))]));
   const chartKeys = monthlyMetrics.map(({key})=>key).filter(key=>readings.get(key).some(row=>row.value!==null));
   const highlightSample = review.minimumChances*2;
   const badgeFiles = new Set(["bert","foeke","freek","jonathan","myron","rodrick"]);
@@ -153,61 +157,57 @@ window.addEventListener("DOMContentLoaded",() => {
     const previous=readings.get(key)[index-1].value;
     const current=readings.get(key)[index].value;
     if (previous===null || current===null) return "";
-    const precision=key==="nps"?10:1;
+    const def=data.byId[key];
+    const isRate=def.type==="ratio" || def.type==="percentage";
+    const precision=key==="nps" || isRate ? 10 : 1;
     const delta=Math.round((current-previous)*precision)/precision;
     const month=monthName.format(monthDate(months[index-1]));
     if (!delta) return "Gelijk aan "+month;
-    const amount=key==="omzet"?currency.format(Math.abs(delta)):count(Math.abs(delta))+(key==="life"?" stuks":" punten");
+    const unit=isRate?" procentpunt":key==="life"?" stuks":" punten";
+    const amount=key==="omzet"?currency.format(Math.abs(delta)):count(Math.abs(delta))+unit;
     return `${delta>0?"+":"−"}${amount} t.o.v. ${month}`;
   }
+  function qualifiesForTimeline(key,row) {
+    if (row.value===null) return false;
+    const def=data.byId[key];
+    if (key==="nps") return row.count>=highlightSample;
+    if (def.type==="percentage") return row.value>0 && row.value<=100;
+    if (def.type==="ratio") return row.value>0 && row.value<=100 && row.chances>=review.minimumChances && row.count>0;
+    return true;
+  }
   function monthlyHighlights() {
-    const closed=monthlyMetrics.map(({key})=>readings.get(key)
-      .filter((row,index)=>months[index]<activeMonth && row.value!==null && (key!=="nps" || row.count>=highlightSample))
-      .map(row=>row.value));
-    let previousKey;
+    const benchmarks=timelineMetrics.map(({key,label,best})=>{
+      const rows=readings.get(key);
+      const closed=rows.filter((row,index)=>months[index]<activeMonth && qualifiesForTimeline(key,row)).map(row=>row.value);
+      return {key,label,best,rows,closed,highest:Math.max(...closed)};
+    });
+    const appearances=new Map();
     return months.flatMap((month,index)=>{
-      const candidates=monthlyMetrics.map(({key,best,label},metricIndex)=>{
-        const row=readings.get(key)[index];
-        const reference=closed[metricIndex];
-        const below=reference.filter(value=>value<row.value).length;
-        const equal=reference.filter(value=>value===row.value).length;
-        const rank=reference.length?(below+equal/2)/reference.length:0;
-        return {key,best,label,row,rank,record:month<activeMonth && reference.length>1 &&
-          row.value>0 && row.value===Math.max(...reference)};
-      }).filter(({row})=>row.value!==null);
-      const eligible=candidates.filter(({key,row})=>key!=="nps" || row.count>=highlightSample);
-      eligible.sort((a,b)=>Number(b.record)-Number(a.record) || b.rank-a.rank ||
-        Number(a.key===previousKey)-Number(b.key===previousKey));
-      const item=eligible[0] || candidates.find(({key,row})=>key==="nps" && row.count>0);
+      const candidates=benchmarks.filter(({key,rows})=>qualifiesForTimeline(key,rows[index]))
+        .map(({key,label,best,rows,closed,highest})=>{
+          const row=rows[index];
+          const below=closed.filter(value=>value<row.value).length;
+          const equal=closed.filter(value=>value===row.value).length;
+          const rank=closed.length>1?(below+equal/2)/closed.length:.5;
+          const record=month<activeMonth && closed.length>1 && row.value>0 && row.value===highest;
+          return {key,label,best,row,rank,record};
+        });
+      // Use variety to break ties between similarly strong results.
+      candidates.sort((a,b)=>Number(b.record)-Number(a.record) || Math.floor(b.rank*10)-Math.floor(a.rank*10)
+        || (appearances.get(a.key)||0)-(appearances.get(b.key)||0) || b.rank-a.rank);
+      const nps=readings.get("nps")[index];
+      const item=candidates[0] || (nps.value!==null && nps.count>0 ? {key:"nps",label:"Winkel-NPS",row:nps} : null);
       if (!item) return [];
       const {key,row}=item;
-      previousKey=key;
-      const value=format(row.value,data.byId[key])+(key==="life"?" stuks":"");
-      const details=[key==="nps"?`${count(row.count)} enquêtes`:null,monthChange(key,index)];
-      return [{month,title:item.record?item.best:item.label,value,description:details.filter(Boolean).join(" · ")}];
+      appearances.set(key,(appearances.get(key)||0)+1);
+      const def=data.byId[key];
+      const value=format(row.value,def)+(key==="life"?" stuks":"");
+      const volume=sample(row,def);
+      const evidence=def.type==="ratio"?`${count(row.count)} op ${count(volume)} kansen`:key==="nps"?`${count(volume)} enquêtes`:"";
+      const previous=readings.get(key)[index-1];
+      const change=previous && qualifiesForTimeline(key,previous) ? monthChange(key,index) : "";
+      return [{month,title:item.record?item.best:item.label,value,description:[evidence,change].filter(Boolean).join(" · ")}];
     });
-  }
-  function longestStreak() {
-    const streaks = data.sellers.flatMap(person=>data.kpis.filter(def=>def.type==="ratio" || def.id==="life")
-      .map(def=>{
-        let run=0, longest=0, through=null;
-        for (const month of months.filter(month=>month<activeMonth)) {
-          const row = data.month(person,def.id,month);
-          const hit = row.target>0 && row.value!==null && row.value>=row.target &&
-            (def.type!=="ratio" || row.chances>=review.minimumChances);
-          run=hit?run+1:0;
-          if (run>longest) { longest=run; through=month; }
-        }
-        return {person,def,longest,through};
-      })).filter(row=>row.longest>=3).sort((a,b)=>b.longest-a.longest);
-    if (streaks.length) {
-      const {person,def,longest,through}=streaks[0];
-      const equals=streaks.filter(row=>row.longest===longest);
-      const description=equals.length===1 ? `${person.name} · ${def.label} · t.e.m. ${data.monthLabel(through)}`
-        : equals.map(row=>`${row.person.name} · ${row.def.label}`).join(" • ");
-      return {value:`${longest} maanden`,description};
-    }
-    return null;
   }
   function positiveComments() {
     const praise = /\b(?:vriendelijk\w*|behulpzaam\w*|goeie|goede|prima|top|uitstekend\w*|perfect\w*|super\w*|tevreden|bedankt|fantastisch\w*|vlot\w*|professioneel\w*|duidelijk\w*|geduldig\w*)\b/iu;
@@ -250,7 +250,6 @@ window.addEventListener("DOMContentLoaded",() => {
     survey?.promoters>0?`${count(survey.promoters)} promotoren`:null,`A Year In Review ${year}`].filter(Boolean);
   const openingCards = openingHighlights();
   const timeline = monthlyHighlights();
-  const streak = longestStreak();
   const feedbackHref = "home.html#nps?"+new URLSearchParams({termijn:"jaar",periode:cutoff,onderdeel:"nps",reactietype:"promoters",reacties:"1"});
   const date = window.DIESTROYERS_IMPORT_STATUS?.omzetTot;
   const peildatum = date?.startsWith(cutoff) ? `Omzetbron t.e.m. ${new Intl.DateTimeFormat("nl-BE",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date.slice(0,10)+"T00:00:00Z"))}` : "";
@@ -302,14 +301,13 @@ window.addEventListener("DOMContentLoaded",() => {
         </section>`:""}
       </div>
     </section>
-    ${timeline.length || streak?`<section class="yr-records" id="momenten" aria-labelledby="yr-records-title">
+    ${timeline.length?`<section class="yr-records" id="momenten" aria-labelledby="yr-records-title">
       <div class="yr-wrap"><h2 id="yr-records-title">Momenten die <em>blijven hangen.</em></h2>
-        ${timeline.length?`<ol class="yr-timeline" aria-label="Eén highlight per maand">${timeline.map(item=>`<li>
+        <ol class="yr-timeline" aria-label="Eén highlight per maand">${timeline.map(item=>`<li>
           <time datetime="${item.month}">${esc(monthName.format(monthDate(item.month)))}${item.month===activeMonth?" · lopend":""}</time>
           <div><h3>${esc(item.title)}</h3><strong>${esc(item.value)}</strong>
             ${item.description?`<p>${esc(item.description)}</p>`:""}</div>
-        </li>`).join("")}</ol>`:""}
-        ${streak?`<aside class="yr-streak"><h3>Langste reeks op target</h3><strong>${esc(streak.value)}</strong><p>${esc(streak.description)}</p></aside>`:""}
+        </li>`).join("")}</ol>
       </div>
     </section>`:""}
     <section class="yr-leaders" id="toppers" aria-labelledby="yr-leaders-title">

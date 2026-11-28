@@ -150,11 +150,9 @@ main h2 em { font-style: normal; }
 .yr-timeline { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(16rem,100%),1fr)); gap: .9rem; padding: 0; margin: 0; list-style: none; }
 .yr-timeline li { position: relative; display: grid; gap: .42rem; min-width: 0; padding: .72rem .9rem .85rem; background: #201618; border-top: 2px solid #f35b65; }
 .yr-timeline time { color: var(--gold); font-size: .76rem; font-weight: 850; text-transform: uppercase; letter-spacing: .055em; }
-.yr-timeline h3,.yr-streak h3 { font-size: .89rem; }
-.yr-timeline strong,.yr-streak strong { display: block; margin-top: .14rem; font: 800 clamp(1.7rem,3.6vw,3.15rem)/.95 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.yr-timeline p,.yr-streak p { margin-top: .3rem; font-size: .81rem; }
-.yr-streak { margin-top: 1.05rem; padding: .75rem .9rem; border: 1px solid #f5d29d80; background: #701326; }
-.yr-streak strong { color: var(--gold); }
+.yr-timeline h3 { font-size: .89rem; }
+.yr-timeline strong { display: block; margin-top: .14rem; font: 800 clamp(1.7rem,3.6vw,3.15rem)/.95 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.yr-timeline p { margin-top: .3rem; font-size: .81rem; }
 
 .yr-leaders { color: var(--paper); background: radial-gradient(ellipse at 96% 7%,#4b1018,transparent 68%),var(--night); }
 .yr-leaders h2 em { color: #ff6168; }
