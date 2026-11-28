@@ -175,7 +175,7 @@ window.addEventListener("DOMContentLoaded",() => {
     const nps=quarterNps(periods);
     if (nps) lines.push(`<div><dt>NPS</dt><dd>${count(nps.value)}<small>${count(nps.cards)} enquêtes</small></dd></div>`);
     const range = periods.length>1 ? displayMonth(periods[0])+"–"+displayMonth(periods.at(-1)) : displayMonth(periods[0]);
-    return `<article><h4>K${index+1} <span>${esc(range)}${periods.includes(activeMonth)?" · lopend":""}</span></h4>
+    return `<article><h4>Q${index+1} <span>${esc(range)}${periods.includes(activeMonth)?" · lopend":""}</span></h4>
       <dl>${lines.join("")}</dl></article>`;
   }
   function openingHighlights() {
@@ -198,7 +198,7 @@ window.addEventListener("DOMContentLoaded",() => {
     const best=(completed.length?completed:nps).sort((a,b)=>b.value-a.value)[0];
     if (best) cards.push({
       title:"Hoogste winkel-NPS per kwartaal",value:count(best.value),
-      description:`K${best.index+1} · ${monthPeriod(best.periods)} · ${count(best.cards)} enquêtes${best.periods.includes(activeMonth)?" · lopend":""}`
+      description:`Q${best.index+1} · ${monthPeriod(best.periods)} · ${count(best.cards)} enquêtes${best.periods.includes(activeMonth)?" · lopend":""}`
     });
     return cards;
   }
@@ -445,7 +445,7 @@ window.addEventListener("DOMContentLoaded",() => {
           ${shared?"":`<a class="yr-text-link" href="${esc(feedbackHref)}">Lees alle promotorreacties <span aria-hidden="true">↗</span></a>`}</div>
         <div class="yr-quotes yr-reveal">${firstQuoteQuarter>=0?`<div class="yr-quote-toolbar">
           <div class="yr-controls yr-quote-quarters" role="group" aria-label="Kwartaal van de klantreacties">${quoteGroups.map((group,index)=>group.length?`<button type="button" data-quote-quarter="${index}"
-            aria-label="Klantreacties uit kwartaal ${index+1}" aria-controls="yr-quote" aria-pressed="false">K${index+1}</button>`:"").join("")}</div>
+            aria-label="Klantreacties uit kwartaal ${index+1}" aria-controls="yr-quote" aria-pressed="false">Q${index+1}</button>`:"").join("")}</div>
           <p id="yr-quote-count" role="status"></p></div><ul id="yr-quote" class="yr-quote-grid" aria-label="Klantreacties"></ul>`:
           "<p>Voor deze periode zijn er geen promotorreacties in de selectie.</p>"}</div>
       </div>
@@ -534,7 +534,7 @@ window.addEventListener("DOMContentLoaded",() => {
       <span class="yr-quote-score">${esc(row.score)}/10</span>
       <figure><blockquote>“${esc(row.comment)}”</blockquote><figcaption>${esc(data.monthLabel(row.period))}
         ${row.sellerName?` · over ${esc(row.sellerName)}`:""}</figcaption></figure></li>`).join("");
-    document.getElementById("yr-quote-count").textContent=`K${index+1} · ${rows.length} ${rows.length===1?"reactie":"reacties"}`;
+    document.getElementById("yr-quote-count").textContent=`Q${index+1} · ${rows.length} ${rows.length===1?"reactie":"reacties"}`;
     for (const control of root.querySelectorAll("[data-quote-quarter]")) {
       control.setAttribute("aria-pressed",String(Number(control.dataset.quoteQuarter)===index));
     }
