@@ -213,8 +213,8 @@ window.addEventListener("DOMContentLoaded",() => {
     const amount=key==="omzet"?currency.format(Math.abs(delta)):count(Math.abs(delta))+unit;
     return {delta,amount,month:monthName.format(monthDate(months[index-1]))};
   }
-  function momentStory(item,index,month) {
-    const {key,row,label,record,rank,highest}=item;
+  function momentStory(item,month) {
+    const {key,row,label,record,place,highest}=item;
     const def=data.byId[key];
     const value=format(row.value,def);
     let story;
@@ -228,10 +228,8 @@ window.addEventListener("DOMContentLoaded",() => {
         ?" Daarmee ligt de tussenstand al boven de beste afgesloten maand.":" De maand loopt nog.");
     }
     if (record) return story+" Daarmee zetten we voor deze KPI onze beste afgesloten maand van het jaar neer.";
-    const rows=readings.get(key), previous=rows[index-1];
-    const change=previous && qualifiesForTimeline(key,previous) ? monthDifference(key,rows,index) : null;
-    if (change?.delta>0) return story+` Daarmee gingen we ${change.amount} vooruit tegenover ${change.month}.`;
-    if (rank>=.7) return story+" Daarmee hoort deze maand bij onze sterkste van het jaar voor deze KPI.";
+    if (place===2) return story+" Slechts één afgesloten maand scoorde dit jaar nog hoger op deze KPI.";
+    if (place===3) return story+" Slechts twee afgesloten maanden scoorden dit jaar nog hoger op deze KPI.";
     return story;
   }
   function qualifiesForTimeline(key,row) {
@@ -256,9 +254,10 @@ window.addEventListener("DOMContentLoaded",() => {
           const below=closed.filter(value=>value<row.value).length;
           const equal=closed.filter(value=>value===row.value).length;
           const rank=closed.length>1?(below+equal/2)/closed.length:.5;
-          const record=month<activeMonth && closed.length>1 && row.value>0 && row.value===highest;
+          const place=closed.length-below-equal+1;
+          const record=month<activeMonth && closed.length>1 && row.value>0 && place===1;
           const milestone=record && isRate(data.byId[key]) && row.value>100;
-          return {key,label,best,row,rank,record,highest,milestone};
+          return {key,label,best,row,rank,place:closed.length>3?place:null,record,highest,milestone};
         });
       // Use variety to break ties between similarly strong results.
       candidates.sort((a,b)=>Number(b.milestone)-Number(a.milestone) || Number(b.record)-Number(a.record) ||
@@ -271,7 +270,7 @@ window.addEventListener("DOMContentLoaded",() => {
       appearances.set(key,(appearances.get(key)||0)+1);
       const def=data.byId[key];
       const value=format(row.value,def)+(key==="life"?" stuks":"");
-      return [{month,title:item.record?item.best:item.label,value,description:momentStory(item,index,month)}];
+      return [{month,title:item.record?item.best:item.label,value,description:momentStory(item,month)}];
     });
   }
   function positiveComments() {
