@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/scoreblad.css?v=15">
+  <link rel="stylesheet" href="assets/scoreblad.css?v=16">
 </head>
 <body class="scoreblad">
   <div id="adminApp" inert>
@@ -81,10 +81,14 @@
         </section>
       </section>
       <section id="targets" class="admin-section" hidden aria-labelledby="editorTitle">
-        <h2 id="editorTitle">Targets</h2>
+        <div class="admin-editor-heading">
+          <h2 id="editorTitle">Targets</h2>
+          <button class="score-button" type="button" id="editorYearToggle" aria-pressed="false" aria-controls="targetEditor">Jaaroverzicht</button>
+        </div>
         <div class="admin-period">
           <button class="score-button" type="button" id="editorPrev">Vorige</button>
-          <label class="score-field">Maand<input id="editorPeriod" type="month" required></label>
+          <label class="score-field" id="editorMonthField">Maand<input id="editorPeriod" type="month" required></label>
+          <label class="score-field" id="editorYearField" hidden>Jaar<input id="editorYear" type="number" min="1000" max="9999" step="1" inputmode="numeric" required></label>
           <button class="score-button" type="button" id="editorNext">Volgende</button>
         </div>
         <div class="admin-grid admin-editor-filters">
@@ -171,9 +175,9 @@
   <script src="assets/config-data.js"></script>
   <script src="assets/dashboard-data.js"></script>
   <script src="assets/archief.js?v=1" data-load-archive></script>
-  <script src="assets/resultaat-correcties.js?v=3"></script>
+  <script src="assets/resultaat-correcties.js?v=4"></script>
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/december-incentive.js?v=4"></script>
-  <script src="assets/admin.js?v=17"></script>
+  <script src="assets/admin.js?v=18"></script>
 </body>
 </html>

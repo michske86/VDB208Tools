@@ -24,6 +24,8 @@
     {id:"nps",key:"NPS",label:"NPS",target:"NPSTarget",fields:[{key:"NPS",label:"NPS-score",min:-100,max:100,step:"any"},count("NPSResponses","Enquêtes")]}
   ];
   const fields = new Map(kpis.flatMap(kpi => kpi.fields.map(field => [field.key,field])));
+  const kpiByField = new Map(kpis.flatMap(kpi => kpi.fields.map(field => [field.key,kpi.key.toLowerCase()])));
+  const periodIndexes = new WeakMap();
   const norm = value => text(value).toLowerCase();
   const alias = key => key[0].toLowerCase()+key.slice(1);
   const sellerId = row => text(row?.PersoneelsNr || row?.personeelsNr);
@@ -70,7 +72,21 @@
     return rawType(row)==="winkel" && (shopId(row) ? shopId(row)===text(entity.id) : text(entity.id)===now);
   }
   function importedRow(entity,per) {
-    return (entity.type==="DistrictWinkel" ? district : w.DIESTROYERS_RESULTATEN || []).find(row => sameRow(row,entity,per));
+    const rows=entity.type==="DistrictWinkel" ? district : w.DIESTROYERS_RESULTATEN;
+    return byPeriod(rows)?.get(per)?.find(row => sameRow(row,entity,per));
+  }
+  function byPeriod(rows) {
+    if (!rows) return;
+    if (!periodIndexes.has(rows)) {
+      const index=new Map();
+      for (const row of rows) {
+        const per=rawPeriod(row);
+        if (!index.has(per)) index.set(per,[]);
+        index.get(per).push(row);
+      }
+      periodIndexes.set(rows,index);
+    }
+    return periodIndexes.get(rows);
   }
   function hasActivity(row) {
     return ["Omzet","Life","InsuranceKansen","AboKansen","DSPKansen","SPGKansen","SRPKansen","LinkPct","SRatio"].some(key=>get(row,key));
@@ -89,10 +105,11 @@
     const direct=get(row,field);
     if (direct!==null && (direct!==0 || entity.type!=="Verkoper" || hasActivity(row))) return direct;
     if (entity.type==="DistrictWinkel") return null;
-    const kpi=kpis.find(item=>item.fields.some(entry=>entry.key===field));
+    const kpi=kpiByField.get(field);
     if (!kpi) return null;
-    const matchesDetail=item=>sameRow(item,entity,per) && norm(item.KPI)===norm(kpi.key) && ["","totaal"].includes(norm(item.SubKPI));
-    const detail=w.DIESTROYERS_HISTORIEK_MAAND?.find(matchesDetail) || w.DIESTROYERS_KPI_DETAIL?.find(matchesDetail);
+    const matchesDetail=item=>sameRow(item,entity,per) && norm(item.KPI)===kpi && ["","totaal"].includes(norm(item.SubKPI));
+    const detail=byPeriod(w.DIESTROYERS_HISTORIEK_MAAND)?.get(per)?.find(matchesDetail)
+      || byPeriod(w.DIESTROYERS_KPI_DETAIL)?.get(per)?.find(matchesDetail);
     if (!detail) return null;
     const matches={SRatio:"WaardePct",SStuks:"Stuks",SEuro:"Waarde",LinkPct:"WaardePct"};
     const detailKey=matches[field] || (field.endsWith("Stuks")?"Stuks":field.endsWith("Kansen")?"Kansen":"Waarde");
@@ -106,8 +123,8 @@
     const avv=w.DIESTROYERS_AVV?.sellers?.[person.id];
     if (Object.values(nps?.month || {}).some(month=>month.cards>0) ||
       Object.values(avv?.ytd || {}).some(metric=>metric.responses>0)) return true;
-    const rows=[...(w.DIESTROYERS_RESULTATEN || []),...(w.DIESTROYERS_HISTORIEK_MAAND || []),...(w.DIESTROYERS_KPI_DETAIL || [])];
-    const periods=new Set(rows.map(rawPeriod).filter(period=>validPeriod.test(period)));
+    const periods=new Set([w.DIESTROYERS_RESULTATEN,w.DIESTROYERS_HISTORIEK_MAAND,w.DIESTROYERS_KPI_DETAIL]
+      .flatMap(rows=>[...(byPeriod(rows)?.keys() || [])]).filter(period=>validPeriod.test(period)));
     return [...periods].some(period=>kpis.some(kpi=>kpi.id!=="nps" &&
       kpi.fields.some(field=>imported(entity,period,field.key)!==null)));
   }

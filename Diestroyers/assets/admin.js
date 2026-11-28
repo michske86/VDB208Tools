@@ -17,6 +17,7 @@
   const adminCookie = "diestroyers_admin_open";
   const adminDigest = "cfc296e3e9d28185380f4a1ecbb6531be86f830f3f224785e6f23f7653fdfd91";
   const months = ["Januari","Februari","Maart","April","Mei","Juni","Juli","Augustus","September","Oktober","November","December"];
+  const shortMonths = ["Jan","Feb","Mrt","Apr","Mei","Jun","Jul","Aug","Sep","Okt","Nov","Dec"];
   const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
   const formatNumber = new Intl.NumberFormat("nl-BE",{maximumFractionDigits:2});
   const kpis = [
@@ -36,6 +37,7 @@
   let remembered = readToken();
   const chosenEntities = new Map();
   let chosenKpi = "life";
+  let yearView = false;
   let qualityGroup=null;
 
   function showEntry() {
@@ -366,9 +368,7 @@
     }
     return items;
   }
-  function editorSelection() {
-    const items=editorEntities();
-    const definitions=catalog();
+  function editorSelection(items=editorEntities(),definitions=catalog()) {
     const selected=definitions.find(item=>item.id===$("targetKpi").value) || definitions[0];
     return {
       entities:selectedEntities(items),
@@ -381,7 +381,7 @@
     const withoutVolume=cells.filter(item=>item.noChances || item.noSurveys).length;
     const zero=cells.filter(item=>item.measuredZero).length;
     const total=cells.length;
-    $("editorCount").textContent=total ? `${total} KPI’s · ${targets} zonder target · ${results} met ontbrekend cijfer · ${withoutVolume} zonder kansen of enquêtes · ${zero} gemeten nul` : "";
+    $("editorCount").textContent=total ? `${total} KPI’s${yearView?", geteld per maand":""} · ${targets} zonder target · ${results} met ontbrekend cijfer · ${withoutVolume} zonder kansen of enquêtes · ${zero} gemeten nul` : "";
   }
   function visibleInFilter(item) {
     const filter=$("editorFilter").value;
@@ -392,6 +392,7 @@
     const items=editorEntities();
     const scope=$("targetMode").value, picker=$("targetEntity"), byKpi=$("editorLayout").value==="kpi";
     const mode=isResults(), definitions=catalog(), per=$("editorPeriod").value, editor=$("targetEditor");
+    const year=$("editorYear").valueAsNumber;
     const saved=chosenEntities.get(scope);
     picker.innerHTML=(items.length>1?'<option value="">Alles in deze groep</option>':"")+
       items.map(item=>`<option value="${escape(item.id)}">${escape(item.displayName || item.name)}</option>`).join("");
@@ -403,74 +404,115 @@
     $("editorEntityField").hidden=byKpi || items.length<2;
     $("editorTitle").textContent=mode?"Resultaten aanpassen":"Targets";
     $("targetCopy").hidden=mode;
-    const active=per>=resultEdits.closedMonth();
-    const locked=mode && (active || Boolean(base?.archiefVersie && !isArchived(per)));
+    $("editorYearToggle").setAttribute("aria-pressed",String(yearView));
+    $("editorMonthField").hidden=yearView;
+    $("editorYearField").hidden=!yearView;
+    $("editorPrev").textContent=yearView?"Vorig jaar":"Vorige";
+    $("editorNext").textContent=yearView?"Volgend jaar":"Volgende";
+    const current=resultEdits.closedMonth();
     const regional=mode && scope==="district";
-    $("saveData").hidden=locked || regional;
+    const locked=month=>mode && (regional || month>=current || !archiveReady || Boolean(base?.archiefVersie && !isArchived(month)));
+    const validPeriod=yearView?$("editorYear").validity.valid:periodFormat.test(per);
+    const periods=validPeriod?(yearView?months.map((_,index)=>period(year,index)):[per]):[];
+    $("saveData").hidden=mode && !periods.some(month=>!locked(month));
     $("editorSource").textContent=mode
       ? regional ? "Districtsresultaten komen uit de actieve maand."
-        : active ? "Resultaten voor de lopende en toekomstige maanden komen via Dagstart en zijn alleen-lezen."
         : !archiveReady ? "Het maandarchief kon niet worden geladen. Vernieuw Admin om resultaten te bewerken."
+        : yearView ? "Bewerk de beschikbare historische maanden. Dagstart beheert de lopende en toekomstige maanden. NPS volgt de enquêtes."
+        : per>=current ? "Resultaten voor de lopende en toekomstige maanden komen via Dagstart en zijn alleen-lezen."
         : isArchived(per) ? "Correcties komen rechtstreeks in het maandarchief. NPS blijft gebaseerd op de enquêtes."
-        : locked ? "Sluit deze maand eerst af in Archief om resultaten te bewerken."
+        : locked(per) ? "Sluit deze maand eerst af in Archief om resultaten te bewerken."
         : "Opgeslagen correcties gaan bij de volgende Dagstart of website-update naar Excel."
       : "Vul meerdere targets achter elkaar in. Eigen winkel en dezelfde winkel in Districtswinkels delen één target.";
-    $("editorPrev").disabled=$("editorNext").disabled=!periodFormat.test(per);
-    if (!periodFormat.test(per) || !items.length) {
-      editor.innerHTML='<p class="score-empty">Kies een geldige maand en een verkoper of winkel.</p>';
+    $("editorPrev").disabled=!validPeriod || (yearView && year===1000);
+    $("editorNext").disabled=!validPeriod || (yearView && year===9999);
+    if (!validPeriod || !items.length) {
+      editor.innerHTML=`<p class="score-empty">Kies ${yearView?"een geldig jaar":"een geldige maand"} en een verkoper of winkel.</p>`;
       editorCount([]);
       return;
     }
-    const selection=editorSelection();
-    const cells=selection.entities.flatMap(entity=>selection.definitions.map(kpi=>cellData(entity,kpi,per)));
-    const cellIndexes=new Map(cells.map((cell,index)=>[cell,index]));
+    const selection=editorSelection(items,definitions);
+    const cells=[];
+    const rows=selection.entities.flatMap(entity=>selection.definitions.map(kpi=>periods.map(month=>{
+      const cell={...cellData(entity,kpi,month,mode),month,index:cells.length,readOnly:locked(month) || mode && kpi.id==="nps"};
+      cells.push(cell);
+      return cell;
+    })));
     editorCount(cells);
-    const visible=cells.filter(visibleInFilter);
+    const visible=rows.filter(row=>row.some(visibleInFilter));
     if (!visible.length) {
       editor.innerHTML='<p class="score-empty">Geen resultaten voor deze filter.</p>';
       return;
     }
     const showPerson=byKpi || selection.entities.length>1;
-    editor.innerHTML=visible.map((cell,index)=>{
+    editor.innerHTML=yearView?renderYear(visible,periods,locked,mode,byKpi,showPerson,year):visible.map(([cell])=>{
       const {entity,kpi,fields}=cell;
       const status=statusText(cell);
-      const readOnly=locked || regional || mode && kpi.id==="nps";
-      const fieldsHtml=fields.map(field=>{
-        const origin=fieldOrigin(field,mode);
-        const canReset=!readOnly && field.overridden && (!mode || field.value!==field.original);
-        return `<div class="admin-edit-field">
-          <label class="score-field">${escape(field.label)}
-            <input class="admin-edit-value" data-key="${field.key}" type="number" step="${field.step}"${field.min===undefined?"":` min="${field.min}"`}${field.max===undefined?"":` max="${field.max}"`}
-              inputmode="${field.step==="1"?"numeric":"decimal"}" enterkeyhint="next" value="${escape(field.value??"")}" placeholder="–"${readOnly?" readonly":""}></label>
-          <span class="score-muted" data-origin>${escape(origin)}</span>
-          <button class="score-button admin-edit-reset" type="button" data-reset="${field.key}"${canReset?"":" hidden"}>${mode?"Intrekken":"Wis"}</button>
-        </div>`;
-      }).join("");
-      return `<section class="admin-edit-row${mode?" results":""}" data-cell="${index}" data-admin-kpi="${escape(kpi.id)}">
+      return `<section class="admin-edit-row${mode?" results":""}" data-cell="${cell.index}" data-admin-kpi="${escape(kpi.id)}">
         <div><h3>${escape(byKpi ? entity.name : kpi.label)}</h3>
           ${showPerson&&!byKpi?`<span class="score-muted">${escape(entity.name)}</span>`:""}
           <small class="score-muted"${status?"":" hidden"} data-result-status>${escape(status)}</small>
         </div>
-        <div class="admin-edit-values">${fieldsHtml}</div>
+        <div class="admin-edit-values">${fields.map(field=>renderEditField(cell,field,mode)).join("")}</div>
       </section>`;
     }).join("");
+    bindEditorFields(editor,cells,mode);
+  }
+  function renderYear(rows,periods,locked,mode,byKpi,showPerson,year) {
+    const headers=periods.map((month,index)=>`<th scope="col" title="${months[index]}">${shortMonths[index]}
+      ${locked(month)?'<small>Alleen lezen</small>':""}</th>`).join("");
+    const body=rows.map(row=>{
+      const {entity,kpi,fields}=row[0];
+      return fields.map((field,fieldIndex)=>`<tr><th scope="row">
+        ${escape(byKpi?entity.name:kpi.label)}
+        ${showPerson && !byKpi?`<small>${escape(entity.name)}</small>`:""}
+        <small>${escape(byKpi?kpi.label+" · "+field.label:field.label)}</small>
+      </th>${row.map((cell,monthIndex)=>visibleInFilter(cell)?`<td data-cell="${cell.index}">${renderEditField(cell,cell.fields[fieldIndex],mode,months[monthIndex])}</td>`:
+        '<td class="admin-year-filtered" aria-label="Valt buiten de filter">–</td>').join("")}</tr>`).join("");
+    }).join("");
+    return `<div class="admin-year-table" role="region" aria-label="Jaaroverzicht ${year}" tabindex="0"><table aria-label="${mode?"Resultaten":"Targets"} ${year}">
+      <thead><tr><th scope="col">${byKpi?"Verkoper of winkel":"KPI"}</th>${headers}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function renderEditField(cell,field,mode,monthName="") {
+    const origin=fieldOrigin(field,mode);
+    const canReset=!cell.readOnly && field.overridden && (!mode || field.value!==field.original);
+    const description=monthName?editorFieldDescription(cell,origin):"";
+    const label=monthName?`${cell.entity.name} · ${cell.kpi.label} · ${field.label} · ${monthName}`:"";
+    return `<div class="admin-edit-field">
+      <label class="score-field">${monthName?"":escape(field.label)}
+        <input class="admin-edit-value" data-key="${field.key}" type="number" step="${field.step}"${field.min===undefined?"":` min="${field.min}"`}${field.max===undefined?"":` max="${field.max}"`}
+          inputmode="${field.step==="1"?"numeric":"decimal"}" enterkeyhint="next" value="${escape(field.value??"")}" placeholder="–"${cell.readOnly?" readonly":""}
+          ${monthName?`aria-label="${escape(label)}" title="${escape(description)}"`:""}></label>
+      ${monthName?"":`<span class="score-muted" data-origin>${escape(origin)}</span>`}
+      ${cell.readOnly?"":`<button class="score-button admin-edit-reset" type="button" data-reset="${field.key}"${canReset?"":" hidden"}
+        ${monthName?`aria-label="${mode?"Intrekken":"Wis"} · ${escape(label)}"`:""}>${mode?"Intrekken":"Wis"}</button>`}
+    </div>`;
+  }
+  function editorFieldDescription(cell,origin) {
+    return [origin,statusText(cell)].filter(Boolean).join(" · ");
+  }
+  function bindEditorFields(editor,cells,mode) {
     const inputs=[...editor.querySelectorAll(".admin-edit-value:not([readonly])")];
-    for (const input of inputs) {
+    inputs.forEach((input,index)=>{
       const row=input.closest("[data-cell]");
-      const previous=visible[Number(row.dataset.cell)];
-      const {entity,kpi}=previous;
-      const cellIndex=cellIndexes.get(previous);
+      const cellIndex=Number(row.dataset.cell);
+      const current=cells[cellIndex];
+      const {entity,kpi,month:per}=current;
       const key=input.dataset.key, reset=input.closest(".admin-edit-field").querySelector("[data-reset]");
       const origin=input.closest(".admin-edit-field").querySelector("[data-origin]");
       function updateField() {
         const cell=cellData(entity,kpi,per,mode);
         const data=cell.fields.find(field=>field.key===key);
-        origin.textContent=fieldOrigin(data,mode);
+        const description=fieldOrigin(data,mode);
+        if (origin) origin.textContent=description;
+        else input.title=editorFieldDescription(cell,description);
         reset.hidden=!data.overridden || mode && data.value===data.original;
         const observed=row.querySelector("[data-result-status]");
-        observed.textContent=statusText(cell);
-        observed.hidden=!observed.textContent;
-        cells[cellIndex]=cell;
+        if (observed) {
+          observed.textContent=statusText(cell);
+          observed.hidden=!observed.textContent;
+        }
+        Object.assign(current,cell);
         editorCount(cells);
         return data.value ?? "";
       }
@@ -480,6 +522,7 @@
           if (!resultEdits.valid(entity.type,key,input.valueAsNumber)) return;
           setCorrection(entity,per,key,input.valueAsNumber);
         } else setTarget(entity,per,key,input.valueAsNumber);
+        $("editorSaveStatus").textContent="";
         updateField();
       };
       input.onblur=()=>{
@@ -488,16 +531,17 @@
       input.onkeydown=event=>{
         if (event.key!=="Enter") return;
         event.preventDefault();
-        const next=inputs[inputs.indexOf(input)+1];
+        const next=inputs[index+1];
         if (next) { next.focus();next.select(); }
       };
       reset.onclick=()=>{
         if (mode) removeCorrection(entity,per,key);
         else removeTarget(entity,per,key);
+        $("editorSaveStatus").textContent="";
         input.value=updateField();
         input.focus();
       };
-    }
+    });
   }
   function fieldOrigin(field, mode) {
     if (!field.overridden) return field.value===null ? "Ontbreekt" : (field.source || (mode && field.archived?"Archief":"Excel"));
@@ -508,6 +552,14 @@
     return field.original===null ? "Eigen target" : "Eigen target · bron "+formatNumber.format(field.original);
   }
   function stepPeriod(offset) {
+    if (yearView) {
+      const input=$("editorYear");
+      if (!input.validity.valid) return;
+      const year=input.valueAsNumber+offset;
+      if (year>=1000 && year<=9999) input.value=year;
+      renderTargets();
+      return;
+    }
     const input=$("editorPeriod");
     if (!periodFormat.test(input.value)) return;
     const [year,month]=input.value.split("-").map(Number);
@@ -515,10 +567,17 @@
     input.value=period(next.getUTCFullYear(),next.getUTCMonth());
     renderTargets();
   }
+  function toggleYearView() {
+    const month=$("editorPeriod"), year=$("editorYear");
+    if (!yearView) year.value=month.value.slice(0,4) || new Date().getFullYear();
+    else if (year.validity.valid) month.value=period(year.valueAsNumber,Number(month.value.slice(5) || "01")-1);
+    yearView=!yearView;
+    renderTargets();
+  }
   function copyTargets(previousYear) {
     const per=$("editorPeriod").value;
-    if (!periodFormat.test(per)) return;
-    const year=Number(per.slice(0,4));
+    if (yearView?!$("editorYear").validity.valid:!periodFormat.test(per)) return;
+    const year=yearView?$("editorYear").valueAsNumber:Number(per.slice(0,4));
     if (!confirm(previousYear?"Targets voor deze verkopers of winkels en KPI’s van vorig jaar kopiëren?":"Targets uit januari voor deze verkopers of winkels en KPI’s naar alle maanden kopiëren?")) return;
     const selection=editorSelection();
     for (const entity of selection.entities) months.forEach((_,index)=>{
@@ -529,6 +588,7 @@
         if (value!==undefined) setTarget(entity,period(year,index),kpi.target,value);
       }
     });
+    $("editorSaveStatus").textContent="";
     renderTargets();
   }
 
@@ -749,6 +809,7 @@
     if (errors.length) { status(output,errors); return; }
     buttons.forEach(button=>{button.disabled=true;});
     $("targetEditor").inert=true;
+    $("targetCopy").inert=true;
     try {
       const token = remembered || await requestToken();
       if (!token) return;
@@ -789,6 +850,7 @@
       status(output,[error.message || "Opslaan op GitHub is mislukt."]);
     } finally {
       $("targetEditor").inert=false;
+      $("targetCopy").inert=false;
       buttons.forEach(button=>{button.disabled=false;});
     }
   }
@@ -847,6 +909,7 @@
     for (const button of container.querySelectorAll("[data-edit-month]")) button.onclick=()=>{
       $("adminSection").value="resultaten";
       $("editorPeriod").value=button.dataset.editMonth;
+      yearView=false;
       $("targetMode").value="winkel";
       $("editorFilter").value="all";
       showSection();
@@ -959,6 +1022,7 @@
     $("adminSection").value=qualityMode;
     $("targetMode").value=scope;
     $("editorPeriod").value=$("qualityPeriod").value;
+    yearView=false;
     $("editorFilter").value="all";
     $("editorLayout").value="entity";
     chosenEntities.set(scope,qualityId);
@@ -1010,7 +1074,8 @@
     $("qualityPeriod").value=$("editorPeriod").value;
     $("qualityPeriod").onchange=$("qualityScope").onchange=renderQuality;
     $("qualityResults").onclick=openQualityItem;
-    for (const key of ["editorPeriod","targetMode","editorLayout","editorFilter"]) $(key).onchange=renderTargets;
+    for (const key of ["editorPeriod","editorYear","targetMode","editorLayout","editorFilter"]) $(key).onchange=renderTargets;
+    $("editorYearToggle").onclick=toggleYearView;
     $("targetEntity").onchange=()=>{
       chosenEntities.set($("targetMode").value,$("targetEntity").value);
       renderTargets();
