@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-11-28T16:00:32.852Z",
+  "version": "2026-11-28T16:00:42.676Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -3124,7 +3124,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "DSPTargetPct": 0,
       "SPGTargetPct": 0,
       "SRPTargetPct": 0,
-      "AccessoiresTargetPct": 10,
+      "AccessoiresTargetPct": 0,
       "LinkTargetPct": 40,
       "MonsterTarget": 500,
       "NPSTarget": 65
@@ -3464,7 +3464,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "DSPTargetPct": 0,
       "SPGTargetPct": 0,
       "SRPTargetPct": 0,
-      "AccessoiresTargetPct": 10,
+      "AccessoiresTargetPct": 0,
       "LinkTargetPct": 40,
       "MonsterTarget": 500,
       "NPSTarget": 65
