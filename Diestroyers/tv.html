@@ -564,7 +564,9 @@
     .kpiTargetSellers{display:grid;grid-auto-rows:minmax(0,1fr);gap:7px;min-height:0;flex:1}
     .kpiTargetSeller{display:grid;grid-template-columns:185px minmax(0,1fr);align-items:center;gap:7px;min-height:0;padding:0 12px;background:var(--score-tile);border-radius:8px}
     .kpiTargetPerson{display:flex;align-items:center;gap:10px;min-width:0;font-size:25px;line-height:1;overflow-wrap:anywhere}
-    .kpiTargetPerson img{width:min(59px,var(--seller-row));height:min(59px,var(--seller-row));flex:none;object-fit:cover;border-radius:50%;border:1px solid var(--red)}
+    .kpiTargetAvatar{position:relative;flex:none}
+    .kpiTargetAvatar img{display:block;width:min(59px,var(--seller-row));height:min(59px,var(--seller-row));object-fit:cover;border-radius:50%;border:1px solid var(--red)}
+    .kpiTargetCrown{position:absolute;left:52%;top:24%;width:42%;height:auto;transform:translate(-50%,-90%);pointer-events:none}
     .kpiTargetPair{display:grid;gap:5px;min-width:0}
     .kpiTargetReading{display:grid;grid-template-columns:48px 117px minmax(65px,1fr) minmax(210px,1.55fr);align-items:center;gap:8px}
     .kpiTargetReading>span{color:#c7bec1;font-size:19px}
@@ -1239,6 +1241,11 @@
     function targetReading(scope,m,max,facts=targetFacts(m,scope==='MTD')){
       return `<div class="kpiTargetReading target-${scope.toLowerCase()} ${m.status}"><span>${scope}</span><strong>${esc(m.main)}</strong><div class="kpiTargetTrack" aria-hidden="true"><i style="--bar:${Math.max(0,m.rank)/max*100}%"></i></div>${facts}</div>`;
     }
+    const targetCrowns=[
+      {label:'Goud',fill:'#ffd34f',highlight:'#fff1a5'},
+      {label:'Zilver',fill:'#c5d3e5',highlight:'#f3f9ff'},
+      {label:'Brons',fill:'#d98b52',highlight:'#ffd3a8'}
+    ];
     function targetSellers(key){
       const rows=sellers.map(row=>{
         const yearRows=sellerRowsForYear(row);
@@ -1247,7 +1254,11 @@
         return {row,mtd,ytd,mtdFacts:revenueSellerFacts(accessoryResult([row]),serviceKpiData(row,'Link')),ytdFacts:revenueSellerFacts(accessoryResult(yearRows))};
       }).sort((a,b)=>b.mtd.rank-a.mtd.rank||s(a.row.Naam).localeCompare(s(b.row.Naam)));
       const mtdMax=Math.max(1,...rows.map(r=>r.mtd.rank)), ytdMax=Math.max(1,...rows.map(r=>r.ytd.rank));
-      const cards=rows.map(({row,mtd,ytd,mtdFacts,ytdFacts})=>`<article class="kpiTargetSeller"><div class="kpiTargetPerson"><img src="${esc(avatar(row.Naam))}" alt="" onerror="this.onerror=null;this.src='assets/GenericProfile.png'"><strong>${esc(row.Naam)}</strong></div><div class="kpiTargetPair">${targetReading('MTD',mtd,mtdMax,mtdFacts)}${targetReading('YTD',ytd,ytdMax,ytdFacts)}</div></article>`).join('');
+      const cards=rows.map(({row,mtd,ytd,mtdFacts,ytdFacts},index)=>{
+        const medal=targetCrowns[index];
+        const crown=medal?`<svg class="kpiTargetCrown" viewBox="0 0 32 22" role="img" aria-label="${medal.label}, plaats ${index+1} MTD"><path d="M2 6l8 4 6-8 6 8 8-4-4 14H6z" fill="${medal.fill}" stroke="#241510" stroke-width="2" stroke-linejoin="round"/><path d="M8 16h16" stroke="${medal.highlight}" stroke-width="2" stroke-linecap="round"/></svg>`:'';
+        return `<article class="kpiTargetSeller"><div class="kpiTargetPerson"><span class="kpiTargetAvatar"><img src="${esc(avatar(row.Naam))}" alt="" onerror="this.onerror=null;this.src='assets/GenericProfile.png'">${crown}</span><strong>${esc(row.Naam)}</strong></div><div class="kpiTargetPair">${targetReading('MTD',mtd,mtdMax,mtdFacts)}${targetReading('YTD',ytd,ytdMax,ytdFacts)}</div></article>`;
+      }).join('');
       return `<div class="kpiTargetSellers" style="--seller-row:${Math.min(100,750/Math.max(1,rows.length))}px">${cards}</div>`;
     }
     function renderTargetChart(slide,ytdStore){
