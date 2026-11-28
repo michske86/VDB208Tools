@@ -127,7 +127,7 @@ window.addEventListener("DOMContentLoaded",() => {
     if (!candidates.length) return null;
     return {
       label:def.label,
-      value:def.unit?`${count(candidates[0].value)} ${def.unit}`:`${count(candidates[0].value)}%`,
+      value:def.unit?count(candidates[0].value):`${count(candidates[0].value)}%`,unit:def.unit,
       leaders:candidates.filter(item=>item.value===candidates[0].value),
       href:"home.html#nps?"+new URLSearchParams({weergave:"verkopers",verkoper:candidates[0].person.id,periode:period,termijn:"jaar",onderdeel:def.unit?"nps":key})
     };
@@ -151,16 +151,18 @@ window.addEventListener("DOMContentLoaded",() => {
     if (!award) return null;
     const {leaders}=award;
     const names=leaders.map(({person})=>person.name).join(" & ");
-    return {short:Boolean(award.short),markup:`<article class="yr-award"><div class="yr-award-badges" aria-hidden="true">${leaders.map(({person})=>{
+    return {short:Boolean(award.short),markup:`<article class="yr-award"><div class="yr-award-badges${leaders.length>1?" yr-award-shared":""}" aria-hidden="true">${leaders.map(({person})=>{
         const name=badges.get(person.id);
         return name?`<img src="assets/jaarreview/${name}.webp" width="300" height="300" alt="" loading="lazy">`
           : `<span>${esc(person.name.slice(0,1))}</span>`;
       }).join("")}</div>
-      <span class="yr-award-label">${esc(award.label)}</span><strong>${esc(names)}</strong>
-      <span class="yr-award-number">${esc(award.value)}</span>
-      ${award.short?'<span class="yr-award-short">Sterk in een kortere meetperiode</span>':""}
-      ${leaders.filter(({evidence})=>evidence).map(({person,evidence})=>`<p>${esc(leaders.length>1?person.name+" · "+evidence:evidence)}</p>`).join("")}
-      ${!shared && leaders.length===1?`<a href="${esc(award.href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`};
+      <div class="yr-award-copy">
+        <span class="yr-award-label">${esc(award.label)}</span><strong>${esc(names)}</strong>
+        <span class="yr-award-number">${esc(award.value)}${award.unit?` <small>${esc(award.unit)}</small>`:""}</span>
+        ${award.short?'<span class="yr-award-short">Sterk in een kortere meetperiode</span>':""}
+        ${leaders.filter(({evidence})=>evidence).map(({person,evidence})=>`<p>${esc(leaders.length>1?person.name+" · "+evidence:evidence)}</p>`).join("")}
+        ${!shared && leaders.length===1?`<a href="${esc(award.href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}
+      </div></article>`};
   }
   function quarterNps(periods) {
     const surveys=periods.map(month=>data.nps.store?.month?.[month]).filter(row=>
@@ -470,10 +472,12 @@ window.addEventListener("DOMContentLoaded",() => {
         <p class="yr-intro">De hoogste jaarstanden per verkoper, met aparte uitblinkers voor kaartjes en promotoren.</p>
         <div class="yr-controls" role="group" aria-label="Groep uitblinkers">${teams.map((team,index)=>`<button type="button" data-team="${index}"
           aria-controls="yr-awards" aria-pressed="${index===1}">${team.title}</button>`).join("")}</div>
-        <div class="yr-awards" id="yr-awards"></div>
-        <div class="yr-awards-controls" id="yr-awards-controls" role="group" aria-label="Blader door de uitblinkers" hidden>
-          <button type="button" data-award-step="-1" aria-label="Vorige uitblinker">←</button><span id="yr-award-position" aria-live="polite"></span>
-          <button type="button" data-award-step="1" aria-label="Volgende uitblinker">→</button>
+        <div class="yr-awards-stage">
+          <div class="yr-awards" id="yr-awards" role="region" aria-label="Uitblinkers per KPI"></div>
+          <div class="yr-awards-controls" id="yr-awards-controls" role="group" aria-label="Blader door de uitblinkers" hidden>
+            <button type="button" data-award-step="-1" aria-label="Vorige uitblinker" aria-controls="yr-awards">←</button><span id="yr-award-position" aria-live="polite"></span>
+            <button type="button" data-award-step="1" aria-label="Volgende uitblinker" aria-controls="yr-awards">→</button>
+          </div>
         </div>
       </div>
     </section>
@@ -545,6 +549,7 @@ window.addEventListener("DOMContentLoaded",() => {
     deck.scrollLeft = 0;
     const multiple = deck.querySelectorAll(".yr-award").length>1;
     deck.classList.toggle("yr-swipe",multiple);
+    deck.tabIndex=multiple?0:-1;
     document.getElementById("yr-awards-controls").hidden = !multiple;
     syncAwards();
     for (const button of root.querySelectorAll("[data-team]")) button.setAttribute("aria-pressed",String(Number(button.dataset.team)===index));
@@ -559,8 +564,9 @@ window.addEventListener("DOMContentLoaded",() => {
   function syncAwards() {
     const deck = document.getElementById("yr-awards");
     const cards = deck.querySelectorAll(".yr-award");
-    if (cards.length<2) return;
     const index = awardIndex(deck,cards);
+    cards.forEach((card,i)=>card.setAttribute("aria-current",String(i===index)));
+    if (cards.length<2) return;
     const label = document.getElementById("yr-award-position");
     const position = `${index+1} / ${cards.length}`;
     if (label.textContent!==position) label.textContent=position;
@@ -587,10 +593,21 @@ window.addEventListener("DOMContentLoaded",() => {
     });
     drawChart();
   }
-  showTeam(1);
-  document.getElementById("yr-awards").addEventListener("scroll",syncAwards,{passive:true});
-  if (firstQuoteQuarter>=0) showQuotes(firstQuoteQuarter);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const awardDeck = document.getElementById("yr-awards");
+  function stepAward(step) {
+    const cards=awardDeck.querySelectorAll(".yr-award");
+    const next=cards[awardIndex(awardDeck,cards)+step];
+    if (next) awardDeck.scrollTo({left:next.offsetLeft,behavior:reduceMotion.matches?"auto":"smooth"});
+  }
+  showTeam(1);
+  awardDeck.addEventListener("scroll",syncAwards,{passive:true});
+  awardDeck.addEventListener("keydown",event=>{
+    if (event.target!==awardDeck || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    stepAward(event.key==="ArrowLeft"?-1:1);
+  });
+  if (firstQuoteQuarter>=0) showQuotes(firstQuoteQuarter);
 
   root.addEventListener("click",event=>{
     const button=event.target.closest("button");
@@ -598,12 +615,7 @@ window.addEventListener("DOMContentLoaded",() => {
     if (button.dataset.month!==undefined) showMonth(Number(button.dataset.month));
     if (button.hasAttribute("data-chart-year")) showMonth(-1);
     if (button.dataset.team!==undefined) showTeam(Number(button.dataset.team));
-    if (button.dataset.awardStep) {
-      const deck = document.getElementById("yr-awards");
-      const cards = deck.querySelectorAll(".yr-award");
-      const index = awardIndex(deck,cards)+Number(button.dataset.awardStep);
-      if (cards[index]) deck.scrollTo({left:cards[index].offsetLeft,behavior:reduceMotion.matches?"auto":"smooth"});
-    }
+    if (button.dataset.awardStep) stepAward(Number(button.dataset.awardStep));
     if (button.dataset.quoteQuarter!==undefined) showQuotes(Number(button.dataset.quoteQuarter));
   });
   document.getElementById("yr-edition")?.addEventListener("change",event=>{
