@@ -32,19 +32,41 @@
   background:radial-gradient(ellipse at 50% 51%,#ff545a 0%,#e72238a8 22%,#ff2d4244 44%,transparent 69%);
   pointer-events:none;
 }
+.awardTrophy,.awardTrophyShine {
+  position:absolute; top:33px; left:-22%; width:144%; height:560px;
+}
 .awardTrophy {
-  position:absolute; top:33px; left:-22%; width:144%; height:560px; object-fit:contain;
+  object-fit:contain;
   filter:drop-shadow(0 24px 24px #000b) drop-shadow(0 0 30px #ff233940);
 }
+.awardTrophyShine { display:none; pointer-events:none; }
 @media (prefers-reduced-motion:no-preference) {
   body:not([data-tv-export]) .awardMode .awardGlow { animation:awardGlow 5s ease-in-out infinite alternate; }
+  @supports (mask-size:contain) or (-webkit-mask-size:contain) {
+    body:not([data-tv-export]) .awardMode .awardTrophyShine {
+      display:block; overflow:hidden; mix-blend-mode:screen;
+      -webkit-mask:url("diestroyers-award.png") center / contain no-repeat;
+      mask:url("diestroyers-award.png") center / contain no-repeat;
+    }
+    .awardTrophyShine::after {
+      content:''; position:absolute; top:-12%; bottom:-12%; left:0; width:44%; opacity:0;
+      background:linear-gradient(90deg,transparent 4%,#ff9ea42b 31%,#ffd7da90 47%,#fff7efdc 51%,#ffafaa64 58%,transparent 90%);
+      animation:awardTrophySweep 7s .45s infinite linear;
+    }
+  }
 }
 @keyframes awardGlow {
   from { opacity:.66; transform:scale(.93); }
   to { opacity:1; transform:scale(1.08); }
 }
+@keyframes awardTrophySweep {
+  0% { opacity:0; transform:translateX(-112%) skewX(-20deg); }
+  6% { opacity:.72; }
+  23% { opacity:.72; }
+  32%,100% { opacity:0; transform:translateX(245%) skewX(-20deg); }
+}
 .awardWinner {
-  position:relative; display:flex; gap:14px; align-items:center; min-height:124px;
+  position:relative; z-index:1; display:flex; gap:14px; align-items:center; min-height:124px;
   margin:0 21px 26px; padding:22px 17px; border-top:2px solid #ff5358;
   border-radius:5px 5px 9px 9px; background:linear-gradient(110deg,#2b1117,#140e11 80%);
   box-shadow:0 14px 28px #0007;
