@@ -222,6 +222,11 @@ window.addEventListener("DOMContentLoaded",() => {
     return {delta,amount,month:monthName.format(monthDate(months[index-1]))};
   }
   function recordStory({key,row,label,tied}) {
+    if (key==="buyway") {
+      const result=`Het team telde ${count(row.count)} BuyWay-stuks.`;
+      return result+(tied?" Dat is het gedeelde hoogste maandtotaal van het jaar."
+        :" Dat is het hoogste maandtotaal van het jaar.");
+    }
     const def=data.byId[key];
     const value=format(row.value,def);
     let story;
@@ -334,16 +339,21 @@ window.addEventListener("DOMContentLoaded",() => {
     const days=unusualDays(perfectScores);
     const records=new Map(months.map(month=>[month,[]]));
     for (const {key,label,best} of timelineMetrics) {
-      const rows=readings.get(key);
-      const closed=rows.filter((row,index)=>months[index]<activeMonth && qualifiesForTimeline(key,row));
+      const byVolume=key==="buyway";
+      const closed=readings.get(key).flatMap((row,index)=>{
+        if (months[index]>=activeMonth) return [];
+        const valid=byVolume?Number.isFinite(row.count) && row.count>=0:qualifiesForTimeline(key,row);
+        return valid?[{row,month:months[index],result:byVolume?row.count:row.value}]:[];
+      });
       if (closed.length<2) continue;
-      const highest=Math.max(...closed.map(row=>row.value));
+      const highest=Math.max(...closed.map(item=>item.result));
       if (highest<=0) continue;
-      const index=rows.findIndex((row,index)=>months[index]<activeMonth && row.value===highest && qualifiesForTimeline(key,row));
-      const row=rows[index];
-      const value=format(row.value,data.byId[key])+(key==="life"?" stuks":"");
-      const tied=closed.filter(row=>row.value===highest).length>1;
-      records.get(months[index]).push({key,kind:"record",title:best,value,description:recordStory({key,row,label,tied})});
+      const winners=closed.filter(item=>item.result===highest);
+      for (const {row,month} of byVolume?winners:winners.slice(0,1)) {
+        const number=byVolume?count(row.count):format(row.value,data.byId[key]);
+        const value=number+(byVolume || key==="life"?" stuks":"");
+        records.get(month).push({key,kind:"record",title:best,value,description:recordStory({key,row,label,tied:winners.length>1})});
+      }
     }
     return months.flatMap(month=>{
       const moments=[...milestones.get(month),...days.get(month)];
