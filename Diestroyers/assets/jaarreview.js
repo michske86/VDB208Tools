@@ -36,7 +36,7 @@ window.addEventListener("DOMContentLoaded",() => {
     {title:"Kwaliteiten",ids:["insurance","abonnementen","dsp","spg","srp","link","buyway","leaders"]},
     {title:"Klantbeleving",ids:["nps"]}
   ];
-  const chartKeys = ["omzet","life","dsp","nps"].filter(key=>months.some(month=>data.month(store,key,month).value!==null));
+  const chartKeys = ["omzet","life","nps"].filter(key=>months.some(month=>data.month(store,key,month).value!==null));
   const badgeFiles = new Set(["bert","foeke","freek","jonathan","myron","rodrick"]);
   const sellers = [...(window.DIESTROYERS_VERKOPERS||[]),...(data.config.verkopers||[])];
   const badges = new Map(sellers.map(row=>[
