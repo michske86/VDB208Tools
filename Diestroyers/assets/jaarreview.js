@@ -35,18 +35,26 @@ window.addEventListener("DOMContentLoaded",() => {
   const open = cutoff===activeMonth;
   const rangeLabel = "Januari t.e.m. "+data.monthLabel(cutoff);
   const markedMonth = month => data.monthLabel(month)+(month===activeMonth?" · lopende maand":"");
+  const qualities = ["insurance","abonnementen","dsp","spg","srp","link","buyway","leaders"];
+  const customerAwards = new Map([
+    ["cards",{label:"Meeste kaartjes",unit:"kaartjes"}],
+    ["promoters",{label:"Meeste promotoren",unit:"promotoren"}],
+    ["trust",{label:"Akte van Vertrouwen"}],
+    ["price",{label:"Laagste Prijs Garantie"}]
+  ]);
   const teams = [
-    {title:"Omzet & volume",ids:["omzet","life","accessoires","monster","s"]},
-    {title:"Kwaliteiten",ids:["insurance","abonnementen","dsp","spg","srp","link","buyway","leaders"]},
-    {title:"Klantbeleving",ids:["nps"]}
+    {title:"Omzet & volume",ids:["omzet","accessoires","monster","s"]},
+    {title:"Kwaliteiten",ids:["life",...qualities]},
+    {title:"Klantbeleving",ids:["nps",...customerAwards.keys()]}
   ];
+  const minimumAwardSample = review.minimumChances*3;
   const monthlyMetrics = [
     {key:"omzet",best:"Sterkste omzetmaand",label:"Omzet"},
     {key:"life",best:"Meeste Life in één maand",label:"Life-verkopen"},
     {key:"nps",best:"Hoogste winkel-NPS in één maand",label:"Winkel-NPS"}
   ];
   const timelineMetrics = [
-    ...teams[1].ids.map(key=>({key,label:data.byId[key].label,best:`Beste afgesloten maand voor ${data.byId[key].label}`})),
+    ...qualities.map(key=>({key,label:data.byId[key].label,best:`Beste afgesloten maand voor ${data.byId[key].label}`})),
     ...monthlyMetrics
   ];
   const readings = new Map(timelineMetrics.map(({key})=>[key,months.map(month=>data.month(store,key,month))]));
@@ -68,7 +76,7 @@ window.addEventListener("DOMContentLoaded",() => {
   function winners(def) {
     const usesSample = def.type==="ratio" || def.id==="nps";
     const candidates = data.sellers.map(person=>({person,result:data.annual(person,def.id,cutoff)}))
-      .filter(({result})=>result.value!==null && result.value>0 && (!usesSample || sample(result,def)>=review.minimumChances*3))
+      .filter(({result})=>result.value!==null && result.value>0 && (!usesSample || sample(result,def)>=minimumAwardSample))
       .sort((a,b)=>b.result.value-a.result.value);
     const middle = Math.ceil(months.length/2);
     const broad = candidates.filter(({person})=>{
@@ -79,32 +87,64 @@ window.addEventListener("DOMContentLoaded",() => {
     const pool = broad.length ? broad : candidates;
     return {leaders:pool.filter(item=>item.result.value===pool[0]?.result.value),short:!broad.length};
   }
-  function awardCard(key) {
-    const def = data.byId[key];
-    const award = winners(def);
-    const {leaders} = award;
+  function customerAward(key,def) {
+    const period=def.unit?months.findLast(month=>data.nps.store?.ytd?.[month]?.cards>0):data.avv?.latestPeriod;
+    if (!period || !period.startsWith(year+"-") || period>cutoff) return null;
+    const candidates=data.sellers.flatMap(person=>{
+      if (def.unit) {
+        const profile=data.npsProfile(person);
+        const survey=profile?.ytd?.[period];
+        const value=survey?.[key];
+        if (!Number.isFinite(value) || value<=0) return [];
+        const measured=months.filter(month=>month<=period && profile.month?.[month]?.cards>0);
+        const evidence=measured.length ? `Meetperiode ${monthPeriod(measured)} · ${measured.length}/${Number(period.slice(5))} maanden met kaartjes`
+          : `Jaarstand t.e.m. ${data.monthLabel(period)}`;
+        return [{person,value,evidence}];
+      }
+      const survey=data.avvProfile(person)?.ytd?.[key];
+      if (!Number.isFinite(survey?.value) || !(survey.responses>=minimumAwardSample)) return [];
+      return [{person,value:survey.value,evidence:`${count(survey.responses)} antwoorden · jaarstand t.e.m. ${data.monthLabel(period)}`}];
+    }).sort((a,b)=>b.value-a.value);
+    if (!candidates.length) return null;
+    return {
+      label:def.label,
+      value:def.unit?`${count(candidates[0].value)} ${def.unit}`:`${count(candidates[0].value)}%`,
+      leaders:candidates.filter(item=>item.value===candidates[0].value),
+      href:"home.html#nps?"+new URLSearchParams({weergave:"verkopers",verkoper:candidates[0].person.id,periode:period,termijn:"jaar",onderdeel:def.unit?"nps":key})
+    };
+  }
+  function kpiAward(key) {
+    const def=data.byId[key];
+    const {leaders,short}=winners(def);
     if (!leaders.length) return null;
-    const score = leaders[0].result.value;
-    const names = leaders.map(item=>item.person.name).join(" & ");
-    const evidence = leaders.map(({person,result})=>{
-      const volume = sample(result,def);
-      const measured = awardMonths(person,def);
-      const details = [measured.length?`Meetperiode ${monthPeriod(measured)}`:null,
-        `${measured.length}/${months.length} maanden met cijfers`,volume>0?`${count(volume)} ${sampleUnit(def)}`:null];
-      return `${leaders.length>1?person.name+" · ":""}${details.filter(Boolean).join(" · ")}`;
-    });
-    const first = leaders[0].person;
-    const href = "home.html#resultaten?"+new URLSearchParams({verkoper:first.id,kpi:key,periode:cutoff,termijn:"jaar"});
-    return {short:award.short,markup:`<article class="yr-award"><div class="yr-award-badges" aria-hidden="true">${leaders.map(({person})=>{
+    return {
+      label:def.label,value:format(leaders[0].result.value,def),short,
+      leaders:leaders.map(({person,result})=>{
+        const volume=sample(result,def);
+        const measured=awardMonths(person,def);
+        const details=[measured.length?`Meetperiode ${monthPeriod(measured)}`:null,
+          `${measured.length}/${months.length} maanden met cijfers`,volume>0?`${count(volume)} ${sampleUnit(def)}`:null];
+        return {person,evidence:details.filter(Boolean).join(" · ")};
+      }),
+      href:"home.html#resultaten?"+new URLSearchParams({verkoper:leaders[0].person.id,kpi:key,periode:cutoff,termijn:"jaar"})
+    };
+  }
+  function awardCard(key) {
+    const def=customerAwards.get(key);
+    const award=def?customerAward(key,def):kpiAward(key);
+    if (!award) return null;
+    const {leaders}=award;
+    const names=leaders.map(({person})=>person.name).join(" & ");
+    return {short:Boolean(award.short),markup:`<article class="yr-award"><div class="yr-award-badges" aria-hidden="true">${leaders.map(({person})=>{
         const name=badges.get(person.id);
         return name?`<img src="assets/jaarreview/${name}.webp" width="300" height="300" alt="" loading="lazy">`
           : `<span>${esc(person.name.slice(0,1))}</span>`;
       }).join("")}</div>
-      <span class="yr-award-label">${esc(def.label)}</span><strong>${esc(names)}</strong>
-      <span class="yr-award-number">${esc(format(score,def))}</span>
+      <span class="yr-award-label">${esc(award.label)}</span><strong>${esc(names)}</strong>
+      <span class="yr-award-number">${esc(award.value)}</span>
       ${award.short?'<span class="yr-award-short">Sterk in een kortere meetperiode</span>':""}
-      ${evidence.map(line=>`<p>${esc(line)}</p>`).join("")}
-      ${leaders.length===1?`<a href="${esc(href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`};
+      ${leaders.map(({person,evidence})=>`<p>${esc(leaders.length>1?person.name+" · "+evidence:evidence)}</p>`).join("")}
+      ${leaders.length===1?`<a href="${esc(award.href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`};
   }
   function quarterNps(periods) {
     const surveys=periods.map(month=>data.nps.store?.month?.[month]).filter(row=>
@@ -312,7 +352,7 @@ window.addEventListener("DOMContentLoaded",() => {
     </section>`:""}
     <section class="yr-leaders" id="toppers" aria-labelledby="yr-leaders-title">
       <div class="yr-wrap"><h2 id="yr-leaders-title">De <em>uitblinkers.</em></h2>
-        <p class="yr-intro">De hoogste jaarstanden per KPI met cijfers uit verschillende delen van het jaar.</p>
+        <p class="yr-intro">De hoogste jaarstanden per verkoper, met aparte uitblinkers voor kaartjes en promotoren.</p>
         <div class="yr-controls" role="group" aria-label="Groep uitblinkers">${teams.map((team,index)=>`<button type="button" data-team="${index}"
           aria-controls="yr-awards" aria-pressed="${index===1}">${team.title}</button>`).join("")}</div>
         <p class="yr-awards-hint" id="yr-awards-hint" hidden>Swipe of gebruik de pijlen om verder te bladeren.</p>
@@ -321,8 +361,8 @@ window.addEventListener("DOMContentLoaded",() => {
           <button type="button" data-award-step="-1" aria-label="Vorige uitblinker">←</button><span id="yr-award-position" aria-live="polite"></span>
           <button type="button" data-award-step="1" aria-label="Volgende uitblinker">→</button>
         </div>
-        <p class="yr-method">Een jaaruitblinker heeft cijfers voor minstens ${minimumAwardMonths} van de ${months.length} maanden${months.length>=4?", verspreid over de eerste en tweede helft van de getoonde periode":""}.
-          Voor ratio’s en NPS zijn minstens ${review.minimumChances*3} kansen of enquêtes nodig. Bij een kleinere dekking staat de kortere meetperiode op het kaartje.</p>
+        <p class="yr-method">Voor de meeste KPI’s krijgt een uitblinker met minstens ${minimumAwardMonths} van de ${months.length} gemeten maanden voorrang${months.length>=4?", met cijfers in beide helften van de getoonde periode":""}.
+          Voor ratio’s, NPS, Akte van Vertrouwen en Laagste Prijs Garantie zijn minstens ${minimumAwardSample} kansen of antwoorden nodig. Bij kaartjes en promotoren telt het jaartotaal.</p>
       </div>
     </section>
     <section class="yr-customers" id="klantstemmen" aria-labelledby="yr-customers-title">
