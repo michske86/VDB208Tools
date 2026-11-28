@@ -633,6 +633,7 @@
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/incentive-tv.js"></script>
   <link rel="stylesheet" href="assets/december-tv.css?v=8">
+  <link rel="stylesheet" href="assets/diestroyers-award.css">
   <script src="assets/december-incentive.js?v=4"></script>
   <script src="assets/december-gate-motion.js?v=1"></script>
   <script src="assets/december-tv.js?v=8"></script>
@@ -703,6 +704,36 @@
       <div class="kpiServiceSplit" id="kpiServiceSplit"></div>
     </section>
 
+    <section class="awardSlide" id="awardSlide" aria-labelledby="awardTitle">
+      <header class="awardHeader">
+        <h1 id="awardTitle">The Diestroyers <span>Award</span></h1>
+        <div class="awardSeason">Big 7 <b id="awardPeriod"></b></div>
+      </header>
+      <div class="awardBody">
+        <div class="awardHero">
+          <div class="awardGlow" aria-hidden="true"></div>
+          <img class="awardTrophy" src="assets/diestroyers-award.png" alt="The Diestroyers Award-trofee">
+          <div class="awardWinner" id="awardWinner"></div>
+        </div>
+        <div class="awardRanking" role="table" aria-label="Big 7-jaarstand per verkoper">
+          <div class="awardRow awardColumns" role="row">
+            <span role="columnheader">Pos.</span><span role="columnheader">Verkoper</span><span class="awardLifeHeading" role="columnheader">Life stuks</span>
+            <span role="columnheader">SPG</span><span role="columnheader">SRP</span><span role="columnheader">DSP</span>
+            <span role="columnheader">Abo</span><span role="columnheader">Insurance</span><span role="columnheader">Link</span><span role="columnheader">Totaal</span>
+          </div>
+          <div class="awardRows" id="awardRows" role="rowgroup"></div>
+        </div>
+      </div>
+      <footer class="awardFooter">
+        <div class="awardLegend" aria-label="Punten per KPI">
+          <span><b class="awardPoints awardGreen">3</b> ≥100% van doel</span>
+          <span><b class="awardPoints awardYellow">1</b> 90–&lt;100%</span>
+          <span><b class="awardPoints awardRed">0</b> &lt;90%</span>
+        </div>
+        <span>Bij gelijke totaalscore beslist het aantal geschreven Life-stuks.</span>
+        <span class="awardMissing" id="awardMissing" hidden>— = geen scorebare cijfers</span>
+      </footer>
+    </section>
 
     <section class="npsSlide" id="npsSlide">
       <div class="npsTvHeader"><div class="npsTvTitle">NPS</div><div class="npsTvPeriod" id="npsTvPeriod"></div></div>
@@ -824,6 +855,9 @@
 
   <script src="assets/data-bridge.js?v=tv-targets-1" data-targets-only></script>
   <script src="assets/calculations.js"></script>
+  <script src="assets/registry.js"></script>
+  <script src="assets/config.js"></script>
+  <script src="assets/scoreblad-data.js?v=6"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
@@ -854,7 +888,14 @@
     const decemberRule=configuredDecember&&!decemberData.issues(configuredDecember).length
       ? configuredDecember : decemberData.defaults();
     const decemberEnabled=Boolean(decemberRenderer&&(decemberPreview||decemberRule.active===true));
-    const decemberStart=13+carouselImages.length+(decemberPreview?0:tvIncentives.length);
+    const serviceKpiSlides=[
+      {key:'Omzet',label:'Omzet'}, {key:'Life',label:'Life'}, {key:'Insurance',label:'Insurance'},
+      {key:'Abo',label:'Abonnementen'}, {key:'DSP',label:'DSP'}, {key:'SPG',label:'SPG'}, {key:'SRP',label:'SRP'}
+    ];
+    const serviceSlideStart=6;
+    const awardSlideIndex=serviceSlideStart+serviceKpiSlides.length;
+    const mediaSlideStart=awardSlideIndex+1;
+    const decemberStart=mediaSlideStart+carouselImages.length+(decemberPreview?0:tvIncentives.length);
     const decemberRoster=decemberData.sellers(adminConfig.verkopers,verkopers);
     const decemberSlide=document.getElementById('decemberSlide');
     const decemberReplay=document.getElementById('decemberReplay');
@@ -1134,10 +1175,6 @@
       const m=metric(store,k);
       return {kpi:k.short||k.label, main:m.display, sub:'', target:k.unit==='€'?`€ ${moneyFmt.format(m.target)}`:moneyFmt.format(m.target), needed:m.todo, status:m.status};
     }
-    const serviceKpiSlides=[
-      {key:'Omzet',label:'Omzet'}, {key:'Life',label:'Life'}, {key:'Insurance',label:'Insurance'},
-      {key:'Abo',label:'Abonnementen'}, {key:'DSP',label:'DSP'}, {key:'SPG',label:'SPG'}, {key:'SRP',label:'SRP'}
-    ];
     function sellerRowsForYear(row){
       const id=s(row.PersoneelsNr), name=norm(row.Naam);
       return data.filter(r=>s(r.Periode).startsWith(period.slice(0,4)+'-') && norm(r.EntiteitType)==='verkoper' && ((id&&s(r.PersoneelsNr)===id)||(!id&&norm(r.Naam)===name)));
@@ -1315,6 +1352,48 @@
     function servicePodiumClass(name,key){ return ''; }
 
     const districtBig7 = ['Life','SPG','SRP','DSP','Abo','Insurance','Link'];
+
+    function awardAvatar(name){
+      return `<img src="${esc(avatar(name))}" alt="" onerror="this.onerror=null;this.src='assets/GenericProfile.png'">`;
+    }
+    function awardMetric({key,value,target,points}){
+      const tone=points===3?'awardGreen':points===1?'awardYellow':points===0?'awardRed':'awardNeutral';
+      const format=amount=>amount===null?'—':key==='Life'?moneyFmt.format(amount):pctFmt.format(amount)+'%';
+      const goal=target===null?'Doel —':'Doel '+format(target);
+      return `<div class="awardMetric ${tone}" role="cell"><div><strong>${format(value)}</strong><span class="awardPoints">${points===null?'—':points>0?'+'+points:0}</span></div><small>${goal}</small></div>`;
+    }
+    function renderAwardSlide(){
+      const scoreblad=window.ScorebladData;
+      const yearPeriod=scoreblad?.latest||period;
+      const registry=window.Diestroyers?.registry;
+      const entries=scoreblad&&registry?scoreblad.sellers.filter(seller=>seller.active).map(seller=>{
+        const metrics=districtBig7.map(key=>{
+          const result=scoreblad.annual(seller,registry.kpiByKey[key].id,yearPeriod);
+          return {key,value:result.value,target:result.target,points:scoreblad.points(result)};
+        });
+        const scored=metrics.filter(metric=>metric.points!==null);
+        return {name:seller.name,metrics,life:metrics[0].value,score:scored.length?scored.reduce((total,metric)=>total+metric.points,0):null};
+      }).sort((a,b)=>(b.score??-1)-(a.score??-1)||(b.life??-1)-(a.life??-1)||a.name.localeCompare(b.name,'nl-BE')):[];
+      const tied=(a,b)=>Boolean(b&&a.score===b.score&&a.life===b.life);
+      const leaders=entries[0]?.score!=null?entries.filter(entry=>tied(entry,entries[0])):[];
+      const winner=leaders[0];
+      document.getElementById('awardPeriod').textContent=`· Jaarstand ${yearPeriod.slice(0,4)} (YTD)`;
+      document.getElementById('awardWinner').innerHTML=leaders.length===1
+        ? `${awardAvatar(winner.name)}<div><small>Huidige winnaar</small><strong>${esc(winner.name)}</strong></div>`
+        : leaders.length>1
+          ? `<div><small>Gedeelde leiding</small><strong class="awardShared">${leaders.map(entry=>esc(entry.name)).join(' · ')}</strong></div>`
+          : '<div><small>The Diestroyers Award</small><strong class="awardShared">Nog geen jaarstand</strong></div>';
+      document.getElementById('awardMissing').hidden=!entries.some(entry=>entry.metrics.some(metric=>metric.points===null));
+      const rows=document.getElementById('awardRows');
+      rows.classList.toggle('awardRowsCompact',entries.length>9);
+      let rank=0;
+      rows.innerHTML=entries.length?entries.map((entry,index)=>{
+        if(!tied(entry,entries[index-1])) rank=index+1;
+        const position=entry.score===null?'—':rank;
+        const total=entry.score===null?'—':`${entry.score} <small>/ ${districtBig7.length*3}</small>`;
+        return `<div class="awardRow awardEntry${position===1?' awardLeader':''}" role="row"><span class="awardPosition" role="cell">${position}</span><span class="awardSeller" role="rowheader">${awardAvatar(entry.name)}<strong>${esc(entry.name)}</strong></span>${entry.metrics.map(awardMetric).join('')}<span class="awardScore" role="cell">${total}</span></div>`;
+      }).join(''):'<p class="awardEmpty">Geen verkopersresultaten beschikbaar</p>';
+    }
 
     function districtName(row){
       return s(row.Winkel)||s(row.Naam)||s(row.ShopNaam)||s(row.ShopNr)||'Winkel';
@@ -1819,7 +1898,7 @@
       decemberSlide.hidden=true;
       decemberReplay.hidden=true;
       decemberOpen.hidden=true;
-      const clearModes=()=>stage.classList.remove('detailMode','mediaMode','yesterdayMode','revenueMode','serviceMode','storeServiceMode','kpiServiceMode','districtRankMode','npsMode','avvMode','incentiveMode','decemberMode');
+      const clearModes=()=>stage.classList.remove('detailMode','mediaMode','yesterdayMode','revenueMode','serviceMode','storeServiceMode','kpiServiceMode','districtRankMode','npsMode','avvMode','awardMode','incentiveMode','decemberMode');
       if(decemberEnabled&&currentSlide>=decemberStart){
         clearModes();
         decemberSlide.hidden=false;
@@ -1834,8 +1913,9 @@
       if(currentSlide===3){renderDistrictRankingSlide();clearModes();stage.classList.add('districtRankMode');return;}
       if(currentSlide===4){renderNpsSlide();clearModes();stage.classList.add('npsMode');return;}
       if(currentSlide===5){renderAvvSlide();clearModes();stage.classList.add('avvMode');return;}
-      if(currentSlide>=6&&currentSlide<=12){renderKpiServiceSlide(currentSlide-6);clearModes();stage.classList.add('kpiServiceMode');return;}
-      const mediaIndex=currentSlide-13;
+      if(currentSlide>=serviceSlideStart&&currentSlide<awardSlideIndex){renderKpiServiceSlide(currentSlide-serviceSlideStart);clearModes();stage.classList.add('kpiServiceMode');return;}
+      if(currentSlide===awardSlideIndex){renderAwardSlide();clearModes();stage.classList.add('awardMode');return;}
+      const mediaIndex=currentSlide-mediaSlideStart;
       if(mediaIndex<carouselImages.length){
         renderCarouselImage(carouselImages[mediaIndex]);
         clearModes();
@@ -1922,6 +2002,9 @@
     function startTvPdfExport(){const overlay=document.getElementById('tvExportOverlay'),status=document.getElementById('tvExportStatus');overlay?.classList.add('show');exportSlidesTwoToThirteenPdf().catch(err=>{console.error(err);if(status)status.textContent='Export mislukt: '+(err?.message||err||'onbekende fout');const retry=document.getElementById('tvExportRetry');if(retry)retry.style.display='inline-block';});}
 
     const stage = document.getElementById('stage');
+    window.addEventListener('DOMContentLoaded',()=>{
+      if(stage.classList.contains('awardMode')) renderAwardSlide();
+    },{once:true});
     const playbackControls = stage.querySelector('.tvControls');
     const updateLabel = document.getElementById('updateLabel');
     const touchViewport = matchMedia('(pointer: coarse) and (max-width: 1366px)');

@@ -1,0 +1,103 @@
+.awardSlide {
+  position:absolute; inset:0; z-index:8; padding:54px 72px 70px;
+  color:#fff8f5; font:600 30px Bahnschrift,Rajdhani,Arial,sans-serif;
+  background:radial-gradient(ellipse at 22% 42%,#29090d 0,#12090b 37%,transparent 61%),linear-gradient(125deg,#110b0d,#090809 58%,#130b0e);
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .55s ease,visibility 0s linear .55s;
+}
+.awardMode .awardSlide {
+  opacity:1; visibility:visible; pointer-events:auto; transition:opacity .55s ease;
+}
+.awardHeader {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  padding-bottom:25px; border-bottom:1px solid #5a3238;
+}
+.awardHeader h1 { margin:0; font-size:81px; line-height:.96; letter-spacing:-2.5px; text-transform:uppercase; }
+.awardHeader h1 span { color:#ff5358; }
+.awardSeason { padding-bottom:3px; color:#e5cdd1; font-size:30px; letter-spacing:1.5px; text-transform:uppercase; }
+.awardSeason b { color:#fff8f5; }
+.awardBody { display:grid; grid-template-columns:400px minmax(0,1fr); gap:26px; height:767px; margin-top:24px; }
+.awardHero {
+  position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end;
+  overflow:hidden; border:1px solid #512a31; border-radius:12px;
+  background:radial-gradient(ellipse at 52% 42%,#581316 0,#260b11 43%,#10090c 77%);
+}
+.awardHero::before {
+  content:''; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(138deg,transparent 29.8%,#f13b493e 30%,transparent 30.2%,transparent 59.8%,#f13b492b 60%,transparent 60.2%),
+             linear-gradient(138deg,transparent 36%,#ff47520d 36.2%,transparent 43.6%);
+}
+.awardGlow {
+  position:absolute; z-index:-1; inset:2% -30% 17%; opacity:.86;
+  background:radial-gradient(ellipse at 50% 51%,#ff545a 0%,#e72238a8 22%,#ff2d4244 44%,transparent 69%);
+  pointer-events:none;
+}
+.awardTrophy {
+  position:absolute; top:33px; left:-22%; width:144%; height:560px; object-fit:contain;
+  filter:drop-shadow(0 24px 24px #000b) drop-shadow(0 0 30px #ff233940);
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not([data-tv-export]) .awardMode .awardGlow { animation:awardGlow 5s ease-in-out infinite alternate; }
+}
+@keyframes awardGlow {
+  from { opacity:.66; transform:scale(.93); }
+  to { opacity:1; transform:scale(1.08); }
+}
+.awardWinner {
+  position:relative; display:flex; gap:14px; align-items:center; min-height:124px;
+  margin:0 21px 26px; padding:22px 17px; border-top:2px solid #ff5358;
+  border-radius:5px 5px 9px 9px; background:linear-gradient(110deg,#2b1117,#140e11 80%);
+  box-shadow:0 14px 28px #0007;
+}
+.awardWinner img { flex:none; width:78px; height:78px; object-fit:cover; border-radius:50%; }
+.awardWinner div { min-width:0; }
+.awardWinner small { display:block; margin-bottom:6px; color:#ffacaf; font-size:20px; letter-spacing:1.2px; text-transform:uppercase; }
+.awardWinner strong { display:block; font-size:40px; line-height:1; letter-spacing:-1px; overflow-wrap:anywhere; text-transform:uppercase; }
+.awardWinner strong.awardShared { font-size:29px; letter-spacing:0; }
+.awardRanking { display:flex; flex-direction:column; min-width:0; min-height:0; gap:9px; }
+.awardRows { display:flex; flex:1; flex-direction:column; gap:9px; min-height:0; }
+.awardRow {
+  display:grid; grid-template-columns:45px 182px repeat(7,minmax(0,1fr)) 105px;
+  align-items:center; gap:8px; padding:0 13px; border:1px solid transparent;
+}
+.awardColumns { min-height:40px; color:#e8cdd2; font-size:21px; letter-spacing:.65px; text-transform:uppercase; }
+.awardColumns span:nth-child(n+3), .awardScore { text-align:center; }
+.awardColumns .awardLifeHeading { color:#ffd2bc; }
+.awardEntry { flex:1; min-height:0; border-radius:8px; background:#211a1d; border-color:#382b30; }
+.awardLeader { background:linear-gradient(90deg,#4b171f,#29171c); border-color:#a34b53; box-shadow:inset 4px 0 #ff5358; }
+.awardPosition { padding-left:5px; color:#cbb5ba; font-size:32px; }
+.awardLeader .awardPosition { color:#ff9399; }
+.awardSeller { display:flex; align-items:center; gap:9px; min-width:0; font-size:27px; }
+.awardSeller img { flex:none; width:48px; height:48px; object-fit:cover; border-radius:50%; }
+.awardSeller strong { overflow-wrap:anywhere; }
+.awardMetric {
+  min-width:0; padding:7px 7px 6px 9px; border:1px solid var(--award-line); border-radius:6px;
+  background:var(--award-tile); color:var(--award-ink); font-variant-numeric:tabular-nums;
+}
+.awardMetric div { display:flex; justify-content:space-between; align-items:center; gap:4px; }
+.awardMetric strong { font-size:26px; white-space:nowrap; }
+.awardPoints {
+  display:inline-grid; place-items:center; min-width:27px; padding:2px 3px; border-radius:4px;
+  background:var(--award-chip); color:var(--award-ink); font-size:16px; font-weight:700;
+}
+.awardMetric small { display:block; margin-top:4px; color:#ddd1d3; font-size:16px; white-space:nowrap; }
+.awardGreen { --award-tile:#123226; --award-line:#28513e; --award-chip:#20523b; --award-ink:#a0f3c5; }
+.awardYellow { --award-tile:#392c19; --award-line:#5d4928; --award-chip:#594121; --award-ink:#ffda8a; }
+.awardRed { --award-tile:#392026; --award-line:#673440; --award-chip:#572c35; --award-ink:#ffa9b4; }
+.awardNeutral { --award-tile:#201c20; --award-line:#493d44; --award-chip:#3b3239; --award-ink:#d5c6cc; }
+.awardScore { font-size:41px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.awardScore small { color:#cbb5ba; font-size:20px; font-weight:600; }
+.awardRowsCompact { gap:5px; }
+.awardRowsCompact .awardMetric { padding-top:3px; padding-bottom:3px; }
+.awardRowsCompact .awardMetric strong { font-size:23px; }
+.awardRowsCompact .awardMetric small { margin-top:1px; font-size:14px; }
+.awardRowsCompact .awardSeller img { width:37px; height:37px; }
+.awardRowsCompact .awardScore { font-size:33px; }
+.awardFooter {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; min-height:61px;
+  color:#e4d2d6; font-size:21px;
+}
+.awardLegend { display:flex; align-items:center; gap:17px; }
+.awardLegend span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.awardMissing { justify-self:end; font-size:18px; white-space:nowrap; }
+.awardEmpty { margin:auto; color:#e4d2d6; font-size:28px; }
