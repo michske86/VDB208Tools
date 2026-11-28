@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0c0b0b">
   <title>Diestroyers: A Year In Review</title>
-  <script src="assets/entry-prompt.js"></script>
+  <script>
+    {
+      const query = new URLSearchParams(location.search);
+      if (query.get("delen") === "1" && query.get("jaar") === "2026") {
+        document.documentElement.setAttribute("data-yr-public", "");
+      } else {
+        document.write('<script src="assets/entry-prompt.js"><\/script>');
+      }
+    }
+  </script>
   <link rel="icon" href="assets/scoreblad-icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +40,6 @@
   <script src="assets/config.js"></script>
   <script src="assets/scoreblad-data.js?v=6"></script>
   <script src="assets/scoreblad-review.js?v=5"></script>
-  <script src="assets/jaarreview.js?v=9"></script>
+  <script src="assets/jaarreview.js?v=10"></script>
 </body>
 </html>

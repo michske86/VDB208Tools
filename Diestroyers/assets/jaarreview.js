@@ -21,11 +21,12 @@ window.addEventListener("DOMContentLoaded",() => {
   const years = [...new Set(available.map(period=>period.slice(0,4)))].reverse();
   const params = new URLSearchParams(location.search);
   const shared = params.get("delen")==="1";
+  const publicEdition = document.documentElement.hasAttribute("data-yr-public");
   const homeLink = document.querySelector(".yr-home");
   if (shared) homeLink.remove();
   else homeLink.hidden=false;
   const requested = params.get("jaar");
-  const year = years.includes(requested) ? requested : years[0];
+  const year = publicEdition || years.includes(requested) ? requested : years[0];
   const cutoff = available.findLast(period=>period.startsWith(year));
   if (!cutoff) {
     root.innerHTML = `<section class="yr-empty"><h1>Diestroyers: A Year In Review</h1><p>De jaarreview verschijnt zodra er resultaten zijn gepubliceerd.</p>
@@ -326,7 +327,7 @@ window.addEventListener("DOMContentLoaded",() => {
           <h1 id="yr-title" aria-label="Diestroyers: A Year In Review"><span>Diestroyers<span aria-hidden="true">:</span></span><strong>A YEAR<br>IN REVIEW<span aria-hidden="true">.</span></strong></h1>
           <p class="yr-period">${esc(rangeLabel)}${open?" · lopende maand inbegrepen":""}</p>
           <div class="yr-hero-actions"><a class="yr-button" href="${openingCards.length?"#jaarhoogtepunten":"#team"}">Ontdek het jaar <span aria-hidden="true">↓</span></a>
-            ${years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}</div>
+            ${!publicEdition && years.length>1?`<label class="yr-year"><span>Editie</span><select id="yr-edition">${years.map(item=>`<option${item===year?" selected":""}>${item}</option>`).join("")}</select></label>`:""}</div>
         </div>
         <div class="yr-hero-art" aria-hidden="true">
           <span class="yr-year-mark">${esc(year)}</span>
