@@ -19,11 +19,17 @@ window.addEventListener("DOMContentLoaded",() => {
   const activeMonth = review.activeMonth();
   const available = data.periods.filter(period=>period<=activeMonth);
   const years = [...new Set(available.map(period=>period.slice(0,4)))].reverse();
-  const requested = new URLSearchParams(location.search).get("jaar");
+  const params = new URLSearchParams(location.search);
+  const shared = params.get("delen")==="1";
+  const homeLink = document.querySelector(".yr-home");
+  if (shared) homeLink.remove();
+  else homeLink.hidden=false;
+  const requested = params.get("jaar");
   const year = years.includes(requested) ? requested : years[0];
   const cutoff = available.findLast(period=>period.startsWith(year));
   if (!cutoff) {
-    root.innerHTML = '<section class="yr-empty"><h1>Diestroyers: A Year In Review</h1><p>De jaarreview verschijnt zodra er resultaten zijn gepubliceerd.</p><a href="home.html">Naar het Scoreblad</a></section>';
+    root.innerHTML = `<section class="yr-empty"><h1>Diestroyers: A Year In Review</h1><p>De jaarreview verschijnt zodra er resultaten zijn gepubliceerd.</p>
+      ${shared?"":'<a href="home.html">Naar het Scoreblad</a>'}</section>`;
     return;
   }
   const months = Array.from({length:Number(cutoff.slice(5))},(_,index)=>year+"-"+String(index+1).padStart(2,"0"));
@@ -144,7 +150,7 @@ window.addEventListener("DOMContentLoaded",() => {
       <span class="yr-award-number">${esc(award.value)}</span>
       ${award.short?'<span class="yr-award-short">Sterk in een kortere meetperiode</span>':""}
       ${leaders.map(({person,evidence})=>`<p>${esc(leaders.length>1?person.name+" · "+evidence:evidence)}</p>`).join("")}
-      ${leaders.length===1?`<a href="${esc(award.href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`};
+      ${!shared && leaders.length===1?`<a href="${esc(award.href)}">Bekijk resultaat <span aria-hidden="true">↗</span></a>`:""}</article>`};
   }
   function quarterNps(periods) {
     const surveys=periods.map(month=>data.nps.store?.month?.[month]).filter(row=>
@@ -370,7 +376,7 @@ window.addEventListener("DOMContentLoaded",() => {
         <div><h2 id="yr-customers-title">In hun <em>eigen woorden.</em></h2>
           ${survey?.promoters>0?`<p class="yr-intro"><strong>${count(survey.promoters)}</strong> van ${count(survey.cards)} enquêtes gaven ons 9 of 10 op 10.</p>`:""}
           ${quotes.length?'<p class="yr-intro">Complimenten uit de verschillende kwartalen, op volgorde van het jaar.</p>':""}
-          <a class="yr-text-link" href="${esc(feedbackHref)}">Lees alle promotorreacties <span aria-hidden="true">↗</span></a></div>
+          ${shared?"":`<a class="yr-text-link" href="${esc(feedbackHref)}">Lees alle promotorreacties <span aria-hidden="true">↗</span></a>`}</div>
         <div class="yr-quotes yr-reveal">${quotes.length?`<div class="yr-controls yr-quote-quarters" role="group" aria-label="Kwartaal van de klantreacties">
           ${quarters.map((_,index)=>quotes.some(row=>quarterOf(row.period)===index)?`<button type="button" data-quote-quarter="${index}"
             aria-label="Klantreacties uit kwartaal ${index+1}" aria-pressed="false">K${index+1}</button>`:"").join("")}</div>
@@ -382,7 +388,7 @@ window.addEventListener("DOMContentLoaded",() => {
     </section>
     <footer class="yr-end"><div class="yr-wrap yr-reveal"><span aria-hidden="true">✦</span><h2>Bedankt, team <em>${esc(store.name)}.</em></h2>
       <div class="yr-end-actions"><button class="yr-button" type="button" id="yr-applause">Geef het team applaus <span aria-hidden="true">✦</span></button>
-      <a class="yr-button secondary" href="home.html">Terug naar het Scoreblad <span aria-hidden="true">↗</span></a></div>
+      ${shared?"":'<a class="yr-button secondary" href="home.html">Terug naar het Scoreblad <span aria-hidden="true">↗</span></a>'}</div>
       <p id="yr-applause-status" role="status"></p>
       <p>Gebaseerd op de gepubliceerde resultaten en enquêtes van ${esc(rangeLabel.toLowerCase())}.${peildatum?" "+esc(peildatum)+".":""}</p>
     </div><div class="yr-confetti" aria-hidden="true"></div></footer>`;
@@ -497,7 +503,9 @@ window.addEventListener("DOMContentLoaded",() => {
     }
   });
   document.getElementById("yr-edition")?.addEventListener("change",event=>{
-    location.href="jaarreview.html?"+new URLSearchParams({jaar:event.target.value});
+    const edition=new URLSearchParams({jaar:event.target.value});
+    if (shared) edition.set("delen","1");
+    location.href="jaarreview.html?"+edition;
   });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const motion = document.getElementById("yr-motion");

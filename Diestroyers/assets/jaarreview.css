@@ -25,6 +25,7 @@ h1,h2,h3,p,figure,blockquote { margin: 0; }
 .yr-wrap { width: min(100% - clamp(2rem,8vw,8rem), 78rem); margin-inline: auto; }
 .yr-top { min-height: 3.75rem; padding-inline: clamp(.65rem,4vw,3rem); display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 5; background: var(--night); color: var(--paper); gap: .45rem; }
+.yr-top:not(:has(.yr-home)) { justify-content: center; }
 .yr-top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 clamp(0rem,1vw,.75rem); }
 .yr-top a { display: inline-grid; grid-auto-flow: column; align-content: center; align-items: center; min-height: 44px; gap: .3rem; padding-inline: clamp(.22rem,1vw,.7rem); font-size: clamp(.68rem,2.5vw,.92rem); text-decoration: none; white-space: nowrap; }
 .yr-home { font-weight: 800; }
