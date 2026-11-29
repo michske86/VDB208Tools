@@ -847,7 +847,7 @@
 
 
   <script src="assets/archief.js?v=1" data-load-archive></script>
-  <script src="assets/revenue-daily.js"></script>
+  <script src="assets/revenue-daily.js?v=opening-20261129"></script>
 
 
 
@@ -873,7 +873,8 @@
     const data = Array.isArray(window.DIESTROYERS_RESULTATEN) ? window.DIESTROYERS_RESULTATEN : [];
     const salesExtra = window.DIESTROYERS_SALES_EXTRA || {};
     const gisterenService = window.DIESTROYERS_GISTEREN_SERVICE || {available:false,sellers:[]};
-    const salesDays = Array.isArray(window.DIESTROYERS_SALES_DAYS) ? window.DIESTROYERS_SALES_DAYS : [];
+    const exportedSalesDays = Array.isArray(window.DIESTROYERS_SALES_DAYS) ? window.DIESTROYERS_SALES_DAYS : [];
+    const extraOpeningDay = '2026-11-29';
     const historiekDays = Array.isArray(window.DIESTROYERS_HISTORIEK_DAG) ? window.DIESTROYERS_HISTORIEK_DAG : [];
     const verkopers = Array.isArray(window.DIESTROYERS_VERKOPERS) ? window.DIESTROYERS_VERKOPERS : [];
     const incentives = Array.isArray(window.DIESTROYERS_INCENTIVES) ? window.DIESTROYERS_INCENTIVES : [];
@@ -1002,6 +1003,9 @@
     function todayStr(){const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     function currentPeriod(){const p=data.map(r=>s(r.Periode)).filter(Boolean).sort(); return p.at(-1)||new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')}
     const period = currentPeriod();
+    const salesDays = window.DIESTROYERS_REVENUE_VIEW?.addOpeningDay?.(
+      exportedSalesDays,extraOpeningDay,period,salesExtra,window.DIESTROYERS_IMPORT_STATUS
+    ) || exportedSalesDays;
     const districtRows = mergeDistrictRows();
     const maanden=['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
     {
@@ -1674,11 +1678,22 @@
         && !salesDays.some(d=>s(d.datum)>reportDate && s(d.datum)<=declaredDate);
       if(service.available && closedGap && generatedDate>declaredDate)
         service={...service,datum:reportDate};
-      const serviceAvailable=service.available && s(service.datum)===reportDate;
+      const extraOpening=reportDate===extraOpeningDay;
+      const previousServiceDate=s(service.vorigeImportTot);
+      const serviceAvailable=service.available && s(service.datum)===reportDate &&
+        (!extraOpening || (/^\d{4}-\d{2}-\d{2}$/.test(previousServiceDate) && previousServiceDate<reportDate));
       const revenue=window.DIESTROYERS_REVENUE_VIEW(window.DIESTROYERS_OMZET_DAG,window.DIESTROYERS_IMPORT_STATUS,reportDate,todayStr());
+      const revenueMatches=!extraOpening || revenue.end===reportDate;
       document.getElementById('yesterdayRevenueLabel').title=revenue.reason;
-
-      document.getElementById('yesterdayDate').textContent=reportDate||'Laatste afgesloten dag';
+      const coverage=[];
+      if(extraOpening){
+        const range=start=>`${dayNum(start)}–${dayNum(reportDate)} nov`;
+        if(revenue.available && revenueMatches && revenue.start<reportDate) coverage.push('omzet '+range(revenue.start));
+        const firstServiceDay=serviceAvailable && salesDays.find(d=>d.datum>previousServiceDate && d.datum<reportDate);
+        if(firstServiceDay) coverage.push('diensten '+range(firstServiceDay.datum));
+      }
+      document.getElementById('yesterdayDate').textContent=(reportDate||'Laatste afgesloten dag')+
+        (coverage.length?' · '+coverage.join(' · '):'');
       const values=serviceAvailable && Array.isArray(service.sellers)?service.sellers:[];
       const bySeller=new Map(values.map(x=>[s(x.id)||norm(x.naam),x]));
       const active=verkopers.filter(v=>activeFlag(v.Actief??v.actief??'JA'));
@@ -1691,7 +1706,7 @@
       grid.style.setProperty('--seller-count',people.length);
       grid.innerHTML=people.map(person=>{
         const x=bySeller.get(person.id)||bySeller.get(norm(person.naam))||{};
-        const revenueValue=revenue.value(person.id);
+        const revenueValue=revenueMatches?revenue.value(person.id):null;
         const av=avatar(person.naam||x.naam||'');
         const pic='<img class="yesterdayAvatar" src="'+esc(av)+'" alt="" onerror="this.style.display=\'none\'">';
         const chips=kpis.map(([label,key])=>{const value=n(x[key]),display=serviceAvailable?esc(moneyFmt.format(value)):'—';return '<div class="yesterdayKpi '+(value>0?'written':'')+'"><strong aria-label="'+esc(label)+': '+display+'">'+display+'</strong></div>';}).join('');
@@ -1754,7 +1769,7 @@
         const rev=isFutureOrNoData?'—':'€ '+moneyFmt.format(omzet);
         const klanten=isFutureOrNoData?'—':moneyFmt.format(n(d.klanten));
         const conc=isFutureOrNoData?'—':pctDisplayValue(d.concretisatie);
-        return `<div class="dayTile ${st}"><div class="dayTop"><span>${esc(dayNameShort(d.datum))}</span><span>${esc(dayNum(d.datum))}</span></div><div><div class="dayRevenue">${esc(rev)}</div><div class="dayTarget">Target € ${esc(moneyFmt.format(target))}</div></div><div class="dayMeta"><span>👥 ${esc(klanten)}</span><span>${esc(conc)}</span></div></div>`;
+        return `<div class="dayTile ${st}" data-date="${esc(d.datum)}"><div class="dayTop"><span>${esc(dayNameShort(d.datum))}</span><span>${esc(dayNum(d.datum))}</span></div><div><div class="dayRevenue">${esc(rev)}</div><div class="dayTarget">Target € ${esc(moneyFmt.format(target))}</div></div><div class="dayMeta"><span>👥 ${esc(klanten)}</span><span>${esc(conc)}</span></div></div>`;
       });
       const mtdStatus = revenuePaceStatus(omzetMtd,omzetTarget);
       dayTiles.push(`<div class="dayTile mtd ${mtdStatus}"><div class="dayTop"><span>MTD</span><span>${esc(period)}</span></div><div><div class="dayRevenue">€ ${esc(moneyFmt.format(omzetMtd))}</div><div class="dayTarget">Target € ${esc(moneyFmt.format(omzetTarget))}</div></div><div class="dayMeta"><span>👥 ${esc(moneyFmt.format(klantenMtd))}</span><span>${esc(concMtd)}</span></div></div>`);
