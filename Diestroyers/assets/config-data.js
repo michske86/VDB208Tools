@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-11-28T17:33:28.484Z",
+  "version": "2026-11-30T15:26:57.617Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -4242,5 +4242,11 @@ window.DIESTROYERS_CONFIG_DATA = {
     "Electrolux011026.311226.png",
     "ProximusNovember2026.png",
     "LifeNovember2026.png"
-  ]
+  ],
+  "decemberIncentive": {
+    "active": true,
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-30",
+    "openedDates": []
+  }
 };
