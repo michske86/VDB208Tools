@@ -147,15 +147,12 @@
   }
 
   function renderPage({person,period,annual,index,total}) {
-    const year = period.slice(0,4);
     const label = periodLabel(period,annual);
-    const title = "Jouw " + (annual?year:monthOf(period));
+    const title = "Jouw " + (annual?period.slice(0,4):monthOf(period));
     const yearKey = `<div class="vr-key" aria-label="Legenda">
       <span><i class="vr-dot vr-good"></i> Op target</span><span><i class="vr-dot vr-near"></i> Dichtbij</span>
       <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Te weinig volume of geen target</span>
       <span><i class="vr-empty-key"></i> Geen cijfers</span></div>`;
-    const note = period!==data.avv.latestPeriod || annual && calendar(year).some(month=>month<period)
-      ? '<p class="vr-report-note">De vijf metingen van Klantbeleving zijn alleen beschikbaar voor de laatst gepubliceerde maand en de bijbehorende jaarstand.</p>' : "";
     $("rapportVoorbeeld").innerHTML = `<article class="vr-page">
       <header class="vr-brand"><div><img src="assets/jaarreview/diestroyers-logo.webp" alt=""><strong>The Diestroyers</strong></div>
         <address>${escape(person.name)} · ${escape(data.store.name)} ${escape(data.store.id)}
@@ -166,7 +163,7 @@
       </section>
       <div class="vr-table-title"><h3>${annual?"Jaarstand per parameter":"Maandstand per parameter"}</h3>
         <small>${annual?(period===review.activeMonth()?"* lopende maand":"Groen, geel en rood per maand"):"Resultaat tegenover maandtarget"}</small></div>
-      ${annual?yearTable(person,period)+yearKey:monthTable(person,period)}${note}
+      ${annual?yearTable(person,period)+yearKey:monthTable(person,period)}
       <footer class="vr-footer"><span>${escape(label)}</span><strong>${index+1} / ${total}</strong></footer></article>`;
     const page = $("rapportVoorbeeld").firstElementChild;
     const image = page.querySelector(".vr-avatar");
@@ -175,7 +172,7 @@
   }
 
   const availablePeriods = [...new Set([
-    ...data.periods,...(data.nps.periods || Object.keys(data.nps.store?.month || {})),data.avv.latestPeriod
+    ...data.periods,...(data.nps.periods || Object.keys(data.nps.store?.month || {})),...customer.historyPeriods(),data.avv.latestPeriod
   ].filter(period=>monthPattern.test(period || "")))].sort();
   const years = [...new Set(availablePeriods.map(period=>period.slice(0,4)))].reverse();
   const people = data.sellers.slice().sort((a,b)=>Number(b.active)-Number(a.active) || a.name.localeCompare(b.name,"nl-BE"));
@@ -250,6 +247,7 @@
       if (!window.jspdf?.jsPDF || typeof window.html2canvas!=="function") {
         throw new Error("PDF-export kon niet laden. Vernieuw de pagina en probeer opnieuw.");
       }
+      await customer.ensureHistory();
       const pdf = new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
       await document.fonts.ready;
       for (const [index,item] of report.entries()) {
@@ -304,5 +302,6 @@
     $("rapportPagina").onchange = event=>renderPage(pages[Number(event.target.value)]);
     refreshPeriodControls();
     refreshPreview();
+    customer.ensureHistory().then(added=>{ if (added && !exporting) refreshPreview(); });
   },{once:true});
 })();

@@ -19,6 +19,9 @@
     {key:"onthaal",label:"Onthaal en vriendelijkheid",pattern:/\b(?:vriendelijk\w*|onvriendelijk\w*|beleefd\w*|onbeleefd\w*|onthaal\w*|begroet\w*|behulpzaam\w*|luister\w*)\b/iu}
   ];
   const metricThemes = {trust:"verwachting",price:"verwachting",information:"uitleg",wait:"wachttijd",friendly:"onthaal"};
+  const history = {...window.DIESTROYERS_AVV_ARCHIVE?.months};
+  const archiveUrl = "https://raw.githubusercontent.com/michske86/VDB208Tools/main/Diestroyers/assets/klantbeleving-archief.js";
+  let historyRequest;
   const matches = (comment,theme) => theme.pattern.test(String(comment.comment || "").normalize("NFC"));
   const isMonth = value => /^\d{4}-(?:0[1-9]|1[0-2])$/.test(value || "");
   function shiftMonth(period,offset) {
@@ -26,13 +29,66 @@
     date.setUTCMonth(date.getUTCMonth()+offset);
     return date.toISOString().slice(0,7);
   }
+  function historyPeriods() {
+    return Object.keys(history).filter(isMonth).sort();
+  }
+  function ensureHistory() {
+    const livePeriod = data.avv.latestPeriod;
+    if (!isMonth(livePeriod) || historyPeriods().at(-1)>=shiftMonth(livePeriod,-1)) return Promise.resolve(false);
+    // A GitHub Actions commit is available on main before the next Pages build.
+    historyRequest ||= fetch(archiveUrl,{cache:"no-cache",signal:AbortSignal.timeout?.(7000)}).then(async response=>{
+      if (!response.ok) return false;
+      const match = (await response.text()).match(/^\s*window\.DIESTROYERS_AVV_ARCHIVE\s*=\s*(\{[\s\S]+\});\s*$/);
+      const archive = match && JSON.parse(match[1]);
+      if (archive?.format!==1 || !archive.months || Array.isArray(archive.months)) return false;
+      let updated = false;
+      for (const [period,bucket] of Object.entries(archive.months)) {
+        if (!isMonth(period) || !bucket?.store || !bucket.sellers || Object.hasOwn(history,period)) continue;
+        history[period] = bucket;
+        updated = true;
+      }
+      return updated;
+    }).catch(()=>false);
+    return historyRequest;
+  }
+  function monthlyTotal(entity,key,period) {
+    const bucket = history[period];
+    if (bucket) return (entity.type==="Verkoper" ? bucket.sellers[entity.id] : bucket.store)?.[key] || null;
+    const live = period===data.avv.latestPeriod ? data.avvProfile(entity)?.month?.[key] : null;
+    return live?.responses>0 && Number.isFinite(live.value)
+      ? {total:live.value*live.responses,responses:live.responses} : null;
+  }
   function snapshot(entity,key,period,bucket="month") {
     if (key==="nps") {
       const row = data.npsProfile(entity)?.[bucket]?.[period];
       return row?.cards>0 && Number.isFinite(row.nps) ? {value:row.nps,count:row.cards} : null;
     }
-    const row = period===data.avv.latestPeriod ? data.avvProfile(entity)?.[bucket]?.[key] : null;
-    return row?.responses>0 && Number.isFinite(row.value) ? {value:row.value,count:row.responses} : null;
+    if (!isMonth(period)) return null;
+    if (bucket==="month") {
+      const row = monthlyTotal(entity,key,period);
+      return row?.responses>0 && Number.isFinite(row.total)
+        ? {value:Math.round(row.total/row.responses*10)/10,count:row.responses} : null;
+    }
+    // The latest workbook YTD covers the live month. For closed cutoffs,
+    // use archived totals and response counts to keep the annual rate weighted.
+    const livePeriod = data.avv.latestPeriod;
+    if (isMonth(livePeriod) && livePeriod.slice(0,4)===period.slice(0,4) && period>=livePeriod && !history[livePeriod]) {
+      const live = data.avvProfile(entity)?.ytd?.[key];
+      if (live?.responses>0 && Number.isFinite(live.value)) return {value:live.value,count:live.responses};
+    }
+    const included = historyPeriods().filter(month=>month.slice(0,4)===period.slice(0,4) && month<=period);
+    if (!included.length) return null;
+    const totals = included.map(month=>monthlyTotal(entity,key,month))
+      .filter(row=>row?.responses>0 && Number.isFinite(row.total));
+    const count = totals.reduce((sum,row)=>sum+row.responses,0);
+    const total = totals.reduce((sum,row)=>sum+row.total,0);
+    return count>0 ? {value:Math.round(total/count*10)/10,count} : null;
+  }
+  function measurementProfile(entity,period,bucket="month") {
+    return Object.fromEntries(measurements.map(([key])=>{
+      const row = snapshot(entity,key,period,bucket);
+      return [key,{value:row?.value??null,responses:row?.count??0}];
+    }));
   }
   function previousClosed(period) {
     return isMonth(period) ? shiftMonth([period,review.activeMonth()].sort()[0],-1) : null;
@@ -72,6 +128,7 @@
     } catch { return false; }
   }
   window.ScorebladKlantbeleving = {
-    measurements,themes,metricThemes,matches,isMonth,shiftMonth,snapshot,previousClosed,personalSignals,readAgreements,writeAgreement
+    measurements,themes,metricThemes,matches,isMonth,shiftMonth,snapshot,measurementProfile,historyPeriods,ensureHistory,
+    previousClosed,personalSignals,readAgreements,writeAgreement
   };
 })();

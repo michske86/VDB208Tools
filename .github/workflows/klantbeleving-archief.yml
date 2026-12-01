@@ -1,0 +1,40 @@
+name: Archiveer Diestroyers-klantbeleving
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Diestroyers/assets/dashboard-data.js
+      - Diestroyers/tools/archive-klantbeleving.cjs
+      - .github/workflows/klantbeleving-archief.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diestroyers-klantbeleving-archief
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Bewaar afgesloten maanden
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            git switch --detach FETCH_HEAD
+            node Diestroyers/tools/archive-klantbeleving.cjs
+            git add -- Diestroyers/assets/klantbeleving-archief.js
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Archiveer afgesloten Diestroyers-klantbeleving"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

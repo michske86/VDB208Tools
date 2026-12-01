@@ -603,7 +603,7 @@
   }
   function experienceUnavailable(latest,base) {
     return latest
-      ? `<p class="score-empty">Klantbeleving is beschikbaar voor de laatst gepubliceerde maand.
+      ? `<p class="score-empty">Er zijn geen cijfers voor Klantbeleving in de gekozen periode.
           <a href="${escape(npsLink({...base,periode:latest}))}">Bekijk ${escape(data.monthLabel(latest))}</a></p>`
       : '<p class="score-empty">Er zijn nog geen cijfers voor klantbeleving gepubliceerd.</p>';
   }
@@ -737,8 +737,8 @@
     const source = entity || data.store;
     const avvPeriod = data.avv.latestPeriod;
     const surveyPeriods = data.nps.periods || Object.keys(data.nps.store?.month || {});
-    const latest = [data.nps.latestPeriod,avvPeriod].filter(Boolean).sort().at(-1) || data.latest;
-    const periods = [...new Set([...surveyPeriods,avvPeriod,latest].filter(Boolean))];
+    const periods = [...new Set([...surveyPeriods,...customer.historyPeriods(),avvPeriod,data.nps.latestPeriod].filter(Boolean))].sort();
+    const latest = periods.at(-1) || data.latest;
     const period = periods.includes(q.get("periode")) ? q.get("periode") : latest;
     const activeMetric = metrics.find(([key]) => key === q.get("onderdeel"));
     const chosenMetric = q.get("onderdeel") === "nps" ? "nps" : null;
@@ -751,14 +751,15 @@
     const comparing = mode === "verkopers" && !entity && !base.onderdeel;
     const compareMetric = metrics.find(([key])=>key===q.get("meting"));
     const profile = data.npsProfile(source);
-    const experience = data.avvProfile(source);
     const bucket = viewYear ? "ytd" : "month";
+    const experience = customer.measurementProfile(source,period,bucket);
     const survey = profile?.[bucket]?.[period];
     const periodText = (viewYear ? "YTD t.e.m. " : "") + data.monthLabel(period);
     const subtitle = source.name + " · " + periodText;
-    const hasExperience = Boolean(avvPeriod && period === avvPeriod);
+    const hasExperience = period===avvPeriod || customer.historyPeriods().some(month=>
+      month===period || viewYear && month.slice(0,4)===period.slice(0,4) && month<=period);
     const hasFeedback = person => data.npsProfile(person)?.[bucket]?.[period]?.cards > 0
-      || (hasExperience && Object.values(data.avvProfile(person)?.[bucket] || {}).some(metric=>metric.responses>0));
+      || (hasExperience && Object.values(customer.measurementProfile(person,period,bucket)).some(metric=>metric.responses>0));
     const people = data.sellers.filter(person=>person.active || person===entity || hasFeedback(person));
     const scope = (id,state) => npsLink({...state,weergave:id?"verkopers":"winkel",verkoper:id,meting:null});
     const compare = (key) => npsLink({...overview,weergave:"verkopers",verkoper:null,meting:key});
@@ -828,7 +829,7 @@
       const detail = compareMetric?.[0] || "nps";
       const rows = people.map(person=>{
         const metric = compareMetric
-          ? experienceResult(data.avvProfile(person)?.[bucket]?.[detail],compareMetric[2],compareMetric[3])
+          ? experienceResult(customer.measurementProfile(person,period,bucket)[detail],compareMetric[2],compareMetric[3])
           : surveyResult(person,period,data.npsProfile(person)?.[bucket]?.[period],term);
         return {label:person.name,...(compareMetric?experienceFields(metric):scoreFields(metric,data.byId.nps)),
           meta:[compareMetric?experienceMeta(metric):surveySample(metric.count??0,"enquêtes"),person.active?"":"Historiek"].filter(Boolean).join(" · "),
@@ -844,7 +845,7 @@
     }
     if (activeMetric) {
       const [key,label,warning,target,prompt] = activeMetric;
-      const measurement = experienceResult(experience?.[bucket]?.[key],warning,target);
+      const measurement = experienceResult(experience[key],warning,target);
       const {value,status} = experienceFields(measurement);
       return back("Overzicht klantbeleving",npsLink(overview))
         + heading(label,subtitle) + filters(base,true)
@@ -863,7 +864,7 @@
         ],"Verder kijken"));
     }
     const measurements = metrics.map(([key,label,warning,target])=>{
-      const result = experienceResult(experience?.[bucket]?.[key],warning,target);
+      const result = experienceResult(experience[key],warning,target);
       const priority = result.gap>0 && result.count>=review.minimumChances ? result.gap : 0;
       return {label,meta:experienceMeta(result),...experienceFields(result),priority,href:npsLink({...base,onderdeel:key})};
     }).sort((a,b)=>b.priority-a.priority);
@@ -1115,10 +1116,20 @@
     saved.closest("details").querySelector("summary").focus();
     saved.querySelector("[data-coaching-message]").textContent = "Afspraak bewaard.";
   });
-  window.addEventListener("hashchange",() => render(true));
+  let historyRequested = false;
+  function loadNpsHistory() {
+    if (historyRequested || !/^#nps(?:\?|$)/.test(location.hash)) return;
+    historyRequested = true;
+    customer.ensureHistory().then(added=>{ if (added && /^#nps(?:\?|$)/.test(location.hash)) render(); });
+  }
+  window.addEventListener("hashchange",() => {
+    render(true);
+    loadNpsHistory();
+  });
   window.addEventListener("DOMContentLoaded",() => {
     const shop = document.querySelector(".score-brand span");
     shop.textContent = `${data.store.name} · ${data.store.id}`;
     render();
+    loadNpsHistory();
   },{once:true});
 })();
