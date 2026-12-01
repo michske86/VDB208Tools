@@ -887,11 +887,7 @@
       + section("Klantfeedback",list([{label:"Alle klantcommentaren",value:countValue(comments.length),href:feedbackLink(null)},
         ...surveyTypes.map(item=>({label:item.label,value:countValue(comments.filter(comment=>comment.type===item.type).length),
           href:feedbackLink(item.key)}))],"Geschreven klantfeedback"))
-      + themeGroups(themeOptions(comments),feedbackLink,!entity)
-      + section("Opvolging",list([
-        {label:"Coachingsafspraken",meta:"Leg een actie vast en evalueer na de gekozen maand",href:agreementsLink(null)},
-        ...(!entity ? [{label:"Vergelijk verkopers",meta:"Kies NPS of een meting klantbeleving",href:compare(null)}] : [])
-      ],"Opvolging"));
+      + themeGroups(themeOptions(comments),feedbackLink,!entity);
   }
 
   function renderHomeResults() {
