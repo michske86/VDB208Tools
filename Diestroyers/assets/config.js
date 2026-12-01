@@ -36,7 +36,16 @@
       januaryJulyGreen: 50,
       januaryJulyYellow: 40,
       defaultGreen: 35,
-      defaultYellow: 28
+      defaultYellow: 28,
+      sellerJanuaryJulyGreen: 10,
+      sellerDefaultGreen: 7
+    },
+    sTarget(period, entityType) {
+      const peak = ["01","07"].includes(String(period ?? "").slice(5,7));
+      const seller = String(entityType ?? "").trim().toLowerCase() === "verkoper";
+      const {januaryJulyGreen,defaultGreen,sellerJanuaryJulyGreen,sellerDefaultGreen} = this.sTargets;
+      if (seller) return peak ? sellerJanuaryJulyGreen : sellerDefaultGreen;
+      return peak ? januaryJulyGreen : defaultGreen;
     }
   };
 })(window);

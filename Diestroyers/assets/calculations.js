@@ -51,10 +51,6 @@
   function def(k){
     return registry.kpiById?.[k] || registry.kpiByKey?.[k] || kpis.find(x => x.id === k || x.key === k) || {id:k,key:k,label:k,type:"stuks"};
   }
-  function sTarget(p=period()){
-    const m = String(p||"").split("-")[1] || "";
-    return (m === "01" || m === "07") ? cfg.sTargets?.januaryJulyGreen || 50 : cfg.sTargets?.defaultGreen || 35;
-  }
   function value(row, k){
     const d = def(k), key = d.key;
     if(key === "Link") return num(row.LinkPct);
@@ -70,7 +66,7 @@
   function target(row, k, p=period()){
     const d = def(k), key = d.key;
     if(key === "Link") return num(row.LinkTargetPct);
-    if(key === "S") return sTarget(p);
+    if(key === "S") return D.config.sTarget(p,row.EntiteitType ?? row.entiteitType);
     if(d.type === "ratio") return num(row[key+"TargetPct"] ?? registry.defaultTarget?.(key+"TargetPct",row.EntiteitType));
     if(d.type === "accessoires") return num(row.Omzet) * num(row.AccessoiresTargetPct) / 100;
     if(d.type === "percentage") return num(row[key+"TargetPct"] ?? row[key+"Target"]);

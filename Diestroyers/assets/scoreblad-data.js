@@ -88,7 +88,7 @@
   }
 
   function targetFor(entity, def, period, row, detail) {
-    if (def.id === "s") return ["01","07"].includes(period.slice(5)) ? rules.sTargets.januaryJulyGreen : rules.sTargets.defaultGreen;
+    if (def.id === "s") return rules.sTarget(period,entity.type);
     const key = def.type === "ratio" || def.type === "percentage" || def.id === "accessoires" ? def.key + "TargetPct" : def.key + "Target";
     const knownType = norm(entity.type);
     const numberForEntity = entity.type === "DistrictWinkel" ? entity.id : id(row?.ShopNr || shopId);
