@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-11-30T15:26:57.617Z",
+  "version": "2026-12-01T06:24:09.968Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -4239,7 +4239,6 @@ window.DIESTROYERS_CONFIG_DATA = {
   "carouselDisabled": [
     "Teams.png",
     "AEGIciParis011026.301126.png",
-    "Electrolux011026.311226.png",
     "ProximusNovember2026.png",
     "LifeNovember2026.png"
   ],
