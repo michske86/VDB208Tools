@@ -511,7 +511,20 @@
     .kpiServiceColumn{min-height:0;display:flex;flex-direction:column}
 
     .tvExportOverlay{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;font-family:'Rajdhani',Arial,sans-serif;color:#fff}
-    .tvExportOverlay.show{display:flex}.tvExportCard{width:min(680px,calc(100vw - 48px));padding:34px;border-radius:24px;background:linear-gradient(180deg,#191919,#080808);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.7);text-align:center}.tvExportCard h2{margin:0 0 10px;font-size:40px;text-transform:uppercase}.tvExportCard p{margin:0 0 20px;color:#bbb;font-size:20px;font-weight:700}.tvExportCard button{border:1px solid #ff4545;border-radius:999px;background:linear-gradient(180deg,#c91515,#650707);color:#fff;padding:13px 24px;font:900 19px 'Rajdhani',Arial,sans-serif;text-transform:uppercase;cursor:pointer}
+    .tvExportOverlay.show{display:flex}
+    .tvExportCard{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(16px,4vw,32px);border:1px solid #454047;border-radius:20px;background:#171619;box-shadow:0 30px 80px #000b}
+    .tvExportCard h2{margin:0 0 12px;font-size:clamp(25px,5vw,36px);line-height:1.05}
+    .tvExportCard p{margin:14px 0;color:#ddd;font-size:17px}
+    .tvExportCard button{padding:9px 14px;border:1px solid #8e3f49;border-radius:8px;background:#302226;color:#fff;font:700 16px 'Rajdhani',Arial,sans-serif;cursor:pointer}
+    .tvExportCard button:disabled{opacity:.55;cursor:default}
+    .tvExportCard #tvExportRetry{background:#a31e32;border-color:#db6576}
+    .tvExportBulk,.tvExportActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .tvExportActions a{color:#f5bbc4;font-size:16px;text-decoration:underline}
+    #tvExportSlides{max-height:min(50vh,420px);overflow:auto;margin:12px 0 0;padding:4px 10px 8px;border:1px solid #514951;border-radius:10px}
+    #tvExportSlides legend{padding:0 6px;font-size:16px;font-weight:700}
+    #tvExportSlides label{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:16px;cursor:pointer}
+    #tvExportSlides label+label{border-top:1px solid #383239}
+    #tvExportSlides input{width:18px;height:18px;flex:none;accent-color:#b4213c}
 
     body[data-tv-touch] { padding-bottom: 52px; }
     body[data-tv-touch] #stage { flex: none; }
@@ -831,7 +844,23 @@
     <div class="foot" id="updateLabel">Laatste update: <time id="updateTime">onbekend</time></div>
   </div>
 
-  <div class="tvExportOverlay" id="tvExportOverlay"><div class="tvExportCard"><h2>TV PDF Export</h2><p id="tvExportStatus">De eerste vijf slides worden voorbereid.</p><button id="tvExportRetry" type="button">Download opnieuw</button></div></div>
+  <div class="tvExportOverlay" id="tvExportOverlay">
+    <div class="tvExportCard" role="dialog" aria-modal="true" aria-labelledby="tvExportTitle">
+      <h2 id="tvExportTitle">TV-slides als PDF</h2>
+      <div id="tvExportSelection" hidden>
+        <div class="tvExportBulk">
+          <button type="button" id="tvExportAll">Selecteer alles</button>
+          <button type="button" id="tvExportNone">Wis selectie</button>
+        </div>
+        <fieldset id="tvExportSlides"><legend>Beschikbare slides</legend></fieldset>
+      </div>
+      <p id="tvExportStatus" role="status"></p>
+      <div class="tvExportActions">
+        <button id="tvExportRetry" type="button">Download PDF</button>
+        <a href="export.html">Terug naar export</a>
+      </div>
+    </div>
+  </div>
 
   <script>
     const tvParams = new URLSearchParams(location.search);
@@ -1972,6 +2001,7 @@
     decemberReplay.addEventListener('click',replayDecember);
     decemberOpen.addEventListener('click',openDecember);
     document.addEventListener('keydown',function(e){
+      if(tvParams.has('export')) return;
       const k=e.key;
       if([decemberReplay,decemberOpen].includes(e.target)&&(k===' '||k==='Enter')) return;
       if(k.toLowerCase()==='r'&&!decemberSlide.hidden){e.preventDefault();replayDecember();return;}
@@ -1982,20 +2012,60 @@
     });
 
     function tvExportSleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-    async function exportSlidesTwoToThirteenPdf(){
-      const overlay=document.getElementById('tvExportOverlay'),status=document.getElementById('tvExportStatus'),retry=document.getElementById('tvExportRetry');
-      overlay?.classList.add('show');if(retry)retry.style.display='none';if(status)status.textContent='Export wordt opgebouwd…';
+    const tvExportOverlay=document.getElementById('tvExportOverlay');
+    const tvExportStatus=document.getElementById('tvExportStatus');
+    const tvExportDownload=document.getElementById('tvExportRetry');
+    const tvExportFieldset=document.getElementById('tvExportSlides');
+    const tvExportAll=document.getElementById('tvExportAll');
+    const tvExportNone=document.getElementById('tvExportNone');
+    const tvExportMode=tvParams.get('export');
+    const tvExportChoices=[];
+    let tvExportRunning=false;
+
+    function tvSlideLabels(){
+      return [
+        'Laatste verkopen','Omzetoverzicht','Winkelresultaten','Districtranking','NPS','Accessoires',
+        ...serviceKpiSlides.map(slide=>`Service · ${slide.label}`),
+        'The Diestroyers Award',
+        ...carouselImages.map(file=>`Carrousel · ${file.split('/').pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')}`),
+        ...(decemberPreview?[]:tvIncentives.map(item=>`Incentive · ${item.name}`)),
+        ...(decemberEnabled?['Adventskalender','De kerstsleerace']:[])
+      ];
+    }
+
+    function selectedTvSlides(){
+      return tvExportMode==='select'
+        ? tvExportChoices.flatMap((choice,index)=>choice.checked?[index]:[])
+        : tvSlideLabels().slice(1,13).map((_,index)=>index+1);
+    }
+
+    function updateTvExportSelection(){
+      const count=selectedTvSlides().length;
+      tvExportDownload.disabled=!count;
+      tvExportStatus.textContent=count?`${count} ${count===1?'slide geselecteerd':'slides geselecteerd'}`:'Kies minstens één slide.';
+    }
+
+    async function exportTvSlidesPdf(indices){
       if(typeof window.html2canvas!=='function'||!window.jspdf?.jsPDF)throw new Error('De PDF-bibliotheken konden niet worden geladen. Controleer de internetverbinding.');
       setPlaying(false);const stage=document.getElementById('stage'),controls=document.querySelector('.tvControls'),home=document.querySelector('.tv-home');
       const oldTransform=stage.style.transform,oldControls=controls?.style.visibility||'',oldHome=home?.style.visibility||'';
       try{
         stage.style.transform='none';if(controls)controls.style.visibility='hidden';if(home)home.style.visibility='hidden';
         const PDF=window.jspdf.jsPDF,pdf=new PDF({orientation:'landscape',unit:'px',format:[1920,1080],hotfixes:['px_scaling'],compress:true});
-        for(let i=1;i<=12;i++){
-          if(status)status.textContent=`Slide ${i+1} wordt verwerkt (${i}/12)…`;showSlide(i);await tvExportSleep(900);
+        const labels=tvSlideLabels();
+        await document.fonts?.ready;
+        for(const [page,index] of indices.entries()){
+          tvExportStatus.textContent=`${labels[index]} · ${page+1} van ${indices.length}`;
+          showSlide(index);
+          const images=[...stage.querySelectorAll('img')].filter(img=>img.getClientRects().length&&img.getAttribute('src'));
+          await Promise.race([
+            Promise.allSettled(images.map(img=>img.decode())),
+            tvExportSleep(5000)
+          ]);
+          await tvExportSleep(650);
           const canvas=await window.html2canvas(stage,{
             scale:1,
-            useCORS:false,
+            useCORS:true,
             allowTaint:false,
             backgroundColor:'#050505',
             logging:false,
@@ -2004,25 +2074,34 @@
             windowWidth:1920,
             windowHeight:1080,
             scrollX:0,
-            scrollY:0,
-            onclone:(doc)=>{
-              // Lokale file://-afbeeldingen krijgen in Chromium een aparte origin
-              // en kunnen het canvas onbruikbaar maken voor PDF-export.
-              // Slides 2–13 bevatten onder meer verkopersavatars als afbeeldingen.
-              // Die worden enkel in de exportkopie verborgen; de live TV blijft ongewijzigd.
-              doc.querySelectorAll('img').forEach(img=>{
-                img.removeAttribute('src');
-                img.removeAttribute('srcset');
-                img.style.display='none';
-              });
-            }
+            scrollY:0
           });
-          if(i>1)pdf.addPage([1920,1080],'landscape');pdf.addImage(canvas.toDataURL('image/jpeg',.94),'JPEG',0,0,1920,1080,undefined,'FAST');
+          if(page>0)pdf.addPage([1920,1080],'landscape');
+          pdf.addImage(canvas.toDataURL('image/jpeg',.94),'JPEG',0,0,1920,1080,undefined,'FAST');
+          canvas.width=0;
+          canvas.height=0;
         }
-        const p=window.DIESTROYERS_NPS?.latestPeriod||new Date().toISOString().slice(0,7);pdf.save(`Diestroyers_TV_Slides_2-13_${p}.pdf`);if(status)status.textContent='De PDF-download is gestart. Dit venster mag gesloten worden.';
-      }finally{stage.style.transform=oldTransform;if(controls)controls.style.visibility=oldControls;if(home)home.style.visibility=oldHome;fit();if(retry)retry.style.display='inline-block';}
+        const period=window.DIESTROYERS_NPS?.latestPeriod||new Date().toISOString().slice(0,7);
+        pdf.save(`Diestroyers_TV_${indices.length}p_${period}.pdf`);
+      }finally{stage.style.transform=oldTransform;if(controls)controls.style.visibility=oldControls;if(home)home.style.visibility=oldHome;fit();}
     }
-    function startTvPdfExport(){const overlay=document.getElementById('tvExportOverlay'),status=document.getElementById('tvExportStatus');overlay?.classList.add('show');exportSlidesTwoToThirteenPdf().catch(err=>{console.error(err);if(status)status.textContent='Export mislukt: '+(err?.message||err||'onbekende fout');const retry=document.getElementById('tvExportRetry');if(retry)retry.style.display='inline-block';});}
+
+    async function startTvPdfExport(){
+      const indices=selectedTvSlides();
+      if(tvExportRunning||!indices.length) return;
+      tvExportRunning=true;
+      tvExportDownload.disabled=tvExportFieldset.disabled=tvExportAll.disabled=tvExportNone.disabled=true;
+      try{
+        await exportTvSlidesPdf(indices);
+        tvExportStatus.textContent=`PDF-download gestart · ${indices.length} ${indices.length===1?'pagina':'pagina’s'}`;
+      }catch(error){
+        console.error(error);
+        tvExportStatus.textContent=`Export mislukt · ${error.message||error}`;
+      }finally{
+        tvExportRunning=false;
+        tvExportDownload.disabled=tvExportFieldset.disabled=tvExportAll.disabled=tvExportNone.disabled=false;
+      }
+    }
 
     const stage = document.getElementById('stage');
     window.addEventListener('DOMContentLoaded',()=>{
@@ -2136,7 +2215,32 @@
       checkForUpdate();
       setInterval(checkForUpdate, 60000);
     }
-    const exportParams=new URLSearchParams(window.location.search);if(['slides2to13','first5'].includes(exportParams.get('export'))){document.getElementById('tvExportOverlay')?.classList.add('show');if(exportParams.get('autostart')==='1')setTimeout(startTvPdfExport,1400);}
+    if(['select','slides2to13','first5'].includes(tvExportMode)){
+      tvExportOverlay.classList.add('show');
+      stage.inert=true;
+      document.querySelectorAll('.tvControls,.tv-home').forEach(element=>{element.inert=true;});
+      if(tvExportMode==='select'){
+        document.getElementById('tvExportSelection').hidden=false;
+        tvSlideLabels().forEach(label=>{
+          const row=document.createElement('label'), choice=document.createElement('input');
+          choice.type='checkbox';
+          tvExportChoices.push(choice);
+          row.append(choice,label);
+          tvExportFieldset.append(row);
+        });
+        tvExportFieldset.addEventListener('change',updateTvExportSelection);
+        for(const [button,checked] of [[tvExportAll,true],[tvExportNone,false]]){
+          button.addEventListener('click',()=>{
+            tvExportChoices.forEach(choice=>{choice.checked=checked;});
+            updateTvExportSelection();
+          });
+        }
+        tvExportAll.focus();
+      }else if(tvParams.get('autostart')==='1'){
+        setTimeout(startTvPdfExport,1400);
+      }
+      updateTvExportSelection();
+    }
   })();
   </script>
 <a class="tv-home" href="home.html" style="position:fixed;left:18px;bottom:12px;color:#aaa;text-decoration:none;font-weight:700">Home</a>

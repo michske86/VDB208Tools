@@ -163,7 +163,7 @@
     <div class="export-downloads">
       <button type="button" class="score-button primary" id="pdfBtn">Download PDF</button>
       <button type="button" class="score-button" id="xlsxBtn">Download Excel</button>
-      <button type="button" class="score-button export-tv" id="tvPdfBtn">TV-slides 2–13 als PDF</button>
+      <button type="button" class="score-button export-tv" id="tvPdfBtn">TV-slides kiezen voor PDF</button>
     </div>
   </section>
   <section class="score-export-preview" aria-labelledby="exportPreviewTitle">
@@ -837,7 +837,7 @@ document.getElementById('tabYtd').onclick=()=>selectMode('ytd');
 document.getElementById('tabCompact').onclick=()=>selectMode('compact');
 document.getElementById('pdfBtn').onclick=pdf;
 document.getElementById('xlsxBtn').onclick=downloadWorkbook;
-document.getElementById('tvPdfBtn').onclick=()=>{const win=window.open('tv.html?export=slides2to13&autostart=1','_blank');if(!win)showExportError(new Error('De browser blokkeerde het exportvenster. Sta pop-ups toe voor deze pagina.'));};
+document.getElementById('tvPdfBtn').onclick=()=>{window.location.assign('tv.html?export=select');};
 document.getElementById('exportShop').textContent=`${shop.naam} · ${shop.shopNr}`;
 window.addEventListener('DOMContentLoaded',()=>{
  const params=new URLSearchParams(location.search);

@@ -905,8 +905,17 @@
       else link.removeAttribute("aria-current");
     }
     root.innerHTML = views[page](params);
-    if (page === "home" && review.importStatus.omzetTot) {
-      root.querySelector("[data-report-date]").textContent="Omzet bijgewerkt t.e.m. "+dateLabel(review.importStatus.omzetTot);
+    if (page === "home") {
+      const source = window.DIESTROYERS_IMPORT_STATUS;
+      const checkedAt = source?.valid === true
+        ? String(source.checkedAt ?? "").match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}):\d{2}$/)
+        : null;
+      const status = root.querySelector("[data-report-date]");
+      if (checkedAt) {
+        status.textContent = `Laatste Dagstart afgerond op ${dateLabel(checkedAt[1])} om ${checkedAt[2]}`;
+      } else if (review.importStatus.omzetTot) {
+        status.textContent = `Omzet bijgewerkt t.e.m. ${dateLabel(review.importStatus.omzetTot)}`;
+      }
     }
     if (page !== "home") root.querySelector("h1").tabIndex = -1;
     document.title = page === "home" ? "The Diestroyers | Prestatieplatform" : root.querySelector("h1").textContent + " | The Diestroyers";
