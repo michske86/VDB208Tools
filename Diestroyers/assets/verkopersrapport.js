@@ -27,7 +27,7 @@
     {label:"Klantbeleving",defs:[data.byId.nps,...customerDefs]}
   ];
   const statusLabels = {
-    good:"Op target",near:"Dichtbij",bad:"Onder target",small:"Kleine steekproef",
+    good:"Target behaald",near:"Dichtbij",bad:"Onder target",
     unscored:"Geen target",empty:"Geen cijfers"
   };
   const avatarRows = data.config.verkopers || window.DIESTROYERS_VERKOPERS || [];
@@ -79,8 +79,6 @@
 
   function tone(def,result) {
     if (!finite(result.value)) return "empty";
-    if ((def.customer || def.id==="nps" || def.type==="ratio") &&
-        !(result.volume>=review.minimumChances)) return "small";
     if (!(result.target>0)) return "unscored";
     if (def.customer) return result.value>=def.target ? "good" : result.value>=def.warning ? "near" : "bad";
     return ({3:"good",1:"near",0:"bad"})[data.points(result)] || "unscored";
@@ -150,8 +148,8 @@
     const label = periodLabel(period,annual);
     const title = "Jouw " + (annual?period.slice(0,4):monthOf(period));
     const yearKey = `<div class="vr-key" aria-label="Legenda">
-      <span><i class="vr-dot vr-good"></i> Op target</span><span><i class="vr-dot vr-near"></i> Dichtbij</span>
-      <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Te weinig volume of geen target</span>
+      <span><i class="vr-dot vr-good"></i> Target behaald</span><span><i class="vr-dot vr-near"></i> Dichtbij</span>
+      <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Geen target</span>
       <span><i class="vr-empty-key"></i> Geen cijfers</span></div>`;
     $("rapportVoorbeeld").innerHTML = `<article class="vr-page">
       <header class="vr-brand"><div><img src="assets/jaarreview/diestroyers-logo.webp" alt=""><strong>The Diestroyers</strong></div>
