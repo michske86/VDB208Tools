@@ -199,6 +199,52 @@ a.score-row.with-visual::after { grid-area: 1 / 3 / 3 / 4; }
 .score-year-link span { color: #ff686f; font-size: 1.1em; }
 .score-home-review p { margin: .5rem 0 0; }
 .score-home-review p:empty { display: none; }
+.score-main-home { padding-block: 1.04rem 1.6rem; }
+.score-home-dashboard { min-height: 0; align-content: start; }
+.score-home-dashboard img { width: min(60vw, 9.75rem); }
+.score-home-cijfers {
+  width: 100%;
+  margin-top: .65rem;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-block: 1px solid var(--line);
+}
+.score-home-parameters { margin-top: 1.04rem; }
+.score-home-cijfers td { width: 33.333%; padding: .62rem .12rem .7rem; }
+.score-home-cijfers td > span { display: block; color: var(--muted); font: 500 .77rem/1.2 var(--body); }
+.score-home-cijfers strong {
+  display: inline-block;
+  margin-top: .36rem;
+  font: 800 1.64rem/1 var(--headline);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.score-home-parameters strong { padding: .32rem .42rem .38rem; border-radius: .34rem; font-size: 1.48rem; }
+.score-home-parameters strong small { font: 600 .65rem/1 var(--body); }
+.score-home-omzet strong.good { color: var(--green); }
+.score-home-omzet strong.bad { color: var(--red); }
+.score-home-parameters strong.good { color: var(--green); background: var(--green-bg); }
+.score-home-parameters strong.close { color: var(--gold); background: var(--gold-bg); }
+.score-home-parameters strong.bad { color: var(--red); background: var(--soft); }
+.score-home-dashboard .score-home-status { margin: .88rem 0 .77rem; color: var(--muted); font-size: .76rem; }
+.score-home-status.done::before {
+  content: "";
+  display: inline-block;
+  width: .42rem;
+  height: .42rem;
+  margin-right: .4rem;
+  vertical-align: .075em;
+  border-radius: 50%;
+  background: var(--green);
+}
+.score-home-dashboard .score-actions { margin-top: 0; padding-top: .72rem; font-size: .92rem; }
+.score-home-dashboard .score-actions .score-button { background: #f0ede7; }
+.score-home-dashboard .score-year-link { font-size: .88rem; }
+@media (max-width: 24rem) {
+  .score-home-omzet strong { font-size: clamp(1.16rem, 6.6vw, 1.64rem); }
+  .score-home-parameters strong { font-size: clamp(1.13rem, 6.1vw, 1.48rem); }
+  .score-home-cijfers td > span { font-size: clamp(.62rem, 3.2vw, .77rem); }
+}
 .score-quality-list { display: grid; gap: .5rem; }
 .score-quality-list .score-list { margin: 0; }
 .score-quality-list .score-empty { padding: .65rem; }

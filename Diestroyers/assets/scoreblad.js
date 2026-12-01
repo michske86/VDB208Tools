@@ -894,6 +894,76 @@
       ],"Opvolging"));
   }
 
+  function renderHomeResults() {
+    const sales = window.DIESTROYERS_SALES_EXTRA || {};
+    const decimal = new Intl.NumberFormat("nl-BE",{minimumFractionDigits:1,maximumFractionDigits:1});
+    const euros = new Intl.NumberFormat("nl-BE",{maximumFractionDigits:0});
+    const money = value => "€ " + euros.format(value);
+    const percentage = value => decimal.format(value) + "%";
+    for (const slot of root.querySelectorAll("[data-home-sale]")) {
+      const field = slot.dataset.homeSale;
+      const raw = sales[field];
+      if (raw === null || raw === undefined || String(raw).trim() === "") continue;
+      const numeric = Number(String(raw).replace(",","."));
+      if (!Number.isFinite(numeric)) continue;
+      if (field === "omzetGisteren") {
+        slot.textContent = money(numeric);
+      } else {
+        const value = Math.abs(numeric) <= 1 ? numeric * 100 : numeric;
+        const change = field === "omzetMtdVsLy";
+        slot.textContent = (change && value > 0 ? "+" : "") + percentage(value);
+        slot.classList.toggle("good", change && value > 0);
+        slot.classList.toggle("bad", change && value < 0);
+      }
+    }
+
+    const period = new Intl.DateTimeFormat("sv-SE",{
+      timeZone:"Europe/Brussels",year:"numeric",month:"2-digit"
+    }).format(new Date());
+    for (const slot of root.querySelectorAll("[data-home-kpi]")) {
+      const key = slot.dataset.homeKpi;
+      const def = data.byId[key];
+      const result = data.month(data.store,key,period);
+      const value = key === "accessoires" && result.value !== null
+        ? result.revenue > 0 ? result.value / result.revenue * 100 : null
+        : result.value;
+      if (value === null) {
+        slot.title = data.resultState({...result,value},def);
+        continue;
+      }
+      if (def.type === "stuks") {
+        const unit = document.createElement("small");
+        unit.textContent = " stuks";
+        slot.replaceChildren(integer.format(value),unit);
+      } else {
+        slot.textContent = def.type === "bedrag" ? money(value) : percentage(value);
+      }
+      const target = statuses[data.points(result)];
+      if (target) {
+        slot.classList.add(target.tone);
+        slot.title = target.label;
+      }
+    }
+
+    const source = window.DIESTROYERS_IMPORT_STATUS;
+    const checkedAt = source?.valid === true
+      ? String(source.checkedAt ?? "").match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}):\d{2}$/)
+      : null;
+    const status = root.querySelector("[data-report-date]");
+    if (checkedAt) {
+      const [date, time] = checkedAt.slice(1);
+      const label = new Intl.DateTimeFormat("nl-BE",{
+        day:"numeric",month:"short",timeZone:"UTC"
+      }).format(new Date(date));
+      status.textContent = `Dagstart afgerond op ${label} om ${time}`;
+      status.classList.add("done");
+    } else if (review.importStatus.omzetTot) {
+      status.textContent = `Omzet bijgewerkt t.e.m. ${dateLabel(review.importStatus.omzetTot)}`;
+    } else {
+      status.textContent = "Dagstart-status onbekend";
+    }
+  }
+
   const views = {home:() => home,analyse:analysisPage,resultaten:resultPage,rankings:rankingPage,nps:npsPage};
   let localSwitch=null;
   function render(focus = false) {
@@ -905,18 +975,8 @@
       else link.removeAttribute("aria-current");
     }
     root.innerHTML = views[page](params);
-    if (page === "home") {
-      const source = window.DIESTROYERS_IMPORT_STATUS;
-      const checkedAt = source?.valid === true
-        ? String(source.checkedAt ?? "").match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}):\d{2}$/)
-        : null;
-      const status = root.querySelector("[data-report-date]");
-      if (checkedAt) {
-        status.textContent = `Laatste Dagstart afgerond op ${dateLabel(checkedAt[1])} om ${checkedAt[2]}`;
-      } else if (review.importStatus.omzetTot) {
-        status.textContent = `Omzet bijgewerkt t.e.m. ${dateLabel(review.importStatus.omzetTot)}`;
-      }
-    }
+    root.classList.toggle("score-main-home",page === "home");
+    if (page === "home") renderHomeResults();
     if (page !== "home") root.querySelector("h1").tabIndex = -1;
     document.title = page === "home" ? "The Diestroyers | Prestatieplatform" : root.querySelector("h1").textContent + " | The Diestroyers";
     if (page==="nps") {
