@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-12-01T06:24:09.968Z",
+  "version": "2026-12-01T10:19:57.135Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -8,7 +8,7 @@ window.DIESTROYERS_CONFIG_DATA = {
   "tvIncentives": [
     {
       "name": "Incentive November",
-      "active": true,
+      "active": false,
       "startDate": "2026-11-01",
       "endDate": "2026-11-30",
       "goal": 110
