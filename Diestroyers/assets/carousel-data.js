@@ -1,8 +1,12 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-01T20:49:14.826Z",
+  "version": "2026-12-01T20:49:47.341Z",
   "entries": [
     {
-      "name": "Advents-incentive.png",
+      "name": "Electrolux011026.311226.png",
+      "active": true
+    },
+    {
+      "name": "zDiestroyersLogo.png",
       "active": true
     },
     {
@@ -10,15 +14,11 @@ window.DIESTROYERS_CAROUSEL_DATA = {
       "active": true
     },
     {
-      "name": "Electrolux011026.311226.png",
-      "active": true
-    },
-    {
       "name": "LifeDecember.png",
       "active": true
     },
     {
-      "name": "zDiestroyersLogo.png",
+      "name": "Advents-incentive.png",
       "active": true
     },
     {
