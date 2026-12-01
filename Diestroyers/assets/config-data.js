@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-12-01T10:19:57.135Z",
+  "version": "2026-12-01T22:24:03.399Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -4235,7 +4235,7 @@ window.DIESTROYERS_CONFIG_DATA = {
       "NPSTarget": 65
     }
   ],
-  "archiefVersie": "2026-11-28T06:40:26.380Z",
+  "archiefVersie": "2026-12-01T22:24:03.399Z",
   "carouselDisabled": [
     "Teams.png",
     "AEGIciParis011026.301126.png",

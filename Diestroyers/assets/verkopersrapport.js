@@ -175,7 +175,6 @@
     ...data.periods,...(data.nps.periods || Object.keys(data.nps.store?.month || {})),...customer.historyPeriods(),data.avv.latestPeriod
   ].filter(period=>monthPattern.test(period || "")))].sort();
   const years = [...new Set(availablePeriods.map(period=>period.slice(0,4)))].reverse();
-  const people = data.sellers.slice().sort((a,b)=>Number(b.active)-Number(a.active) || a.name.localeCompare(b.name,"nl-BE"));
   const selected = id => [...$(id).querySelectorAll("input:checked:not(:disabled)")].map(input=>input.value);
   const labelChoice = (value,label,disabled=false)=>`<label class="vr-choice"><input type="checkbox" value="${escape(value)}"${disabled?" disabled":""}>${escape(label)}</label>`;
   const options = entries => entries.map(([value,label])=>`<option value="${escape(value)}">${escape(label)}</option>`).join("");
@@ -200,7 +199,7 @@
     const annual = $("rapportNeemJaar").checked ? $("rapportTot").value : "";
     const preview = $("rapportPagina");
     const prior = preview.selectedOptions[0]?.dataset.key;
-    const chosen = people.filter(person=>ids.has(person.id)).flatMap(person=>[
+    const chosen = data.sellers.filter(person=>ids.has(person.id)).flatMap(person=>[
       ...periods.map(period=>({person,period,annual:false})),
       ...(annual ? [{person,period:annual,annual:true}] : [])
     ]);
@@ -276,8 +275,8 @@
 
   window.addEventListener("DOMContentLoaded",()=>{
     $("rapportJaar").innerHTML = options(years.map(year=>[year,year]));
-    $("rapportVerkopers").innerHTML = people.map(person=>labelChoice(person.id,person.name+(person.active?"":" · Historiek"))).join("");
-    $("rapportActieven").onclick = ()=>setChecks("rapportVerkopers",id=>people.some(person=>person.active && person.id===id));
+    $("rapportVerkopers").innerHTML = data.sellers.map(person=>labelChoice(person.id,person.name+(person.active?"":" · Historiek"))).join("");
+    $("rapportActieven").onclick = ()=>setChecks("rapportVerkopers",id=>data.sellers.some(person=>person.active && person.id===id));
     $("rapportWisVerkopers").onclick = ()=>setChecks("rapportVerkopers",()=>false);
     $("rapportAlleMaanden").onclick = ()=>setChecks("rapportMaanden",()=>true);
     $("rapportWisMaanden").onclick = ()=>setChecks("rapportMaanden",()=>false);
