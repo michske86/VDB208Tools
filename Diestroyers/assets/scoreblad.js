@@ -917,10 +917,13 @@
       }
     }
 
-    const period = new Intl.DateTimeFormat("sv-SE",{
-      timeZone:"Europe/Brussels",year:"numeric",month:"2-digit"
-    }).format(new Date());
-    for (const slot of root.querySelectorAll("[data-home-kpi]")) {
+    const parameters = root.querySelector(".score-home-parameters");
+    const slots = [...parameters.querySelectorAll("[data-home-kpi]")];
+    const period = data.periods.findLast(month => slots.some(slot =>
+      data.month(data.store,slot.dataset.homeKpi,month).value !== null
+    ));
+    if (period) parameters.setAttribute("aria-label",`Winkelresultaten · ${data.monthLabel(period)}`);
+    for (const slot of slots) {
       const key = slot.dataset.homeKpi;
       const def = data.byId[key];
       const result = data.month(data.store,key,period);
