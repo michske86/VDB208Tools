@@ -237,9 +237,6 @@
 
     refreshButton.onclick = refresh;
     resetButton.onclick = reset;
-    const refreshVisible = () => { if (!document.hidden && !panel.hidden && !$("adminApp").inert) refresh(); };
-    document.addEventListener("visibilitychange",refreshVisible);
-    setInterval(refreshVisible,75000);
 
     async function save(requestHeaders) {
       if (!remote || saving || readingFiles) throw new Error("Wacht tot de bestandenlijst en uploads geladen zijn.");
