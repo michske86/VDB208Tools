@@ -60,21 +60,31 @@
       .map(month=>data.month(person,"accessoires",month)).filter(row=>finite(row.value)) : [result];
     const comparable = rows.length && rows.every(row=>finite(row.revenue) && row.revenue>=0);
     const revenue = comparable ? rows.reduce((total,row)=>total+row.revenue,0) : 0;
-    return {...result,value:finite(result.value)&&revenue>0?result.value/revenue*100:null,
+    return {...result,euro:result.value,value:finite(result.value)&&revenue>0?result.value/revenue*100:null,
       target:annual ? finite(result.target)&&revenue>0?result.target/revenue*100:null : result.targetRate};
   }
 
   function reading(person,def,period,annual=false) {
     if (def.customer) {
       const sample = customer.snapshot(person,def.id,period,annual?"ytd":"month");
-      return {value:sample?.value??null,target:def.target,volume:sample?.count??null,unit:"antw."};
+      return {value:sample?.value??null,target:def.target,count:sample?.count??null};
     }
     let result = (annual?data.annual:data.month)(person,def.id,period);
     if (def.id==="accessoires") result = accessoryRatio(person,period,result,annual);
     if (annual && def.id==="nps") result = npsYear(person,period,result);
-    const isNps = def.id==="nps";
-    const withVolume = isNps || def.type==="ratio";
-    return {...result,volume:withVolume ? (isNps?result.count:result.chances) ?? null : null,unit:isNps?"enq.":"kansen"};
+    return result;
+  }
+
+  function volume(def,result) {
+    if (def.id==="accessoires" || def.id==="s") return finite(result.euro)?euro.format(result.euro):"—";
+    if (def.type==="ratio" && finite(result.chances)) {
+      const sold = finite(result.count)?integer.format(result.count):"—";
+      return sold+"/"+integer.format(result.chances);
+    }
+    if ((def.customer || def.id==="nps") && finite(result.count)) {
+      return integer.format(result.count)+(def.customer?" antw.":" enq.");
+    }
+    return "—";
   }
 
   function tone(def,result) {
@@ -102,7 +112,7 @@
       const status = tone(def,result);
       return `<tr><th scope="row">${escape(def.label)}</th>
         <td class="vr-value">${escape(format(def,result.value))}</td><td>${escape(format(def,result.target))}</td>
-        <td class="vr-volume">${result.volume!==null?escape(integer.format(result.volume)+" "+result.unit):"—"}</td>
+        <td class="vr-volume">${escape(volume(def,result))}</td>
         <td class="vr-${color(status)}">${statusLabels[status]}</td></tr>`;
     })}</tbody></table>`;
   }
@@ -119,8 +129,7 @@
       const monthly = months.map(month=>{
         const status = month<=period ? tone(def,reading(person,def,month)) : "empty";
         const label = escape(monthOf(month) + " · " + statusLabels[status]);
-        const marker = status==="empty" ? "vr-empty-mark" : "vr-dot vr-"+color(status);
-        return `<td class="vr-mark"><span class="${marker}" role="img" aria-label="${label}"></span></td>`;
+        return `<td class="vr-mark"><span class="vr-dot vr-${color(status)}" role="img" aria-label="${label}"></span></td>`;
       }).join("");
       return `<tr><th scope="row">${escape(def.label)}</th>
         <td class="vr-value vr-${color(tone(def,total))}">${escape(format(def,total.value))}</td>
@@ -151,8 +160,7 @@
     const subtitle = annual?"Januari t.e.m. "+monthOf(period):year;
     const yearKey = `<div class="vr-key" aria-label="Legenda">
       <span><i class="vr-dot vr-good"></i> Target behaald</span><span><i class="vr-dot vr-near"></i> Dichtbij</span>
-      <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Geen target</span>
-      <span><i class="vr-empty-mark"></i> Geen cijfers</span>
+      <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Geen cijfers of geen target</span>
       ${period===review.activeMonth()?"<span>* Lopende maand</span>":""}</div>`;
     host.innerHTML = `<article class="vr-page">
       <header class="vr-brand"><div><img src="assets/jaarreview/diestroyers-logo.webp" alt=""><strong>The Diestroyers</strong></div>

@@ -92,7 +92,5 @@
 .vr-bad { color: #961d30; --vr-tone: #cd5362; }
 .vr-none { color: #665d61; --vr-tone: #c0b9b7; }
 .vr-dot.vr-none { border: 1px solid #c5bdb9; background: #ede8e4; }
-.vr-empty-mark { display: inline-block; vertical-align: middle; width: 14px; height: 9px; border-radius: 2px; background: #d3cfcb; }
-.vr-key .vr-empty-mark { width: 7px; height: 7px; }
 .vr-page .vr-report-note { font-size: 8.7px; color: var(--vr-muted); margin: 5px 0 0; }
 .vr-footer { margin-top: auto; padding-top: 7px; border-top: 3px solid #711529; display: flex; justify-content: space-between; gap: 6px; font-size: 9px; color: var(--vr-muted); }
