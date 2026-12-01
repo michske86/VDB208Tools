@@ -868,6 +868,9 @@
     const configUrl=version=>'assets/config-data.js'+(version?'?cfg='+encodeURIComponent(version):'');
     const requestedConfig=tvParams.get('cfg')||'';
     document.write('<script src="'+configUrl(/^[a-z0-9:_.-]{1,64}$/i.test(requestedConfig)?requestedConfig:Date.now())+'"><\/script>');
+    const carouselUrl=version=>'assets/carousel-data.js?v='+encodeURIComponent(version);
+    const requestedCarousel=tvParams.get('carousel')||'';
+    document.write('<script src="'+carouselUrl(/^[a-z0-9:_.-]{1,64}$/i.test(requestedCarousel)?requestedCarousel:Date.now())+'"><\/script>');
     const requestedRevision = tvParams.get('rev') || '';
     const dataUrl = revision => 'assets/dashboard-data.js' + (revision ? '?rev=' + revision : '');
     document.write('<script src="' + dataUrl(/^[a-f0-9]{64}$/.test(requestedRevision) ? requestedRevision : '') + '"><\/script>');
@@ -910,8 +913,13 @@
     const agenda = Array.isArray(window.DIESTROYERS_AGENDA) ? window.DIESTROYERS_AGENDA : [];
     const adminConfig = window.DIESTROYERS_CONFIG_DATA || {};
     const carouselDisabled = new Set(Array.isArray(adminConfig.carouselDisabled) ? adminConfig.carouselDisabled : []);
-    const carouselImages = (Array.isArray(window.DIESTROYERS_CAROUSEL) ? window.DIESTROYERS_CAROUSEL : [])
-      .filter(file=>typeof file==='string').map(file=>file.trim()).filter(file=>file && !carouselDisabled.has(file));
+    const carouselData = window.DIESTROYERS_CAROUSEL_DATA;
+    const managedCarousel = Array.isArray(carouselData?.entries);
+    const carouselImages = managedCarousel
+      ? [...new Set(carouselData.entries.filter(entry=>entry?.active===true &&
+        typeof entry.name==='string' && !/[\\/]/.test(entry.name) && /\.(avif|gif|jpe?g|png|webp)$/i.test(entry.name)).map(entry=>entry.name))]
+      : (Array.isArray(window.DIESTROYERS_CAROUSEL) ? window.DIESTROYERS_CAROUSEL : [])
+        .filter(file=>typeof file==='string').map(file=>file.trim()).filter(file=>file && !carouselDisabled.has(file));
     const incentiveData=window.DIESTROYERS_TV_INCENTIVES;
     const incentiveRenderer=window.DIESTROYERS_TV_INCENTIVE_SLIDE;
     const tvIncentives=incentiveData&&incentiveRenderer&&Array.isArray(adminConfig.tvIncentives)
@@ -1913,6 +1921,7 @@
       restartAutoplayTimer();
     }
     function imagePath(fileName){
+      if(managedCarousel) return 'assets/carousel/' + encodeURIComponent(fileName);
       const f=s(fileName);
       if(!f) return '';
       if(/^https?:\/\//i.test(f) || f.indexOf('assets/')===0) return f;
@@ -2196,17 +2205,26 @@
         const {version}=JSON.parse(match[1]);
         return typeof version==='string'&&/^[a-z0-9:_.-]{1,64}$/i.test(version)&&version!==adminConfig.version?version:'';
       }
+      async function carouselUpdate(){
+        const response=await fetch(carouselUrl(Date.now()),{cache:'no-store'});
+        if(!response.ok) return '';
+        const match=(await response.text()).match(/^\s*window\.DIESTROYERS_CAROUSEL_DATA\s*=\s*([\s\S]+);\s*$/);
+        if(!match) return '';
+        const {version,entries}=JSON.parse(match[1]);
+        return Array.isArray(entries)&&typeof version==='string'&&/^[a-z0-9:_.-]{1,64}$/i.test(version)&&version!==carouselData?.version?version:'';
+      }
       async function checkForUpdate() {
         if(checkingForUpdate||refreshBlocked()) return;
         checkingForUpdate=true;
         try{
-          const [dataResult,configResult]=await Promise.allSettled([dataUpdate(),configUpdate()]);
-          const revision=dataResult.value,version=configResult.value;
-          if((!revision&&!version)||refreshBlocked()) return;
+          const [dataResult,configResult,carouselResult]=await Promise.allSettled([dataUpdate(),configUpdate(),carouselUpdate()]);
+          const revision=dataResult.value,version=configResult.value,carousel=carouselResult.value;
+          if((!revision&&!version&&!carousel)||refreshBlocked()) return;
           try{sessionStorage.setItem(refreshKey,JSON.stringify({slide:currentSlide,playing}));}catch{}
           const nextUrl=new URL(location.href);
           if(revision) nextUrl.searchParams.set('rev',revision);
           if(version) nextUrl.searchParams.set('cfg',version);
+          if(carousel) nextUrl.searchParams.set('carousel',carousel);
           location.replace(nextUrl.href);
         }finally{
           checkingForUpdate=false;

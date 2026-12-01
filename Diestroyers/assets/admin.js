@@ -32,7 +32,7 @@
   const alias = field => field[0].toLowerCase()+field.slice(1);
   const targetIdentity = new Set(["Periode","periode","EntiteitType","entiteitType","Naam","naam","ShopNr","shopNr"]);
   const sellerDrafts = new WeakSet();
-  const carouselChanges = new Map();
+  let carouselAdmin;
   let published = JSON.stringify(base);
   let publishedCorrections = base?.resultaatCorrecties || [];
   let sessionToken = "";
@@ -43,7 +43,7 @@
 
   function showEntry() {
     const app = $("adminApp"), dialog = $("adminEntry");
-    const unlock = () => { app.inert = false; if (dialog.open) dialog.close(); $("adminSection").focus(); };
+    const unlock = () => { app.inert = false; if (dialog.open) dialog.close(); $("adminSection").focus(); if ($("adminSection").value === "carousel") carouselAdmin.show(); };
     if (document.cookie.split(";").some(item=>item.trim()===adminCookie+"=1")) {
       unlock();
       return;
@@ -593,40 +593,6 @@
     renderTargets();
   }
 
-  function renderCarousel() {
-    const container=$("carouselImages");
-    const source=window.DIESTROYERS_CAROUSEL;
-    const files=Array.isArray(source) ? [...new Set(source.filter(file=>typeof file==="string").map(file=>file.trim()).filter(Boolean))] : [];
-    const disabled=new Set(state.carouselDisabled);
-    container.innerHTML=files.length ? `<ul class="admin-records admin-carousel-list">${files.map(file=>{
-      const path=/^https?:\/\//i.test(file) || file.startsWith("assets/") ? file : "assets/carousel/"+file;
-      return `<li class="admin-record admin-carousel-item">
-        <label class="admin-checkbox"><input type="checkbox" value="${escape(file)}"${(carouselChanges.get(file) ?? !disabled.has(file))?" checked":""}>
-          <span>${escape(file)}</span></label>
-        <a class="score-button" href="${escape(path)}" target="_blank" rel="noopener" aria-label="Bekijk ${escape(file)}">Bekijk</a>
-      </li>`;
-    }).join("")}</ul>` : '<p class="score-empty">Er staan geen afbeeldingen in de carrousel.</p>';
-  }
-
-  function changeCarousel(event) {
-    const checkbox=event.target.closest('input[type="checkbox"]');
-    if (!checkbox) return;
-    const wasActive=!(state.carouselDisabled || []).includes(checkbox.value);
-    if (checkbox.checked===wasActive) carouselChanges.delete(checkbox.value);
-    else carouselChanges.set(checkbox.value,checkbox.checked);
-    $("saveStatus").textContent="";
-  }
-
-  function applyCarouselChanges(config) {
-    const disabled=new Set(Array.isArray(config.carouselDisabled)?config.carouselDisabled:[]);
-    for (const [file,active] of carouselChanges) {
-      if (active) disabled.delete(file);
-      else disabled.add(file);
-    }
-    if (disabled.size) config.carouselDisabled=[...disabled];
-    else delete config.carouselDisabled;
-  }
-
   function showIncentives(selected = -1) {
     const container = $("tvIncentiveTable");
     const totals = monthly.monthlyCounts(window.DIESTROYERS_RESULTATEN || [],window.DIESTROYERS_HISTORIEK_MAAND || [],state.shop);
@@ -831,29 +797,6 @@
     return fetch(configEndpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},
       body:JSON.stringify({branch:"main",sha:file.sha,message,content:base64(serialize(data))})});
   }
-  async function saveCarousel(headers) {
-    const otherSettings=({carouselDisabled,version,source,...config})=>JSON.stringify(config);
-    for (let attempt=0;attempt<2;attempt++) {
-      const file=await readCurrentConfig(headers);
-      const current=JSON.parse(parseConfig(file));
-      const saved={...current};
-      applyCarouselChanges(saved);
-      if (JSON.stringify(saved)!==JSON.stringify(current)) {
-        saved.version=new Date().toISOString();
-        saved.source="admin";
-        const response=await writeConfig(headers,file,saved,"Update Diestroyers carousel visibility");
-        if (response.status===409 && attempt===0) continue;
-        checkResponse(response);
-      }
-      // Other drafts keep their original concurrency check if their baseline has changed.
-      if (published && otherSettings(JSON.parse(published))===otherSettings(current)) published=JSON.stringify(saved);
-      if (saved.carouselDisabled) state.carouselDisabled=saved.carouselDisabled;
-      else delete state.carouselDisabled;
-      carouselChanges.clear();
-      renderCarousel();
-      return;
-    }
-  }
   async function publishArchive(headers,saved,changes) {
     const repo="https://api.github.com/repos/michske86/VDB208Tools";
     const request=async url=>{
@@ -896,13 +839,13 @@
     if (buttons.some(button=>button.disabled)) return;
     const carousel=$("adminSection").value==="carousel";
     const output=event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
-    if (carousel && !carouselChanges.size) { status(output,["Er zijn geen carrouselwijzigingen om op te slaan."],true); return; }
+    if (carousel && !carouselAdmin.hasChanges()) { status(output,["Er zijn geen carrouselwijzigingen om op te slaan."],true); return; }
     const errors=carousel?[]:validate();
     if (errors.length) { status(output,errors); return; }
     buttons.forEach(button=>{button.disabled=true;});
     $("targetEditor").inert=true;
     $("targetCopy").inert=true;
-    $("carouselImages").inert=true;
+    if (carousel) carouselAdmin.lock(true);
     try {
       const storedToken=readToken();
       const {token,persistent}=storedToken?{token:storedToken}:await requestToken();
@@ -912,7 +855,7 @@
       output.textContent="Configuratie wordt opgeslagen op GitHub…";
       const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
       if (carousel) {
-        await saveCarousel(headers);
+        await carouselAdmin.save(headers);
         status(output,["Carrousel opgeslagen op GitHub. De TV neemt dit over na publicatie.",...tokenNotes()],true);
         return;
       }
@@ -947,7 +890,7 @@
     } finally {
       $("targetEditor").inert=false;
       $("targetCopy").inert=false;
-      $("carouselImages").inert=false;
+      if (carousel) carouselAdmin.lock(false);
       buttons.forEach(button=>{button.disabled=false;});
     }
   }
@@ -960,7 +903,6 @@
     if (errors.length) { status($("saveStatus"),errors); return; }
     const link = document.createElement("a");
     const data=snapshot();
-    if (carouselChanges.size) applyCarouselChanges(data);
     link.href=URL.createObjectURL(new Blob([serialize(data)],{type:"text/javascript;charset=utf-8"}));
     link.download="config-data.js";
     link.click();
@@ -1137,13 +1079,18 @@
   function showSection() {
     const current = $("adminSection").value;
     const editor=current==="targets" || current==="resultaten";
+    const carousel=current==="carousel";
     for (const panel of document.querySelectorAll(".admin-section")) panel.hidden=panel.id!==(editor?"targets":current);
     $("saveConfig").hidden=editor || ["datakwaliteit","archief"].includes(current);
-    $("saveConfig").textContent=current==="carousel"?"Carrousel opslaan":"Wijzigingen opslaan";
+    $("saveConfig").textContent=carousel?"Carrousel opslaan":"Wijzigingen opslaan";
+    $("downloadConfig").hidden=$("validateConfig").hidden=carousel;
+    $("adminPublishHint").textContent=carousel
+      ? "Opslaan publiceert de bestanden en de afspeellijst samen op GitHub. Je hebt een GitHub-token met schrijfrechten nodig."
+      : "Opslaan publiceert de configuratie op GitHub. Daarvoor heb je een GitHub-token met schrijfrechten nodig.";
     if (editor) { updateShop(); renderTargets(); }
     if (current==="datakwaliteit") renderQuality();
     if (current==="archief") renderArchive();
-    if (current==="carousel") renderCarousel();
+    if (carousel && !$("adminApp").inert) carouselAdmin.show();
     if (current==="tv-incentives") { updateShop(); showIncentives(); }
     if (current==="validatie") validate();
   }
@@ -1167,7 +1114,7 @@
       state.district.push({ShopNr:"",Winkel:"",Regio:"Regio",Actief:"Ja"});
       renderRecords("district",state.district.length-1);
     };
-    $("carouselImages").onchange=changeCarousel;
+    carouselAdmin=window.createCarouselAdmin({escape,readToken,checkResponse,base64});
     $("addTvIncentive").onclick=addIncentive;
     const date=new Date();
     const latest=(window.DIESTROYERS_RESULTATEN || [])

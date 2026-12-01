@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/scoreblad.css?v=17">
+  <link rel="stylesheet" href="assets/scoreblad.css?v=19">
 </head>
 <body class="scoreblad">
   <div id="adminApp" inert>
@@ -117,7 +117,14 @@
       </section>
       <section id="carousel" class="admin-section" hidden aria-labelledby="carouselTitle">
         <h2 id="carouselTitle">TV-carrousel</h2>
-        <p class="score-muted">Vink aan welke afbeeldingen op de TV mogen verschijnen en sla je wijzigingen op.</p>
+        <p class="score-muted">Alle bestanden uit de GitHub-map. Vink afbeeldingen aan voor de TV en sla je wijzigingen op.</p>
+        <div class="admin-actions admin-carousel-tools">
+          <label class="score-button" for="carouselUpload">Afbeeldingen toevoegen</label>
+          <input class="score-sr-only" id="carouselUpload" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.avif" multiple>
+          <button class="score-button" id="carouselRefresh" type="button">Vernieuw bestandenlijst</button>
+          <button class="score-button" id="carouselReset" type="button" hidden>Wijzigingen wissen</button>
+        </div>
+        <p class="score-muted admin-carousel-status" id="carouselStatus" role="status"></p>
         <div id="carouselImages"></div>
       </section>
       <section id="tv-incentives" class="admin-section" hidden>
@@ -148,7 +155,7 @@
       </section>
 
       <div class="admin-publish">
-        <p class="score-muted">Opslaan publiceert de configuratie op GitHub. Daarvoor heb je een GitHub-token met schrijfrechten nodig.</p>
+        <p class="score-muted" id="adminPublishHint">Opslaan publiceert de configuratie op GitHub. Daarvoor heb je een GitHub-token met schrijfrechten nodig.</p>
         <div class="admin-actions">
           <button type="button" class="score-button primary" id="saveConfig">Wijzigingen opslaan</button>
           <button type="button" class="score-button" id="downloadConfig">Download configuratie</button>
@@ -188,6 +195,8 @@
   <script src="assets/resultaat-correcties.js?v=4"></script>
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/december-incentive.js?v=4"></script>
-  <script src="assets/admin.js?v=21"></script>
+  <script src="assets/carousel-data.js"></script>
+  <script src="assets/admin-carousel.js?v=1"></script>
+  <script src="assets/admin.js?v=22"></script>
 </body>
 </html>
