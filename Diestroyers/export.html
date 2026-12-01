@@ -11,7 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Rajdhani:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/scoreblad.css?v=15">
+<link rel="stylesheet" href="assets/scoreblad.css?v=19">
+<link rel="stylesheet" href="assets/verkopersrapport.css?v=1">
+<script src="assets/entry-prompt.js"></script>
 <style>
 .report, .report *{box-sizing:border-box}
 .report{color:#111}
@@ -46,8 +48,20 @@
 .seller-page{page-break-before:always;margin-top:12px}
 .report-footer{margin-top:8px;text-align:right;font-size:8px;color:#777}
 .screen-hidden{display:none}
-.loading-mask{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;display:none;align-items:center;justify-content:center;font-size:24px;font-weight:900}
-.loading-mask.show{display:flex}
+.export-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.65rem;margin-bottom:.75rem}
+.export-fields select:disabled{opacity:1;color:var(--ink);background-color:var(--soft)}
+.export-tv-options{min-width:0;margin:1rem 0 0;padding:.75rem;border:1px solid var(--line);border-radius:.65rem;background:var(--white)}
+.export-tv-options legend{padding-inline:.35rem;font:800 1.4rem/1 var(--headline)}
+.export-tv-options label{overflow-wrap:anywhere}
+.export-tv-options .vr-choices{grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}
+.export-action{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap;margin-top:1rem}
+.export-action button:disabled,.export-tv-options button:disabled{opacity:.55;cursor:default}
+.export-preview summary{width:fit-content;cursor:pointer;font:800 1.5rem/1.25 var(--headline)}
+.export-preview[open] summary{margin-bottom:.75rem}
+.export-render-frame,.vr-capture{position:fixed;left:-20000px;top:0;pointer-events:none;border:0}
+#exportStatus:empty{display:none}
+@media(max-width:35rem){.export-fields{grid-template-columns:1fr}}
+
 
 /* Professionele rapportfinetune */
 .report{font-family:Arial,Helvetica,sans-serif;color:#161616;line-height:1.25}
@@ -129,7 +143,7 @@
 .report-table thead{display:table-header-group}
 .report-table tfoot{display:table-footer-group}
 
-@media print{.score-header,.score-export-controls,.score-preview-title,.score-preview-hint{display:none!important}.score-main.score-export{width:100%;padding:0}.report{padding:10mm}}
+@media print{.score-header,.score-export-controls,.export-preview summary,.score-preview-hint{display:none!important}.score-main.score-export{width:100%;padding:0}.report{padding:10mm}}
 .compact-report{padding:8mm 9mm;min-height:0}.compact-report .report-header{padding:8px;margin-bottom:7px}.compact-report .report-logo{width:42px;height:42px}.compact-report .report-h1{font-size:23px}.compact-report .section-title{margin:6px 0;font-size:14px}.compact-table{border-radius:0;font-size:8px}.compact-table th{background:#fff;color:#e11919!important;border-bottom:2px solid #e11919;font-size:9px;padding:5px 3px}.compact-table th:first-child{width:23%;text-align:left}.compact-table td{padding:3px 4px;height:15px;border-bottom:1px solid #aaa;background:#fff!important}.compact-table .compact-detail td:first-child{padding-left:14px;font-weight:400}.compact-table .compact-main td{font-weight:800}.compact-table td.cell-ok{background:#b5d392!important}.compact-table td.cell-close{background:#ffdc70!important}.compact-table td.cell-bad{background:#ff6060!important;color:#111!important}.compact-table td small{display:block;font-size:6px;font-weight:400}.compact-report .report-footer{text-align:left;font-size:7px;line-height:1.3}.compact-page{break-inside:avoid}.compact-report .seller-page{padding-top:0}
 </style>
 </head>
@@ -147,33 +161,73 @@
 </header>
 <main class="score-main score-export">
   <section class="score-export-controls" aria-labelledby="exportTitle">
-    <div class="score-title">
-      <h1 id="exportTitle">Exporteren</h1>
-      <p>Winkel- en verkopersrapporten</p>
-    </div>
-    <div class="score-segments export-modes" role="group" aria-label="Rapport kiezen">
-      <button type="button" id="tabView" aria-pressed="false" hidden>Gekozen weergave</button>
-      <button type="button" id="tabMtd" aria-pressed="true">Actuele maand <small>MTD</small></button>
-      <button type="button" id="tabYtd" aria-pressed="false">Afgesloten maanden <small>YTD</small></button>
-      <button type="button" id="tabCompact" aria-pressed="false">Compacte YTD</button>
+    <div class="score-title"><h1 id="exportTitle">Exporteren</h1></div>
+    <div class="export-fields">
+      <label class="score-field">Export<select id="exportType">
+        <option value="mtd">Winkelrapport · meest recente maand</option>
+        <option value="ytd">Winkelrapport · afgesloten maanden</option>
+        <option value="compact">Winkelrapport · compacte jaarstand</option>
+        <option value="seller">Persoonlijk verkopersrapport</option>
+        <option value="tv">TV-slides</option>
+      </select></label>
+      <label class="score-field">Bestandsformaat<select id="exportFormat"></select></label>
     </div>
     <p id="viewBack" hidden><a class="score-back" id="viewBackLink">Terug naar gekozen weergave</a></p>
-    <p class="score-sr-only" id="statusNote" role="status"></p>
     <dl class="export-selection" id="exportSelection" aria-label="Gekozen rapport"></dl>
-    <div class="export-downloads">
-      <button type="button" class="score-button primary" id="pdfBtn">Download PDF</button>
-      <button type="button" class="score-button" id="xlsxBtn">Download Excel</button>
-      <a class="score-button" href="verkopersrapport.html">Verkopersrapport</a>
-      <button type="button" class="score-button export-tv" id="tvPdfBtn">TV-slides kiezen voor PDF</button>
+    <div id="exportSeller" hidden>
+      <form class="vr-form" id="rapportForm">
+        <fieldset>
+          <legend>Verkopers</legend>
+          <div class="vr-toolbar">
+            <button class="score-button" type="button" id="rapportActieven">Selecteer alle actieve verkopers</button>
+            <button class="score-button" type="button" id="rapportWisVerkopers">Wis selectie</button>
+          </div>
+          <div id="rapportVerkopers" class="vr-choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Periode</legend>
+          <label class="score-field vr-year-picker">Jaar<select id="rapportJaar"></select></label>
+          <div class="vr-toolbar">
+            <button class="score-button" type="button" id="rapportAlleMaanden">Selecteer beschikbare maanden</button>
+            <button class="score-button" type="button" id="rapportWisMaanden">Wis maanden</button>
+          </div>
+          <div id="rapportMaanden" class="vr-choices vr-months"></div>
+          <label class="vr-choice vr-include"><input type="checkbox" id="rapportNeemJaar" checked> Voeg de jaartussenstand toe</label>
+          <label class="score-field vr-year-picker" id="rapportTotVeld">Jaarstand tot en met<select id="rapportTot"></select></label>
+        </fieldset>
+      </form>
     </div>
+    <fieldset id="exportTv" class="export-tv-options" hidden>
+      <legend>TV-slides</legend>
+      <div class="vr-toolbar">
+        <button type="button" class="score-button" id="exportTvAll" disabled>Selecteer alles</button>
+        <button type="button" class="score-button" id="exportTvNone" disabled>Wis selectie</button>
+      </div>
+      <div id="exportTvChoices" class="vr-choices"></div>
+      <button type="button" class="score-button" id="exportTvRetry" hidden>Probeer opnieuw</button>
+    </fieldset>
+    <div class="export-action">
+      <button type="button" class="score-button primary" id="exportDownload" aria-describedby="exportHint" disabled>Download PDF</button>
+      <span class="score-muted" id="exportHint" aria-live="polite"></span>
+    </div>
+    <p id="exportStatus" class="vr-status" role="status"></p>
   </section>
-  <section class="score-export-preview" aria-labelledby="exportPreviewTitle">
-    <h2 class="score-preview-title" id="exportPreviewTitle">Rapportvoorbeeld</h2>
-    <p class="score-muted score-preview-hint">Veeg de tabellen opzij om alle kolommen te zien.</p>
-    <div id="reportHost"></div>
-  </section>
+  <details class="score-export-preview export-preview" id="exportPreview">
+    <summary>Rapportvoorbeeld</summary>
+    <div id="exportStorePreview">
+      <p class="score-muted score-preview-hint">Veeg de tabellen opzij om alle kolommen te zien.</p>
+      <div id="reportHost"></div>
+    </div>
+    <div id="exportSellerPreview" hidden>
+      <div class="vr-preview-head">
+        <label class="score-field" id="rapportPaginaVeld" hidden>Pagina<select id="rapportPagina"></select></label>
+      </div>
+      <p class="score-muted" id="rapportLeeg">Kies een verkoper en minstens één maand of de jaartussenstand.</p>
+      <p class="score-muted" id="rapportTip" hidden>Veeg op een klein scherm opzij om het volledige voorbeeld te zien.</p>
+      <div class="vr-preview" id="rapportVoorbeeld"></div>
+    </div>
+  </details>
 </main>
-<div class="loading-mask" id="loadingMask" role="status">Export wordt opgebouwd…</div>
 
 <script src="assets/dashboard-data.js"></script>
 
@@ -188,6 +242,10 @@
 <script src="assets/registry.js?v=2"></script>
 <script src="assets/scoreblad-data.js?v=7"></script>
 <script src="assets/scoreblad-review.js?v=5"></script>
+<script src="assets/klantbeleving-archief.js"></script>
+<script src="assets/scoreblad-klantbeleving.js?v=3"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="assets/verkopersrapport.js?v=4"></script>
 <script src="assets/calculations.js?v=2"></script>
 <script src="assets/site.js"></script>
 <script src="assets/components.js"></script>
@@ -549,8 +607,6 @@ function render(){
    table.before(scroll);
    scroll.append(table);
  }
- document.getElementById('statusNote').textContent=mode==='view'?viewReport.period:
-   mode==='mtd'?`Actuele maand · ${period}`:`${mode==='compact'?'Compacte YTD':'Jaaroverzicht'} · ${ytdLabel}`;
 }
 function filename(ext){
  if(mode==='view'){
@@ -581,43 +637,37 @@ async function waitForReportAssets(el){
  const imgs=[...el.querySelectorAll('img')];
  await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,3000)})));
 }
-function showExportError(err){
- console.error(err);
- alert('Export mislukt: '+(err?.message||err||'onbekende fout'));
-}
-async function compactPdf(){
- if(!window.jspdf?.jsPDF){showExportError(new Error('De PDF-bibliotheek kon niet worden geladen. Controleer de internetverbinding.'));return;}
- mask(true);
- try{
-  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
-  const matrices=compactMatrices();
-  const text=v=>s(v).replace(/—/g,'-').replace(/–/g,'-');
-  matrices.forEach((m,pi)=>{
-   if(pi)doc.addPage('a4','landscape');
-   doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(20,20,20);doc.text('Compacte YTD',10,12);
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(text(ytdLabel+' · '+omzetBron),10,18);
-   doc.setFontSize(7);doc.text('The Diestroyers · '+text(m.label),287,12,{align:'right'});
-   const widths=[47,...m.cols.map(()=>230/m.cols.length)],xs=[10];for(let i=0;i<widths.length;i++)xs.push(xs.at(-1)+widths[i]);
-   let y=23;doc.setFont('helvetica','bold');doc.setTextColor(210,25,25);doc.text('Parameter',11,y+6);
-   m.cols.forEach((e,ci)=>{const x=xs[ci+1]+widths[ci+1]/2;doc.text(text(e.id),x,y+4,{align:'center'});doc.text(doc.splitTextToSize(text(e.name),widths[ci+1]-3),x,y+8,{align:'center'});});
-   y+=12;doc.setDrawColor(225,25,25);doc.setLineWidth(.6);doc.line(10,y,287,y);
-   m.parameters.forEach((p,ri)=>{
-    const height=3.65;doc.setFont('helvetica',p.field||p.indent?'normal':'bold');doc.setTextColor(20,20,20);doc.setFontSize(7);doc.text(text(p.label),p.field||p.indent?14:11,y+2.7);
-    m.values[ri].forEach((cell,ci)=>{
-     const x=xs[ci+1],w=widths[ci+1];
-     const fills={ok:[181,211,146],close:[255,220,112],bad:[255,96,96],empty:[244,244,244]};
-     if(fills[cell.status]){doc.setFillColor(...fills[cell.status]);doc.rect(x,y,w,height,'F');}
-     doc.setTextColor(20,20,20);doc.setFontSize(p.field?7:6.5);
-     const coverage=p.field?'':` (${cell.coverage}/${cell.targetCoverage})`;
-     doc.text(text(cell.display)+coverage,x+w/2,y+2.7,{align:'center'});
-    });
-    y+=height;doc.setDrawColor(170,170,170);doc.setLineWidth(.15);doc.line(10,y,287,y);
+
+function compactPdf(){
+ if(!window.jspdf?.jsPDF) throw new Error('De PDF-bibliotheek kon niet worden geladen. Controleer de internetverbinding.');
+ const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+ const matrices=compactMatrices();
+ const text=v=>s(v).replace(/—/g,'-').replace(/–/g,'-');
+ matrices.forEach((m,pi)=>{
+  if(pi)doc.addPage('a4','landscape');
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(20,20,20);doc.text('Compacte YTD',10,12);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(text(ytdLabel+' · '+omzetBron),10,18);
+  doc.setFontSize(7);doc.text('The Diestroyers · '+text(m.label),287,12,{align:'right'});
+  const widths=[47,...m.cols.map(()=>230/m.cols.length)],xs=[10];for(let i=0;i<widths.length;i++)xs.push(xs.at(-1)+widths[i]);
+  let y=23;doc.setFont('helvetica','bold');doc.setTextColor(210,25,25);doc.text('Parameter',11,y+6);
+  m.cols.forEach((e,ci)=>{const x=xs[ci+1]+widths[ci+1]/2;doc.text(text(e.id),x,y+4,{align:'center'});doc.text(doc.splitTextToSize(text(e.name),widths[ci+1]-3),x,y+8,{align:'center'});});
+  y+=12;doc.setDrawColor(225,25,25);doc.setLineWidth(.6);doc.line(10,y,287,y);
+  m.parameters.forEach((p,ri)=>{
+   const height=3.65;doc.setFont('helvetica',p.field||p.indent?'normal':'bold');doc.setTextColor(20,20,20);doc.setFontSize(7);doc.text(text(p.label),p.field||p.indent?14:11,y+2.7);
+   m.values[ri].forEach((cell,ci)=>{
+    const x=xs[ci+1],w=widths[ci+1];
+    const fills={ok:[181,211,146],close:[255,220,112],bad:[255,96,96],empty:[244,244,244]};
+    if(fills[cell.status]){doc.setFillColor(...fills[cell.status]);doc.rect(x,y,w,height,'F');}
+    doc.setTextColor(20,20,20);doc.setFontSize(p.field?7:6.5);
+    const coverage=p.field?'':` (${cell.coverage}/${cell.targetCoverage})`;
+    doc.text(text(cell.display)+coverage,x+w/2,y+2.7,{align:'center'});
    });
-   doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(70,70,70);doc.text(doc.splitTextToSize(text(compactNote),277),10,y+5);
-   doc.setFontSize(6);doc.text(`Export: ${new Date().toLocaleString('nl-BE')} · ${pi+1}/${matrices.length}`,287,204,{align:'right'});
+   y+=height;doc.setDrawColor(170,170,170);doc.setLineWidth(.15);doc.line(10,y,287,y);
   });
-  downloadBlob(doc.output('blob'),filename('pdf'));
- }catch(err){showExportError(err)}finally{mask(false)}
+  doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(70,70,70);doc.text(doc.splitTextToSize(text(compactNote),277),10,y+5);
+  doc.setFontSize(6);doc.text(`Export: ${new Date().toLocaleString('nl-BE')} · ${pi+1}/${matrices.length}`,287,204,{align:'right'});
+ });
+ downloadBlob(doc.output('blob'),filename('pdf'));
 }
 function viewPdf(){
  if(!window.jspdf?.jsPDF) throw new Error('De PDF-bibliotheek kon niet worden geladen.');
@@ -669,36 +719,22 @@ function viewPdf(){
  downloadBlob(doc.output('blob'),filename('pdf'));
 }
 async function pdf(){
- if(mode==='view'){
-  mask(true);
-  try{viewPdf();}catch(err){showExportError(err);}finally{mask(false);}
-  return;
- }
-  if(mode==='compact')return compactPdf();
+ if(mode==='view') return viewPdf();
+ if(mode==='compact')return compactPdf();
  const el=document.getElementById('activeReport');
- if(!el)return;
- if(typeof html2pdf==='undefined'){
-   showExportError(new Error('De PDF-bibliotheek kon niet worden geladen. Controleer de internetverbinding.'));
-   return;
- }
- mask(true);
- try{
-   await waitForReportAssets(el);
-   const options={
-     margin:0,
-     image:{type:'jpeg',quality:.96},
-     html2canvas:{scale:1.6,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,letterRendering:true,removeContainer:true},
-     jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},
-     pagebreak:{mode:['css','legacy'],before:'.seller-page'}
-   };
-   const worker=html2pdf().set(options).from(el).toPdf();
-   const blob=await withTimeout(worker.outputPdf('blob'),90000,'De PDF-export');
-   downloadBlob(blob,filename('pdf'));
- }catch(err){
-   showExportError(err);
- }finally{
-   mask(false);
- }
+ if(!el) throw new Error('Er is geen rapport beschikbaar.');
+ if(typeof html2pdf==='undefined') throw new Error('De PDF-bibliotheek kon niet worden geladen. Controleer de internetverbinding.');
+ await waitForReportAssets(el);
+ const options={
+   margin:0,
+   image:{type:'jpeg',quality:.96},
+   html2canvas:{scale:1.6,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,letterRendering:true,removeContainer:true},
+   jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},
+   pagebreak:{mode:['css','legacy'],before:'.seller-page'}
+ };
+ const worker=html2pdf().set(options).from(el).toPdf();
+ const blob=await withTimeout(worker.outputPdf('blob'),90000,'De PDF-export');
+ downloadBlob(blob,filename('pdf'));
 }
 function excelCell(metric){return `${metric?.display||'—'}${metric?.sub?' | '+metric.sub:''}`}
 function styleSheet(ws,title){
@@ -759,109 +795,228 @@ function finishWorkbookStyling(wb){
  });
 }
 async function downloadWorkbook(){
- if(typeof ExcelJS==='undefined'){showExportError(new Error('De Excel-bibliotheek kon niet worden geladen. Controleer de internetverbinding.'));return;}
- mask(true);
- try{
-  const wb=new ExcelJS.Workbook();wb.creator='The Diestroyers';wb.created=new Date();
-  if(mode==='view'){
-   viewReport.tables.forEach((table,index)=>{
-    const ws=wb.addWorksheet(`${index+1}. ${table.title}`.replace(/[\\/?:*\[\]]/g,' ').slice(0,31));
-    ws.addRow([viewReport.title+' · '+viewReport.period+' · '+table.title]);
-    ws.mergeCells(1,1,1,table.headers.length);
-    ws.addRow(table.headers);
-    table.rows.forEach(values=>ws.addRow(values));
-    styleSheet(ws);
-    ws.columns.forEach((column,i)=>{column.width=i===0?28:Math.max(16,table.headers[i].length+2);});
-   });
-   if(viewReport.charts.length){
-    const charts=wb.addWorksheet('Maandgrafieken');
-    charts.addRow([viewReport.title+' · '+viewReport.period]);
-    charts.getRow(1).font={bold:true};
-    viewReport.charts.forEach((chart,index)=>{
-     const image=wb.addImage({base64:viewChart(chart).toDataURL('image/png'),extension:'png'});
-     charts.addImage(image,{tl:{col:0,row:index*17+1},ext:{width:700,height:231}});
-    });
-   }
-  }else if(mode==='mtd'){
-   const store=rowFor('Winkel','',period);
-   const ws=wb.addWorksheet('MTD Winkel');
-   ws.addRow([`The Diestroyers · ${shop.naam} · Shop ${shop.shopNr} · MTD ${period}`]);
-   ws.mergeCells(1,1,1,11);
-   ws.addRow(['Winkel','Omzet','Klanten','Concretisatie',...KPI.map(k=>k.label)]);
-   ws.addRow([shop.naam,n(store?.Omzet)||n(sales.omzetMaand),n(sales.klantenMaand),n(sales.concretisatieMaand)/100,...KPI.map(k=>excelCell(metric(store,k)))]);
+ if(typeof ExcelJS==='undefined') throw new Error('De Excel-bibliotheek kon niet worden geladen. Controleer de internetverbinding.');
+ const wb=new ExcelJS.Workbook();wb.creator='The Diestroyers';wb.created=new Date();
+ if(mode==='view'){
+  viewReport.tables.forEach((table,index)=>{
+   const ws=wb.addWorksheet(`${index+1}. ${table.title}`.replace(/[\\/?:*\[\]]/g,' ').slice(0,31));
+   ws.addRow([viewReport.title+' · '+viewReport.period+' · '+table.title]);
+   ws.mergeCells(1,1,1,table.headers.length);
+   ws.addRow(table.headers);
+   table.rows.forEach(values=>ws.addRow(values));
    styleSheet(ws);
-   ws.getColumn(2).numFmt='€ #,##0';ws.getColumn(3).numFmt='#,##0';ws.getColumn(4).numFmt='0.0%';
-   const sv=wb.addWorksheet('MTD Verkopers');sv.addRow([`The Diestroyers · ${shop.naam} · MTD ${period}`]);sv.mergeCells(1,1,1,10);sv.addRow(['Personeelsnr.','Verkoper','Omzet',...KPI.map(k=>k.label)]);
-   sellers.slice().sort((a,b)=>Number(sellerId(a))-Number(sellerId(b))).forEach(v=>{const r=rowFor('Verkoper',sellerId(v),period);sv.addRow([sellerId(v),sellerName(v),r?n(r.Omzet):'—',...KPI.map(k=>excelCell(metric(r,k)))])});styleSheet(sv);sv.getColumn(3).numFmt='€ #,##0';
-  }else if(mode==='compact'){
-   addCompactWorkbook(wb);
-  }else{
-   const wm=wb.addWorksheet('Winkel per maand');wm.addRow([`The Diestroyers · ${shop.naam} · Shop ${shop.shopNr} · YTD ${ytdLabel}`]);wm.mergeCells(1,1,1,12);wm.addRow(['Maand','Omzet','Klanten','Concretisatie',...KPI.map(k=>k.label)]);
-   closedMonths.forEach((m,i)=>{const r=rowFor('Winkel','',monthPeriod(i)),sd=salesMonthData(i);wm.addRow([m,r?n(r.Omzet):'—',sd.has?sd.customers:'—',sd.has?sd.conc/100:'—',...KPI.map(k=>excelCell(metric(r,k)))])});styleSheet(wm);wm.getColumn(2).numFmt='€ #,##0';
-   const vy=wb.addWorksheet('Verkopers YTD');vy.addRow([`The Diestroyers · ${shop.naam} · Verkopers YTD ${ytdLabel}`]);vy.mergeCells(1,1,1,10);vy.addRow(['Personeelsnr.','Verkoper','Omzet',...KPI.map(k=>k.label)]);
-   sellers.slice().sort((a,b)=>Number(sellerId(a))-Number(sellerId(b))).forEach(v=>{const rec=closedMonths.map((_,i)=>rowFor('Verkoper',sellerId(v),monthPeriod(i))).filter(Boolean),a=aggregate(rec);vy.addRow([sellerId(v),sellerName(v),a.Omzet,...KPI.map(k=>excelCell(a[k.key]))])});styleSheet(vy);vy.getColumn(3).numFmt='€ #,##0';
-   const vm=wb.addWorksheet('Verkopers per maand');vm.addRow([`The Diestroyers · ${shop.naam} · Verkopers per maand ${ytdLabel}`]);vm.mergeCells(1,1,1,11);vm.addRow(['Personeelsnr.','Verkoper','Maand','Omzet',...KPI.map(k=>k.label)]);
-   sellers.slice().sort((a,b)=>Number(sellerId(a))-Number(sellerId(b))).forEach(v=>closedMonths.forEach((m,i)=>{const r=rowFor('Verkoper',sellerId(v),monthPeriod(i));vm.addRow([sellerId(v),sellerName(v),m,r?n(r.Omzet):'—',...KPI.map(k=>excelCell(metric(r,k)))])}));styleSheet(vm);vm.getColumn(4).numFmt='€ #,##0';
+   ws.columns.forEach((column,i)=>{column.width=i===0?28:Math.max(16,table.headers[i].length+2);});
+  });
+  if(viewReport.charts.length){
+   const charts=wb.addWorksheet('Maandgrafieken');
+   charts.addRow([viewReport.title+' · '+viewReport.period]);
+   charts.getRow(1).font={bold:true};
+   viewReport.charts.forEach((chart,index)=>{
+    const image=wb.addImage({base64:viewChart(chart).toDataURL('image/png'),extension:'png'});
+    charts.addImage(image,{tl:{col:0,row:index*17+1},ext:{width:700,height:231}});
+   });
   }
-  if(mode==='ytd' && closedMonths.length){
-   const coverage=wb.addWorksheet('YTD-dekking per KPI');
-   const entities=[window.ScorebladData.store,...compactEntities().people];
-   coverage.addRow([`Maanden resultaat / maanden target, op ${closedMonths.length} afgesloten maanden`]);
-   coverage.mergeCells(1,1,1,entities.length+1);
-   coverage.addRow(['KPI',...entities.map(e=>e.name)]);
-   for(const def of window.ScorebladData.kpis)coverage.addRow([def.label,...entities.map(e=>{
-    const result=window.ScorebladData.annual(e,def.id,monthPeriod(closedMonths.length-1));
-    return `${result.coverage} / ${result.targetCoverage}`;
-   })]);
-   styleSheet(coverage);
-  }
-  const sources=wb.addWorksheet('Bron en peildatum');
-  sources.addRow(['Gegevensbron','Peildatum']);
-  sources.addRow(['Omzet',omzetPeildatum||'Onbekend']);
-  sources.addRow(['Periode',mode==='view'?viewReport.period:mode==='mtd'?period:ytdLabel]);
-  sources.columns.forEach(column=>column.width=34);
-  finishWorkbookStyling(wb);
-  if(mode==='compact')wb.eachSheet(ws=>{ws.eachRow((row,ri)=>{if(ri>2){row.height=ri>=ws.rowCount-1?46:18;row.eachCell((cell,ci)=>{cell.alignment={vertical:'middle',horizontal:ci===1?'left':'center',wrapText:true};cell.font={...(cell.font||{}),size:9};});}});});
-  const buffer=await withTimeout(wb.xlsx.writeBuffer(),90000,'De Excel-export');
-  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  downloadBlob(blob,filename('xlsx'));
- }catch(err){
-  showExportError(err);
- }finally{mask(false)}
-}
-function mask(on){document.getElementById('loadingMask').classList.toggle('show',on)}
-function selectMode(next){
- mode=next;
- for(const [id,value] of [['tabView','view'],['tabMtd','mtd'],['tabYtd','ytd'],['tabCompact','compact']]){
-   document.getElementById(id).setAttribute('aria-pressed',String(mode===value));
+ }else if(mode==='mtd'){
+  const store=rowFor('Winkel','',period);
+  const ws=wb.addWorksheet('MTD Winkel');
+  ws.addRow([`The Diestroyers · ${shop.naam} · Shop ${shop.shopNr} · MTD ${period}`]);
+  ws.mergeCells(1,1,1,11);
+  ws.addRow(['Winkel','Omzet','Klanten','Concretisatie',...KPI.map(k=>k.label)]);
+  ws.addRow([shop.naam,n(store?.Omzet)||n(sales.omzetMaand),n(sales.klantenMaand),n(sales.concretisatieMaand)/100,...KPI.map(k=>excelCell(metric(store,k)))]);
+  styleSheet(ws);
+  ws.getColumn(2).numFmt='€ #,##0';ws.getColumn(3).numFmt='#,##0';ws.getColumn(4).numFmt='0.0%';
+  const sv=wb.addWorksheet('MTD Verkopers');sv.addRow([`The Diestroyers · ${shop.naam} · MTD ${period}`]);sv.mergeCells(1,1,1,10);sv.addRow(['Personeelsnr.','Verkoper','Omzet',...KPI.map(k=>k.label)]);
+  sellers.slice().sort((a,b)=>Number(sellerId(a))-Number(sellerId(b))).forEach(v=>{const r=rowFor('Verkoper',sellerId(v),period);sv.addRow([sellerId(v),sellerName(v),r?n(r.Omzet):'—',...KPI.map(k=>excelCell(metric(r,k)))])});styleSheet(sv);sv.getColumn(3).numFmt='€ #,##0';
+ }else if(mode==='compact'){
+  addCompactWorkbook(wb);
+ }else{
+  const wm=wb.addWorksheet('Winkel per maand');wm.addRow([`The Diestroyers · ${shop.naam} · Shop ${shop.shopNr} · YTD ${ytdLabel}`]);wm.mergeCells(1,1,1,12);wm.addRow(['Maand','Omzet','Klanten','Concretisatie',...KPI.map(k=>k.label)]);
+  closedMonths.forEach((m,i)=>{const r=rowFor('Winkel','',monthPeriod(i)),sd=salesMonthData(i);wm.addRow([m,r?n(r.Omzet):'—',sd.has?sd.customers:'—',sd.has?sd.conc/100:'—',...KPI.map(k=>excelCell(metric(r,k)))])});styleSheet(wm);wm.getColumn(2).numFmt='€ #,##0';
+  const vy=wb.addWorksheet('Verkopers YTD');vy.addRow([`The Diestroyers · ${shop.naam} · Verkopers YTD ${ytdLabel}`]);vy.mergeCells(1,1,1,10);vy.addRow(['Personeelsnr.','Verkoper','Omzet',...KPI.map(k=>k.label)]);
+  sellers.slice().sort((a,b)=>Number(sellerId(a))-Number(sellerId(b))).forEach(v=>{const rec=closedMonths.map((_,i)=>rowFor('Verkoper',sellerId(v),monthPeriod(i))).filter(Boolean),a=aggregate(rec);vy.addRow([sellerId(v),sellerName(v),a.Omzet,...KPI.map(k=>excelCell(a[k.key]))])});styleSheet(vy);vy.getColumn(3).numFmt='€ #,##0';
+  const vm=wb.addWorksheet('Verkopers per maand');vm.addRow([`The Diestroyers · ${shop.naam} · Verkopers per maand ${ytdLabel}`]);vm.mergeCells(1,1,1,11);vm.addRow(['Personeelsnr.','Verkoper','Maand','Omzet',...KPI.map(k=>k.label)]);
+  sellers.slice().sort((a,b)=>Number(sellerId(a))-Number(sellerId(b))).forEach(v=>closedMonths.forEach((m,i)=>{const r=rowFor('Verkoper',sellerId(v),monthPeriod(i));vm.addRow([sellerId(v),sellerName(v),m,r?n(r.Omzet):'—',...KPI.map(k=>excelCell(metric(r,k)))])}));styleSheet(vm);vm.getColumn(4).numFmt='€ #,##0';
  }
- render();
+ if(mode==='ytd' && closedMonths.length){
+  const coverage=wb.addWorksheet('YTD-dekking per KPI');
+  const entities=[window.ScorebladData.store,...compactEntities().people];
+  coverage.addRow([`Maanden resultaat / maanden target, op ${closedMonths.length} afgesloten maanden`]);
+  coverage.mergeCells(1,1,1,entities.length+1);
+  coverage.addRow(['KPI',...entities.map(e=>e.name)]);
+  for(const def of window.ScorebladData.kpis)coverage.addRow([def.label,...entities.map(e=>{
+   const result=window.ScorebladData.annual(e,def.id,monthPeriod(closedMonths.length-1));
+   return `${result.coverage} / ${result.targetCoverage}`;
+  })]);
+  styleSheet(coverage);
+ }
+ const sources=wb.addWorksheet('Bron en peildatum');
+ sources.addRow(['Gegevensbron','Peildatum']);
+ sources.addRow(['Omzet',omzetPeildatum||'Onbekend']);
+ sources.addRow(['Periode',mode==='view'?viewReport.period:mode==='mtd'?period:ytdLabel]);
+ sources.columns.forEach(column=>column.width=34);
+ finishWorkbookStyling(wb);
+ if(mode==='compact')wb.eachSheet(ws=>{ws.eachRow((row,ri)=>{if(ri>2){row.height=ri>=ws.rowCount-1?46:18;row.eachCell((cell,ci)=>{cell.alignment={vertical:'middle',horizontal:ci===1?'left':'center',wrapText:true};cell.font={...(cell.font||{}),size:9};});}});});
+ const buffer=await withTimeout(wb.xlsx.writeBuffer(),90000,'De Excel-export');
+ const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ downloadBlob(blob,filename('xlsx'));
 }
-document.getElementById('tabView').onclick=()=>selectMode('view');
-document.getElementById('tabMtd').onclick=()=>selectMode('mtd');
-document.getElementById('tabYtd').onclick=()=>selectMode('ytd');
-document.getElementById('tabCompact').onclick=()=>selectMode('compact');
-document.getElementById('pdfBtn').onclick=pdf;
-document.getElementById('xlsxBtn').onclick=downloadWorkbook;
-document.getElementById('tvPdfBtn').onclick=()=>{window.location.assign('tv.html?export=select');};
-document.getElementById('exportShop').textContent=`${shop.naam} · ${shop.shopNr}`;
+const control=id=>document.getElementById(id);
+const typeControl=control('exportType');
+const formatControl=control('exportFormat');
+const downloadControl=control('exportDownload');
+const status=control('exportStatus');
+const slideChoices=control('exportTvChoices');
+const params=new URLSearchParams(location.search);
+const formats={pdf:'PDF',xlsx:'Excel'};
+let running=false;
+let tvFrame=null;
+let tvRenderer=null;
+let tvError=false;
+
+function selectedSlides(){
+ return [...slideChoices.querySelectorAll('input:checked')].map(input=>Number(input.value));
+}
+function updateAction(){
+ const seller=mode==='seller',tv=mode==='tv';
+ const count=seller?window.DiestroyersSellerExport?.pageCount||0:tv?selectedSlides().length:0;
+ const tvControlsDisabled=running||!tvRenderer;
+ control('exportTvAll').disabled=control('exportTvNone').disabled=tvControlsDisabled;
+ control('exportTv').disabled=running;
+ downloadControl.textContent='Download '+formats[formatControl.value];
+ downloadControl.disabled=running||((seller||tv)&&!count);
+ let hint='';
+ if(seller) hint=count?count+(count===1?' A4-pagina':' A4-pagina’s'):'Kies een verkoper en minstens één periode.';
+ if(tv){
+  if(tvError) hint='De lijst met TV-slides kon niet laden.';
+  else if(!tvRenderer) hint='TV-slides worden geladen…';
+  else hint=count?count+(count===1?' slide geselecteerd':' slides geselecteerd'):'Kies minstens één slide.';
+ }
+ control('exportHint').textContent=hint;
+}
+function setStatus(message,error=false){
+ status.toggleAttribute('data-error',error);
+ status.textContent=message;
+}
+function loadTv(){
+ if(tvFrame) return;
+ tvError=false;
+ control('exportTvRetry').hidden=true;
+ const frame=document.createElement('iframe');
+ frame.className='export-render-frame';
+ frame.title='PDF-weergave van TV-slides';
+ frame.inert=true;
+ frame.setAttribute('aria-hidden','true');
+ frame.width=1920;
+ frame.height=1080;
+ frame.src='tv.html?export=renderer';
+ tvFrame=frame;
+ function failed(){
+  tvError=true;
+  control('exportTvRetry').hidden=false;
+  tvFrame=null;
+  frame.remove();
+  updateAction();
+ }
+ const timeout=setTimeout(failed,25000);
+ frame.addEventListener('load',()=>{
+  clearTimeout(timeout);
+  try{
+   const renderer=frame.contentWindow.DiestroyersTvExport;
+   if(!renderer) throw new Error('TV-export niet beschikbaar');
+   for(const [index,name] of renderer.labels.entries()){
+    const label=document.createElement('label');
+    label.className='vr-choice';
+    const input=document.createElement('input');
+    input.type='checkbox';
+    input.value=index;
+    label.append(input,name);
+    slideChoices.append(label);
+   }
+   tvRenderer=renderer;
+   updateAction();
+  }catch{failed();}
+ },{once:true});
+ document.body.append(frame);
+}
+function selectMode(next,updateUrl=false){
+ mode=next;
+ typeControl.value=mode;
+ const seller=mode==='seller',tv=mode==='tv';
+ const extra=seller||tv;
+ const preferred=formatControl.value;
+ formatControl.replaceChildren(...(extra?['pdf']:['pdf','xlsx']).map(value=>new Option(formats[value],value)));
+ if(!extra&&preferred) formatControl.value=preferred;
+ formatControl.disabled=extra;
+ control('exportSelection').hidden=extra;
+ control('exportSeller').hidden=!seller;
+ control('exportTv').hidden=!tv;
+ control('exportStorePreview').hidden=extra;
+ control('exportSellerPreview').hidden=!seller;
+ control('exportPreview').hidden=tv;
+ control('viewBack').hidden=mode!=='view';
+ setStatus('');
+ if(!extra) render();
+ if(tv) loadTv();
+ if(updateUrl){
+  params.set('type',mode);
+  history.replaceState(null,'','?'+params+location.hash);
+ }
+ updateAction();
+}
+typeControl.onchange=()=>selectMode(typeControl.value,true);
+formatControl.onchange=()=>{setStatus('');updateAction();};
+control('rapportForm').addEventListener('reportselectionchange',()=>{if(mode==='seller'&&!running){setStatus('');updateAction();}});
+slideChoices.onchange=()=>{setStatus('');updateAction();};
+for(const [id,checked] of [['exportTvAll',true],['exportTvNone',false]]){
+ control(id).onclick=()=>{
+  slideChoices.querySelectorAll('input').forEach(input=>{input.checked=checked;});
+  setStatus('');
+  updateAction();
+ };
+}
+control('exportTvRetry').onclick=()=>{loadTv();updateAction();};
+downloadControl.onclick=async()=>{
+ if(running) return;
+ const format=formatControl.value;
+ running=true;
+ typeControl.disabled=formatControl.disabled=true;
+ updateAction();
+ setStatus(formats[format]+' wordt voorbereid…');
+ try{
+  if(mode==='seller') await window.DiestroyersSellerExport.download(setStatus);
+  else if(mode==='tv'){
+   const {blob,name}=await tvRenderer.createPdf(selectedSlides(),setStatus);
+   downloadBlob(blob,name);
+  }else if(format==='pdf') await pdf();
+  else await downloadWorkbook();
+  setStatus(formats[format]+'-download gestart.');
+ }catch(error){
+  console.error(error);
+  setStatus('Download mislukt. '+(error.message||'Probeer opnieuw.'),true);
+ }finally{
+  running=false;
+  typeControl.disabled=false;
+  formatControl.disabled=mode==='seller'||mode==='tv';
+  updateAction();
+ }
+};
+control('exportShop').textContent=shop.naam+' · '+shop.shopNr;
 window.addEventListener('DOMContentLoaded',()=>{
- const params=new URLSearchParams(location.search);
  viewReport=window.ScorebladReview.report(params);
  if(viewReport){
-  const source=viewReport.source;
-  params.delete('weergave');
-  if(params.get('groep')==='verkopers')params.set('weergave','verkopers');
-  params.delete('groep');
-  document.getElementById('viewBackLink').href='home.html#'+source+(params.size?'?'+params:'');
-  document.getElementById('viewBack').hidden=false;
-  document.getElementById('tabView').hidden=false;
-  document.querySelector('.export-modes').classList.add('with-view');
-  selectMode('view');
- }else{
-  render();
+  const sourceParams=new URLSearchParams(params);
+  sourceParams.delete('type');
+  sourceParams.delete('weergave');
+  if(sourceParams.get('groep')==='verkopers') sourceParams.set('weergave','verkopers');
+  sourceParams.delete('groep');
+  control('viewBackLink').href='home.html#'+viewReport.source+(sourceParams.size?'?'+sourceParams:'');
+  typeControl.add(new Option('Gekozen weergave · '+viewReport.title,'view'),0);
  }
+ const requested=params.get('type');
+ const known=[...typeControl.options].some(option=>option.value===requested);
+ selectMode(known?requested:viewReport?'view':'mtd');
 },{once:true});
+
 })();
 </script>
 </body></html>

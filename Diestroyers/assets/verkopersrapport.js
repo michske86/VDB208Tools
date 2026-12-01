@@ -144,14 +144,14 @@
     return annual ? "Januari t.e.m. " + until : (period===active && until!==month+" "+year ? "Stand t.e.m. " : "") + until;
   }
 
-  function renderPage({person,period,annual,index,total}) {
+  function renderPage({person,period,annual,index,total}, host=$("rapportVoorbeeld")) {
     const label = periodLabel(period,annual);
     const title = "Jouw " + (annual?period.slice(0,4):monthOf(period));
     const yearKey = `<div class="vr-key" aria-label="Legenda">
       <span><i class="vr-dot vr-good"></i> Target behaald</span><span><i class="vr-dot vr-near"></i> Dichtbij</span>
       <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Geen target</span>
       <span><i class="vr-empty-key"></i> Geen cijfers</span></div>`;
-    $("rapportVoorbeeld").innerHTML = `<article class="vr-page">
+    host.innerHTML = `<article class="vr-page">
       <header class="vr-brand"><div><img src="assets/jaarreview/diestroyers-logo.webp" alt=""><strong>The Diestroyers</strong></div>
         <address>${escape(person.name)} · ${escape(data.store.name)} ${escape(data.store.id)}
           <small>Verkopersrapport · ${annual?"Jaartussenstand":"Maand"}</small></address></header>
@@ -163,7 +163,7 @@
         <small>${annual?(period===review.activeMonth()?"* lopende maand":"Groen, geel en rood per maand"):"Resultaat tegenover maandtarget"}</small></div>
       ${annual?yearTable(person,period)+yearKey:monthTable(person,period)}
       <footer class="vr-footer"><span>${escape(label)}</span><strong>${index+1} / ${total}</strong></footer></article>`;
-    const page = $("rapportVoorbeeld").firstElementChild;
+    const page = host.firstElementChild;
     const image = page.querySelector(".vr-avatar");
     image.addEventListener("error",()=>{ if (image.getAttribute("src")!==genericAvatar) image.src=genericAvatar; });
     return page;
@@ -205,8 +205,6 @@
     pages = chosen.map((item,index)=>({...item,index,total:chosen.length,
       key:item.person.id+"|"+(item.annual?"jaar":item.period)}));
     $("rapportTotVeld").hidden = !$("rapportNeemJaar").checked;
-    $("rapportDownload").disabled = !pages.length || exporting;
-    $("rapportAantal").textContent = pages.length ? pages.length + (pages.length===1?" A4-pagina":" A4-pagina’s") : "";
     $("rapportPaginaVeld").hidden = pages.length<2;
     $("rapportTip").hidden = !pages.length;
     $("rapportLeeg").hidden = Boolean(pages.length);
@@ -217,6 +215,7 @@
     preview.value = String(Math.max(0,priorIndex));
     if (pages.length) renderPage(pages[Number(preview.value)]);
     else $("rapportVoorbeeld").replaceChildren();
+    $("rapportForm").dispatchEvent(new Event("reportselectionchange"));
   }
 
   async function readyImage(image) {
@@ -229,18 +228,15 @@
     }
   }
 
-  async function download(event) {
-    event.preventDefault();
+  async function download(onProgress) {
     if (exporting || !pages.length) return;
     const report = pages.slice();
-    const preview = Number($("rapportPagina").value || 0);
-    const status = $("rapportStatus");
+    const capture = document.createElement("div");
+    capture.className = "vr-capture";
+    capture.setAttribute("aria-hidden","true");
+    document.body.append(capture);
     exporting = true;
-    $("rapportDownload").disabled = true;
     $("rapportForm").inert = true;
-    $("rapportPagina").disabled = true;
-    delete status.dataset.error;
-    status.textContent = "PDF wordt voorbereid…";
     try {
       if (!window.jspdf?.jsPDF || typeof window.html2canvas!=="function") {
         throw new Error("PDF-export kon niet laden. Vernieuw de pagina en probeer opnieuw.");
@@ -249,10 +245,8 @@
       const pdf = new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
       await document.fonts.ready;
       for (const [index,item] of report.entries()) {
-        status.textContent = `Pagina ${index+1} van ${report.length} · ${item.person.name}`;
-        const page = renderPage(item);
-        const host = $("rapportVoorbeeld");
-        host.scrollLeft = 0;
+        onProgress(`Pagina ${index+1} van ${report.length} · ${item.person.name}`);
+        const page = renderPage(item,capture);
         await Promise.all([...page.querySelectorAll("img")].map(readyImage));
         const canvas = await window.html2canvas(page,{
           scale:2,width:page.offsetWidth,height:page.offsetHeight,logging:false,
@@ -265,16 +259,11 @@
       const person = new Set(report.map(item=>item.person.id)).size===1 ? report[0].person.name : "Team";
       const name = person.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"");
       pdf.save("Diestroyers-Verkopersrapport-" + (name||"Verkoper") + "-" + report[0].period.slice(0,4) + ".pdf");
-      status.textContent = `PDF-download gestart · ${report.length} ${report.length===1?"pagina":"pagina’s"}.`;
-    } catch (error) {
-      status.dataset.error = "";
-      status.textContent = error.message || "De PDF kon niet worden gemaakt.";
     } finally {
       exporting = false;
       $("rapportForm").inert = false;
-      $("rapportPagina").disabled = false;
-      $("rapportDownload").disabled = false;
-      renderPage(report[preview] || report[0]);
+      capture.remove();
+      refreshPreview();
     }
   }
 
@@ -284,7 +273,6 @@
   }
 
   window.addEventListener("DOMContentLoaded",()=>{
-    $("rapportWinkel").textContent = data.store.name + " · " + data.store.id;
     $("rapportJaar").innerHTML = options(years.map(year=>[year,year]));
     $("rapportVerkopers").innerHTML = people.map(person=>labelChoice(person.id,person.name+(person.active?"":" · Historiek"))).join("");
     $("rapportActieven").onclick = ()=>setChecks("rapportVerkopers",id=>people.some(person=>person.active && person.id===id));
@@ -293,13 +281,13 @@
     $("rapportWisMaanden").onclick = ()=>setChecks("rapportMaanden",()=>false);
     $("rapportForm").onchange = event=>{
       if (event.target===$("rapportJaar")) refreshPeriodControls();
-      $("rapportStatus").textContent = "";
       refreshPreview();
     };
-    $("rapportForm").onsubmit = download;
+    $("rapportForm").onsubmit = event=>event.preventDefault();
     $("rapportPagina").onchange = event=>renderPage(pages[Number(event.target.value)]);
     refreshPeriodControls();
     refreshPreview();
     customer.ensureHistory().then(added=>{ if (added && !exporting) refreshPreview(); });
   },{once:true});
+  window.DiestroyersSellerExport = {get pageCount(){return pages.length;},download};
 })();

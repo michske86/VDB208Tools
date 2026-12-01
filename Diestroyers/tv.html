@@ -857,7 +857,7 @@
       <p id="tvExportStatus" role="status"></p>
       <div class="tvExportActions">
         <button id="tvExportRetry" type="button">Download PDF</button>
-        <a href="export.html">Terug naar export</a>
+        <a href="export.html?type=tv">Terug naar export</a>
       </div>
     </div>
   </div>
@@ -2054,7 +2054,7 @@
       tvExportStatus.textContent=count?`${count} ${count===1?'slide geselecteerd':'slides geselecteerd'}`:'Kies minstens één slide.';
     }
 
-    async function exportTvSlidesPdf(indices){
+    async function exportTvSlidesPdf(indices,onProgress){
       if(typeof window.html2canvas!=='function'||!window.jspdf?.jsPDF)throw new Error('De PDF-bibliotheken konden niet worden geladen. Controleer de internetverbinding.');
       setPlaying(false);const stage=document.getElementById('stage'),controls=document.querySelector('.tvControls'),home=document.querySelector('.tv-home');
       const oldTransform=stage.style.transform,oldControls=controls?.style.visibility||'',oldHome=home?.style.visibility||'';
@@ -2064,7 +2064,7 @@
         const labels=tvSlideLabels();
         await document.fonts?.ready;
         for(const [page,index] of indices.entries()){
-          tvExportStatus.textContent=`${labels[index]} · ${page+1} van ${indices.length}`;
+          onProgress(`${labels[index]} · ${page+1} van ${indices.length}`);
           showSlide(index);
           const images=[...stage.querySelectorAll('img')].filter(img=>img.getClientRects().length&&img.getAttribute('src'));
           await Promise.race([
@@ -2091,7 +2091,7 @@
           canvas.height=0;
         }
         const period=window.DIESTROYERS_NPS?.latestPeriod||new Date().toISOString().slice(0,7);
-        pdf.save(`Diestroyers_TV_${indices.length}p_${period}.pdf`);
+        return {blob:pdf.output('blob'),name:`Diestroyers_TV_${indices.length}p_${period}.pdf`};
       }finally{stage.style.transform=oldTransform;if(controls)controls.style.visibility=oldControls;if(home)home.style.visibility=oldHome;fit();}
     }
 
@@ -2101,7 +2101,12 @@
       tvExportRunning=true;
       tvExportDownload.disabled=tvExportFieldset.disabled=tvExportAll.disabled=tvExportNone.disabled=true;
       try{
-        await exportTvSlidesPdf(indices);
+        const {blob,name}=await exportTvSlidesPdf(indices,message=>{tvExportStatus.textContent=message;});
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(blob);
+        link.download=name;
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),2500);
         tvExportStatus.textContent=`PDF-download gestart · ${indices.length} ${indices.length===1?'pagina':'pagina’s'}`;
       }catch(error){
         console.error(error);
@@ -2157,7 +2162,11 @@
     if(!document.getElementById('stage').classList.contains('yesterdayMode')){
       safeTvStart('eerste slide-herstel',()=>showSlide(0));
     }
-    setPlaying(!tvParams.has('export')); setInterval(renderInc,7000); setInterval(renderAgenda,5000);
+    setPlaying(!tvParams.has('export'));
+    if(tvExportMode!=='renderer'){
+      setInterval(renderInc,7000);
+      setInterval(renderAgenda,5000);
+    }
     if(decemberPreview){
       setPlaying(false);
       showSlide(decemberStart);
@@ -2170,14 +2179,14 @@
         })
         .catch(()=>{decemberUnavailable=true;})
         .finally(()=>{if(!decemberSlide.hidden)renderDecemberSlide();});
-      setInterval(refreshDecemberDoor,20000);
+      if(tvExportMode!=='renderer') setInterval(refreshDecemberDoor,20000);
     }
     document.getElementById('tvExportRetry')?.addEventListener('click',startTvPdfExport);
     // De tv houdt de huidige dia en afspeelstatus bij een data-update.
     const refreshKey = 'diestroyers-tv-data-refresh';
     try {
-      const prior = JSON.parse(sessionStorage.getItem(refreshKey) || 'null');
-      sessionStorage.removeItem(refreshKey);
+      const prior = tvParams.has('export') ? null : JSON.parse(sessionStorage.getItem(refreshKey) || 'null');
+      if(!tvParams.has('export')) sessionStorage.removeItem(refreshKey);
       if (prior) {
         showSlide(prior.slide);
         setPlaying(prior.playing);
@@ -2232,6 +2241,9 @@
       }
       checkForUpdate();
       setInterval(checkForUpdate, 60000);
+    }
+    if(tvExportMode==='renderer' && window.parent!==window){
+      window.DiestroyersTvExport={labels:tvSlideLabels(),createPdf:exportTvSlidesPdf};
     }
     if(['select','slides2to13','first5'].includes(tvExportMode)){
       tvExportOverlay.classList.add('show');

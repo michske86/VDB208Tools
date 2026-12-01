@@ -3,72 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8f3">
   <title>Verkopersrapport | The Diestroyers</title>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/scoreblad.css?v=19">
-  <link rel="stylesheet" href="assets/verkopersrapport.css?v=1">
-  <script src="assets/entry-prompt.js"></script>
+  <meta http-equiv="refresh" content="0;url=export.html?type=seller">
 </head>
-<body class="scoreblad">
-  <header class="score-header">
-    <div class="score-brand"><a href="home.html">Diestroyers</a><span id="rapportWinkel"></span></div>
-    <nav class="score-nav" aria-label="Hoofdnavigatie">
-      <a href="home.html">Home</a><a href="home.html#analyse">Analyse</a>
-      <a href="home.html#resultaten">Resultaten</a><a href="home.html#rankings">Rankings</a>
-      <a href="home.html#nps">NPS</a><a href="admin.html">Admin</a>
-    </nav>
-  </header>
-  <main class="score-main vr-main">
-    <a class="score-back" href="export.html">Exporteren</a>
-    <h1>Verkopersrapport</h1>
-    <form class="vr-form" id="rapportForm">
-      <fieldset>
-        <legend>Verkopers</legend>
-        <div class="vr-toolbar">
-          <button class="score-button" type="button" id="rapportActieven">Selecteer alle actieve verkopers</button>
-          <button class="score-button" type="button" id="rapportWisVerkopers">Wis selectie</button>
-        </div>
-        <div id="rapportVerkopers" class="vr-choices"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Periode</legend>
-        <label class="score-field vr-year-picker">Jaar<select id="rapportJaar"></select></label>
-        <div class="vr-toolbar">
-          <button class="score-button" type="button" id="rapportAlleMaanden">Selecteer beschikbare maanden</button>
-          <button class="score-button" type="button" id="rapportWisMaanden">Wis maanden</button>
-        </div>
-        <div id="rapportMaanden" class="vr-choices vr-months"></div>
-        <label class="vr-choice vr-include"><input type="checkbox" id="rapportNeemJaar" checked> Voeg de jaartussenstand toe</label>
-        <label class="score-field vr-year-picker" id="rapportTotVeld">Jaarstand tot en met<select id="rapportTot"></select></label>
-      </fieldset>
-      <div class="vr-toolbar vr-download">
-        <button class="score-button primary" type="submit" id="rapportDownload" disabled>Download PDF</button>
-        <p id="rapportAantal" class="score-muted" aria-live="polite"></p>
-      </div>
-    </form>
-    <p id="rapportStatus" class="vr-status" role="status"></p>
-    <section aria-labelledby="rapportVoorbeeldTitel">
-      <div class="vr-preview-head">
-        <h2 id="rapportVoorbeeldTitel">Rapportvoorbeeld</h2>
-        <label class="score-field" id="rapportPaginaVeld" hidden>Pagina<select id="rapportPagina"></select></label>
-      </div>
-      <p class="score-muted" id="rapportLeeg">Kies een verkoper en minstens één maand of de jaartussenstand.</p>
-      <p class="score-muted" id="rapportTip" hidden>Veeg op een klein scherm opzij om het volledige voorbeeld te zien.</p>
-      <div class="vr-preview" id="rapportVoorbeeld"></div>
-    </section>
-  </main>
-  <script src="assets/dashboard-data.js"></script>
-  <script src="assets/config-data.js"></script>
-  <script src="assets/archief.js?v=1" data-load-archive></script>
-  <script src="assets/config.js"></script>
-  <script src="assets/registry.js?v=2"></script>
-  <script src="assets/scoreblad-data.js?v=7"></script>
-  <script src="assets/scoreblad-review.js?v=5"></script>
-  <script src="assets/klantbeleving-archief.js"></script>
-  <script src="assets/scoreblad-klantbeleving.js?v=3"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="assets/verkopersrapport.js?v=3"></script>
+<body>
+  <a href="export.html?type=seller">Open het verkopersrapport bij Exporteren</a>
 </body>
 </html>
