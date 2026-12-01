@@ -4,6 +4,13 @@
   const data = window.ScorebladData;
   const review = window.ScorebladReview;
   const storageKey = "diestroyers.scoreblad.coaching.v1";
+  const measurements = [
+    ["trust","Akte van Vertrouwen",70,80,"Op welk moment kun je de Akte van Vertrouwen uitleggen in woorden die de klant zelf zou gebruiken?"],
+    ["price","Laagste Prijs Garantie",70,80,"Hoe leg je de Laagste Prijs Garantie kort uit en hoe check je of de klant weet wanneer die geldt?"],
+    ["information","Inlichtingen",90,95,"Welke vraag blijft vaak open na het advies? Hoe check je vóór het afscheid of de uitleg duidelijk was?"],
+    ["wait","Wachttijd",90,95,"Wat kun je klanten die wachten meteen meegeven, en wanneer kom je met een update?"],
+    ["friendly","Vriendelijkheid",90,95,"Op welk moment in het gesprek kun je duidelijker laten merken dat je de behoefte van de klant begrijpt?"]
+  ];
   const themes = [
     {key:"wachttijd",label:"Wachttijd",pattern:/\b(?:wacht\w*|aanschuiv\w*|aangeschoven|wachtrij\w*|rij aan de kassa|file aan de kassa)\b/iu},
     {key:"uitleg",label:"Uitleg en advies",pattern:/\b(?:uitleg\w*|uitgelegd|advis\w*|advies|inlichtingen|toelicht\w*|kennis van zaken|geïnformeerd)\b/iu},
@@ -65,6 +72,6 @@
     } catch { return false; }
   }
   window.ScorebladKlantbeleving = {
-    themes,metricThemes,matches,isMonth,shiftMonth,snapshot,previousClosed,personalSignals,readAgreements,writeAgreement
+    measurements,themes,metricThemes,matches,isMonth,shiftMonth,snapshot,previousClosed,personalSignals,readAgreements,writeAgreement
   };
 })();

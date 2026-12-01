@@ -1,0 +1,99 @@
+.vr-main > h1 { margin: .55rem 0 1.15rem; }
+.vr-form { display: grid; gap: .85rem; }
+.vr-form fieldset { min-width: 0; margin: 0; padding: .75rem; background: var(--white); border: 1px solid var(--line); border-radius: .65rem; }
+.vr-form legend { padding-inline: .35rem; font: 800 1.4rem/1 var(--headline); }
+.vr-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.vr-toolbar button:disabled { opacity: .53; cursor: default; }
+.vr-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(9.25rem,1fr)); gap: .45rem; margin-top: .65rem; }
+.vr-choice { display: flex; align-items: center; gap: .45rem; min-height: 2.45rem; padding: .34rem .5rem; border: 1px solid var(--line); border-radius: .35rem; cursor: pointer; }
+.vr-choice input { flex: 0 0 auto; accent-color: var(--red); }
+.vr-choice:has(:disabled) { color: var(--muted); background: var(--paper); cursor: default; }
+.vr-year-picker { max-width: 18rem; margin-bottom: .65rem; }
+.vr-months { grid-template-columns: repeat(auto-fit,minmax(7.7rem,1fr)); }
+.vr-include { width: fit-content; margin: .75rem 0 .65rem; border: 0; padding: 0; font-weight: 700; }
+.vr-preview-head { display: flex; gap: .75rem; align-items: end; justify-content: space-between; flex-wrap: wrap; margin-top: .85rem; }
+.vr-preview-head label { width: min(100%, 20rem); }
+.vr-preview { overflow-x: auto; margin: .55rem 0 0; }
+.vr-preview:empty { display: none; }
+.vr-status { min-height: 1.5em; margin-top: .5rem !important; color: var(--muted); }
+.vr-status[data-error] { color: var(--red); font-weight: 700; }
+
+.vr-page {
+  --vr-report-paper: #fbf2e7;
+  --vr-ink: #22191b;
+  --vr-muted: #625459;
+  --vr-line: #ddd1c7;
+  --vr-red: #771529;
+  --vr-display: "Barlow Condensed","Arial Narrow",sans-serif;
+  --vr-body: "DM Sans",system-ui,sans-serif;
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 654px;
+  height: 925px;
+  padding: 23px 27px 19px;
+  overflow: hidden;
+  color: var(--vr-ink);
+  background: linear-gradient(180deg,#3b0e1c,#bd1836 58%,#43131f) left/8px 100% no-repeat,var(--vr-report-paper);
+  border: 1px solid #bca9a0;
+  font: 500 14px/1.35 var(--vr-body);
+}
+.vr-page .vr-brand { height: 39px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 4px; margin-bottom: 12px; border-bottom: 1px solid #b69e99; }
+.vr-brand div { display: flex; align-items: center; gap: 7px; }
+.vr-brand img { width: 39px; height: 39px; object-fit: contain; }
+.vr-brand strong { font: 800 21px/.9 var(--vr-display); letter-spacing: .04em; text-transform: uppercase; }
+.vr-brand address { display: grid; text-align: right; font: 700 11px/1.4 var(--vr-body); }
+.vr-brand small { font-size: 10px; color: var(--vr-muted); font-weight: 500; }
+.vr-hero {
+  height: 190px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  margin-bottom: 16px;
+  color: #fff;
+  background: linear-gradient(90deg,#230e15e8,#3c0e1b31),url("jaarreview/arena-tunnel.webp") center/cover;
+  border-bottom: 5px solid #b2102e;
+}
+.vr-hero-year { background: linear-gradient(90deg,#280e19e5,#460c2033),url("jaarreview/stadium.webp") center/cover; }
+.vr-hero img { width: 144px; height: 144px; object-fit: contain; filter: drop-shadow(0 6px 7px #0007); flex: none; }
+.vr-page .vr-hero h2 { font: 900 67px/.91 var(--vr-display); letter-spacing: -.014em; text-transform: uppercase; }
+.vr-page .vr-hero p { color: #ffe8e5; font-size: 11px; font-weight: 700; }
+.vr-page .vr-hero .vr-eyebrow { margin-bottom: 5px; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+.vr-page .vr-hero h2 + p { margin-top: 6px; }
+.vr-table-title { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; margin: 2px 0 7px; }
+.vr-page .vr-table-title h3 { font: 800 22px/1 var(--vr-display); text-transform: uppercase; }
+.vr-table-title small { font-size: 9px; color: var(--vr-muted); white-space: nowrap; }
+.vr-table { width: 100%; border-collapse: collapse; font-size: 10.4px; line-height: 1.16; font-variant-numeric: tabular-nums; }
+.vr-table th,.vr-table td { border-bottom: 1px solid var(--vr-line); padding: 5.7px 5px; text-align: right; white-space: nowrap; }
+.vr-table th:first-child { text-align: left; }
+.vr-table thead th { padding-block: 4px; font-size: 8.7px; color: var(--vr-muted); font-weight: 700; letter-spacing: .025em; text-transform: uppercase; }
+.vr-table tbody tr:not(.vr-group):nth-child(odd) { background: #f7e9df; }
+.vr-table .vr-group th { padding: 4.7px 5px; background: var(--vr-red); color: #fff4ec; border: 0; font: 700 13px/1.15 var(--vr-display); letter-spacing: .04em; text-transform: uppercase; }
+.vr-table .vr-group.vr-customer th { background: #e8cdd0; color: #521523; }
+.vr-table .vr-value { font-weight: 800; }
+.vr-table .vr-volume { color: var(--vr-muted); }
+.vr-year-table { table-layout: fixed; }
+.vr-year-table .vr-metric-col { width: 140px; }
+.vr-year-table .vr-total-col { width: 70px; }
+.vr-year-table .vr-target-col { width: 72px; }
+.vr-year-table tbody tr:not(.vr-group) > :is(th,td) { padding-block: 5px; }
+.vr-year-table .vr-mark { text-align: center; padding-inline: 0; }
+.vr-year-table td.vr-mark { padding-block: 4px; }
+.vr-year-table .vr-empty-month { background: #eee7df; }
+.vr-key { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; color: var(--vr-muted); font-size: 8.5px; flex-wrap: wrap; }
+.vr-key span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.vr-dot { display: inline-block; vertical-align: middle; width: 14px; height: 9px; border-radius: 9px; background: var(--vr-tone); }
+.vr-key .vr-dot { width: 7px; height: 7px; }
+.vr-good { color: #1d523b; --vr-tone: #4d8b63; }
+.vr-near { color: #694812; --vr-tone: #d2a141; }
+.vr-bad { color: #961d30; --vr-tone: #cd5362; }
+.vr-none { color: #665d61; --vr-tone: #c0b9b7; }
+.vr-dot.vr-none { border: 1px solid #c5bdb9; background: #ede8e4; }
+.vr-key .vr-empty-key { border: 1px solid #c1afa5; width: 7px; height: 7px; background: #eee7df; }
+.vr-page .vr-report-note { font-size: 8.7px; color: var(--vr-muted); margin: 5px 0 0; }
+.vr-footer { margin-top: auto; padding-top: 7px; border-top: 3px solid #711529; display: flex; justify-content: space-between; gap: 6px; font-size: 9px; color: var(--vr-muted); }

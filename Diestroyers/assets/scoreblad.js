@@ -9,13 +9,7 @@
   const nav = document.querySelector(".score-nav");
   const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
   const routes = ["home","analyse","resultaten","rankings","nps"];
-  const metrics = [
-    ["trust","Akte van Vertrouwen",70,80,"Op welk moment kun je de Akte van Vertrouwen uitleggen in woorden die de klant zelf zou gebruiken?"],
-    ["price","Laagste Prijs Garantie",70,80,"Hoe leg je de Laagste Prijs Garantie kort uit en hoe check je of de klant weet wanneer die geldt?"],
-    ["information","Inlichtingen",90,95,"Welke vraag blijft vaak open na het advies? Hoe check je vóór het afscheid of de uitleg duidelijk was?"],
-    ["wait","Wachttijd",90,95,"Wat kun je klanten die wachten meteen meegeven, en wanneer kom je met een update?"],
-    ["friendly","Vriendelijkheid",90,95,"Op welk moment in het gesprek kun je duidelijker laten merken dat je de behoefte van de klant begrijpt?"]
-  ];
+  const metrics = customer.measurements;
   const integer = new Intl.NumberFormat("nl-BE");
   const preciseNumber = new Intl.NumberFormat("nl-BE",{maximumFractionDigits:1});
   const axisNumber = new Intl.NumberFormat("nl-BE",{notation:"compact",maximumFractionDigits:1});
