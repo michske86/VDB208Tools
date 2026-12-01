@@ -153,6 +153,7 @@
           <button type="button" class="score-button primary" id="saveConfig">Wijzigingen opslaan</button>
           <button type="button" class="score-button" id="downloadConfig">Download configuratie</button>
           <button type="button" class="score-button" id="validateConfig">Controleer</button>
+          <button type="button" class="score-button" id="forgetGithubToken">GitHub-token wissen</button>
         </div>
         <div id="saveStatus" role="status"></div>
       </div>
@@ -161,6 +162,7 @@
           <h2 id="githubSaveTitle">Opslaan op GitHub</h2>
           <p>Gebruik een token voor <strong>VDB208Tools</strong> met <strong>Contents: Read and write</strong>.</p>
           <label class="score-field">GitHub-token<input type="password" id="githubSaveToken" autocomplete="off" required autofocus></label>
+          <label class="admin-checkbox"><input type="checkbox" id="rememberGithubToken"> Onthoud mijn GitHub-token op dit toestel</label>
           <div class="admin-actions">
             <button type="submit" value="publish" class="score-button primary">Publiceer wijzigingen</button>
             <button type="submit" value="cancel" class="score-button" formnovalidate>Annuleer</button>
@@ -186,6 +188,6 @@
   <script src="assets/resultaat-correcties.js?v=4"></script>
   <script src="assets/tv-incentives-data.js"></script>
   <script src="assets/december-incentive.js?v=4"></script>
-  <script src="assets/admin.js?v=20"></script>
+  <script src="assets/admin.js?v=21"></script>
 </body>
 </html>

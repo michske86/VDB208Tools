@@ -35,7 +35,7 @@
   const carouselChanges = new Map();
   let published = JSON.stringify(base);
   let publishedCorrections = base?.resultaatCorrecties || [];
-  let remembered = readToken();
+  let sessionToken = "";
   const chosenEntities = new Map();
   let chosenKpi = "life";
   let yearView = false;
@@ -750,13 +750,34 @@
     return errors;
   }
 
-  function readToken() { try { return sessionStorage.getItem(tokenKey)||""; } catch { return ""; } }
-  function rememberToken(value) {
-    remembered=value;
+  function readStoredToken(storage) {
+    try { return window[storage].getItem(tokenKey) || ""; } catch { return ""; }
+  }
+  function writeStoredToken(storage,value) {
     try {
-      if (value) sessionStorage.setItem(tokenKey,value);
-      else sessionStorage.removeItem(tokenKey);
-    } catch { /* Opslaan blijft mogelijk zonder browseropslag. */ }
+      if (value) window[storage].setItem(tokenKey,value);
+      else window[storage].removeItem(tokenKey);
+      return true;
+    } catch { return false; }
+  }
+  function readToken() {
+    return readStoredToken("localStorage") || sessionToken || readStoredToken("sessionStorage");
+  }
+  function rememberToken(token,persistent) {
+    if (persistent && writeStoredToken("localStorage",token)) {
+      sessionToken="";
+      writeStoredToken("sessionStorage","");
+      return true;
+    }
+    sessionToken=token;
+    writeStoredToken("sessionStorage",token);
+    return !persistent;
+  }
+  function forgetToken() {
+    sessionToken="";
+    const localCleared=writeStoredToken("localStorage","");
+    const sessionCleared=writeStoredToken("sessionStorage","");
+    return localCleared && sessionCleared;
   }
   function requestToken() {
     const dialog = $("githubSaveDialog"), field = $("githubSaveToken");
@@ -765,8 +786,9 @@
     return new Promise(resolve=>{
       dialog.addEventListener("close",()=>{
         const token=dialog.returnValue==="publish"?field.value.trim():"";
+        const persistent=$("rememberGithubToken").checked;
         field.value="";
-        resolve(token);
+        resolve({token,persistent});
       },{once:true});
       dialog.showModal();
     });
@@ -787,7 +809,7 @@
   function checkResponse(response) {
     if (response.ok) return;
     if ([401,403,404].includes(response.status)) {
-      rememberToken("");
+      forgetToken();
       throw new Error("GitHub weigert toegang. Controleer de schrijfrechten van je token voor Contents.");
     }
     if ([409,422].includes(response.status)) throw new Error("GitHub accepteerde de wijziging niet. Download je versie en herlaad Admin.");
@@ -870,7 +892,7 @@
     state.archiefVersie=next.versie;
   }
   async function save(event) {
-    const buttons=[$("saveConfig"),$("saveData")];
+    const buttons=[$("saveConfig"),$("saveData"),$("forgetGithubToken")];
     if (buttons.some(button=>button.disabled)) return;
     const carousel=$("adminSection").value==="carousel";
     const output=event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
@@ -882,14 +904,16 @@
     $("targetCopy").inert=true;
     $("carouselImages").inert=true;
     try {
-      const token = remembered || await requestToken();
+      const storedToken=readToken();
+      const {token,persistent}=storedToken?{token:storedToken}:await requestToken();
       if (!token) return;
+      const tokenNotes=()=>!storedToken && !rememberToken(token,persistent)
+        ? ["De browser kon de token alleen voor dit tabblad onthouden."] : [];
       output.textContent="Configuratie wordt opgeslagen op GitHub…";
       const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
       if (carousel) {
         await saveCarousel(headers);
-        rememberToken(token);
-        status(output,["Carrousel opgeslagen op GitHub. De TV neemt dit over na publicatie."],true);
+        status(output,["Carrousel opgeslagen op GitHub. De TV neemt dit over na publicatie.",...tokenNotes()],true);
         return;
       }
       const pendingErrors = validate();
@@ -916,9 +940,8 @@
       renderRecords("verkopers");
       if (["targets","resultaten"].includes($("adminSection").value)) renderTargets();
       if ($("adminSection").value==="archief") renderArchive();
-      rememberToken(token);
       status(output,[items.length?"Opgeslagen in het maandarchief. De website en TV lezen dit na de publicatie van GitHub Pages."
-        : "Opgeslagen op GitHub. De wijziging wordt zichtbaar nadat GitHub Pages de configuratie heeft gepubliceerd."],true);
+        : "Opgeslagen op GitHub. De wijziging wordt zichtbaar nadat GitHub Pages de configuratie heeft gepubliceerd.",...tokenNotes()],true);
     } catch (error) {
       status(output,[error.message || "Opslaan op GitHub is mislukt."]);
     } finally {
@@ -1170,6 +1193,10 @@
     $("copyPreviousYear").onclick=()=>copyTargets(true);
     $("copyJanuaryTargets").onclick=()=>copyTargets(false);
     $("saveConfig").onclick=save;
+    $("forgetGithubToken").onclick=()=>{
+      const cleared=forgetToken();
+      status($("saveStatus"),[cleared?"GitHub-token gewist op dit toestel.":"De browser kon de opgeslagen token niet volledig wissen."],cleared);
+    };
     $("downloadConfig").onclick=download;
     $("validateConfig").onclick=()=>{ $("adminSection").value="validatie"; showSection(); };
     renderRecords("verkopers");
