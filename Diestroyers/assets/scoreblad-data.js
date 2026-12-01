@@ -96,7 +96,9 @@
       norm(rowName(target)) === norm(entity.name) && (!target.ShopNr || id(target.ShopNr) === numberForEntity));
     const configured = matching.find(target => id(target.ShopNr) === numberForEntity) || matching[0];
     const detailKey = def.type === "ratio" || def.type === "percentage" || def.id === "accessoires" ? "TargetPct" : "Target";
-    const target = number(configured?.[key]) ?? number(row?.[key]) ?? number(detail?.[detailKey]);
+    const stored = number(row?.[key]) ?? number(detail?.[detailKey]);
+    const standard = row || detail ? registry.defaultTarget?.(key,entity.type) : null;
+    const target = number(configured?.[key]) ?? (standard != null && !(stored > 0) ? standard : stored);
     return target > 0 ? target : null;
   }
 
@@ -143,12 +145,15 @@
         value = number(row?.SRatio) ?? number(detail?.WaardePct);
         count = number(row?.SStuks) ?? number(detail?.Stuks);
         euro = number(row?.SEuro) ?? number(detail?.Waarde);
+      } else if (def.valueField) {
+        value = count = number(row?.[def.valueField]) ?? number(detail?.Stuks);
+        chances = number(row?.[def.key+"Kansen"]) ?? number(detail?.Kansen);
       } else if (def.type === "percentage") value = number(row?.[def.key+"Pct"]) ?? number(detail?.WaardePct);
       else {
         value = number(row?.[def.key]) ?? number(detail?.Waarde);
         if (def.type === "stuks") count = value;
       }
-      if (!hasActivity && !value && !count && !euro && norm(detail?.Bron)!=="admin") value = count = euro = null;
+      if (!hasActivity && !value && !count && !euro && !chances && norm(detail?.Bron)!=="admin") value = count = euro = null;
     }
     const prior = number(detail?.[["percentage","ratio"].includes(def.type) ? "VorigJaarPct" : "VorigJaar"]);
     return {value,target,count,chances,euro,targetRate,revenue,prior:prior || null,coverage:value === null ? 0 : 1};

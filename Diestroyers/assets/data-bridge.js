@@ -39,7 +39,8 @@
 
   const targetFields = [
     "OmzetTarget","LifeTarget","InsuranceTargetPct","AboTargetPct","DSPTargetPct",
-    "SPGTargetPct","SRPTargetPct","AccessoiresTargetPct","NPSTarget","LinkTargetPct","MonsterTarget"
+    "SPGTargetPct","SRPTargetPct","AccessoiresTargetPct","NPSTarget","LinkTargetPct","MonsterTarget",
+    "BuyWayTarget","LeadersTargetPct"
   ];
 
   function targetScore(t){

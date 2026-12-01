@@ -65,16 +65,16 @@
     }
     if(d.type === "accessoires") return num(row.Accessoires);
     if(d.type === "percentage") return num(row[key+"Pct"] ?? row[key]);
-    return num(row[key]);
+    return num(row[d.valueField || key]);
   }
   function target(row, k, p=period()){
     const d = def(k), key = d.key;
     if(key === "Link") return num(row.LinkTargetPct);
     if(key === "S") return sTarget(p);
-    if(d.type === "ratio") return num(row[key+"TargetPct"]);
+    if(d.type === "ratio") return num(row[key+"TargetPct"] ?? registry.defaultTarget?.(key+"TargetPct",row.EntiteitType));
     if(d.type === "accessoires") return num(row.Omzet) * num(row.AccessoiresTargetPct) / 100;
     if(d.type === "percentage") return num(row[key+"TargetPct"] ?? row[key+"Target"]);
-    return num(row[key+"Target"]);
+    return num(row[key+"Target"] ?? registry.defaultTarget?.(key+"Target",row.EntiteitType));
   }
   function percent(row,k,p=period()){
     const t = target(row,k,p);
@@ -111,7 +111,7 @@
       const st = rows.reduce((a,r)=>a+num(r[d.key+"Stuks"]),0);
       const ka = rows.reduce((a,r)=>a+num(r[d.key+"Kansen"]),0);
       const result = ka ? st / ka * 100 : 0;
-      const targetStuks = rows.reduce((a,r)=>a + num(r[d.key+"Kansen"]) * num(r[d.key+"TargetPct"]) / 100, 0);
+      const targetStuks = rows.reduce((a,r)=>a + num(r[d.key+"Kansen"]) * target(r,k,r.Periode) / 100, 0);
       const targetPct = ka ? targetStuks / ka * 100 : 0;
       return {result,target:targetPct,pct:targetPct?result/targetPct*100:0,display:format(result,"ratio"),targetDisplay:format(targetPct,"ratio"),stuks:st,kansen:ka};
     }

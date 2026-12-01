@@ -19,7 +19,7 @@
     {id:"accessoires",key:"Accessoires",label:"Accessoires",target:"AccessoiresTargetPct",fields:[currency("Accessoires","Omzet in €")]},
     {id:"link",key:"Link",label:"Link",target:"LinkTargetPct",fields:[percentage("LinkPct","Link in %")]},
     {id:"monster",key:"Monster",label:"Monster",target:"MonsterTarget",fields:[currency("Monster","Omzet in €")]},
-    ratio("buyway","BuyWay","BuyWay",null),ratio("leaders","Leaders","Leaders",null),
+    ratio("buyway","BuyWay","BuyWay","BuyWayTarget"),ratio("leaders","Leaders","Leaders","LeadersTargetPct"),
     {id:"s",key:"S",label:"Laatste stuks – S",fields:[percentage("SRatio","Ratio in %"),count("SStuks","Stuks"),currency("SEuro","Bedrag in €")]},
     {id:"nps",key:"NPS",label:"NPS",target:"NPSTarget",fields:[{key:"NPS",label:"NPS-score",min:-100,max:100,step:"any"},count("NPSResponses","Enquêtes")]}
   ];

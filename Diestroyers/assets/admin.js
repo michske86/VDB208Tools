@@ -24,7 +24,7 @@
     ["OmzetTarget","Omzet","€"],["LifeTarget","Life","stuks"],["InsuranceTargetPct","Insurance","%"],
     ["AboTargetPct","Abonnementen","%"],["DSPTargetPct","DSP","%"],["SPGTargetPct","SPG","%"],
     ["SRPTargetPct","SRP","%"],["AccessoiresTargetPct","Accessoires","% van omzet"],["LinkTargetPct","Link","%"],
-    ["MonsterTarget","Monster","€"],["NPSTarget","NPS","score"]
+    ["MonsterTarget","Monster","€"],["BuyWayTarget","BuyWay","stuks"],["LeadersTargetPct","Leaders","%"],["NPSTarget","NPS","score"]
   ];
   const inactive = new Set(["nee","no","0","false","n","inactief"]);
   const active = row => !inactive.has(norm(row.Actief ?? row.actief ?? "ja"));
@@ -309,7 +309,8 @@
   }
   function targetField(kpi) {
     const entry=kpis.find(([key])=>key===kpi.target);
-    return entry ? {key:kpi.target,label:"Target · "+entry[2],step:"any",min:0} : null;
+    return entry ? {key:kpi.target,label:"Target · "+entry[2],step:kpi.id==="buyway"?"1":"any",min:0,
+      max:kpi.id==="leaders"?100:undefined} : null;
   }
   function importedTarget(entity,per,field) {
     const row=resultEdits.importedRow(entity,per);
@@ -320,7 +321,8 @@
       const fallback=Number(readTarget(own,per,field));
       if (fallback>0) return {value:fallback,source:"Winkeltarget"};
     }
-    return {value:null,source:""};
+    const standard=window.Diestroyers.registry.defaultTarget(field,entity.type);
+    return {value:standard,source:standard===null?"":"Standaardtarget"};
   }
   function cellData(entity,kpi,per,showResults=isResults()) {
     const target=targetField(kpi);

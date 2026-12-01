@@ -184,10 +184,10 @@
 
 <script src="assets/archief.js?v=1" data-load-archive></script>
 <script src="assets/config.js"></script>
-<script src="assets/registry.js"></script>
-<script src="assets/scoreblad-data.js?v=6"></script>
+<script src="assets/registry.js?v=2"></script>
+<script src="assets/scoreblad-data.js?v=7"></script>
 <script src="assets/scoreblad-review.js?v=5"></script>
-<script src="assets/calculations.js"></script>
+<script src="assets/calculations.js?v=2"></script>
 <script src="assets/site.js"></script>
 <script src="assets/components.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -369,8 +369,12 @@ function compactMetric(e,kpi,sub='',kind='ratio'){
  const meanTarget=(rs,key)=>{const values=rs.map(row=>n(row[key])).filter(value=>value>0);return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;};
  const own=e.type==='Verkoper'||e.id===s(shop.shopNr);
  const score=own&&closedMonths.length?scoreTarget(kpi,e,monthPeriod(closedMonths.length-1),true):null;
+ const special=score&&(kpi==='BuyWay'||kpi==='Leaders');
  let source=rec, value=null, stuks=null,kansen=null,target=null,mean=false;
- if(kpi==='Omzet'||kpi==='Accessoires'||kpi==='S'){
+ if(special){
+  stuks=score.count;kansen=score.chances;target=score.target;
+  value=kpi==='BuyWay'?(kansen>0&&stuks!==null?stuks/kansen*100:null):score.value;
+ }else if(kpi==='Omzet'||kpi==='Accessoires'||kpi==='S'){
   const key={Omzet:'Omzet',Accessoires:'Accessoires',S:'SEuro'}[kpi];
   source=rec.filter(r=>r[key]!==undefined);
   if(source.length){value=sum(source,key);if(kpi==='Accessoires'){const rev=sum(source,'Omzet');value=rev?value/rev*100:null;target=rev&&score?.target!=null?score.target/rev*100:meanTarget(source,'AccessoiresTargetPct');}if(kpi==='S')stuks=sum(source,'SStuks');}
@@ -381,7 +385,7 @@ function compactMetric(e,kpi,sub='',kind='ratio'){
   if(a.has){value=a.raw;target=a.target;stuks=def.kind==='ratio'?a.stuks:null;kansen=def.kind==='ratio'?a.kansen:null;mean=def.kind==='pct';if(def.kind==='ratio'&&!kansen)value=null;}
  }else source=[];
  const details=detailRecords(e,kpi,sub||(['Insurance','Link'].includes(kpi)?'Totaal':''));
- if(!source.length&&details.length){
+ if(!special&&!source.length&&details.length){
   source=details;stuks=sum(details,'Stuks');kansen=sum(details,'Kansen');target=meanTarget(details,'TargetPct');
   if(kind==='money'){value=sum(details,'Waarde');}
   else if(kpi==='Life'){value=stuks;target=sum(details,'Target');kansen=null;}
@@ -395,11 +399,12 @@ function compactMetric(e,kpi,sub='',kind='ratio'){
   else if(kpi==='Link'){value=sum(details,'WaardePct')/details.length;mean=true;stuks=null;kansen=null;}
   else value=null;
  }
- const status=value===null?'empty':target>0?(value/target>=1?'ok':value/target>=.9?'close':'bad'):'';
+ const compared=kpi==='BuyWay'&&special?stuks:value;
+ const status=value===null?'empty':target>0&&compared!==null?(compared/target>=1?'ok':compared/target>=.9?'close':'bad'):'';
  const coverage=!sub && score && kpi!=='S' ? score.coverage :
    (kind==='ratio' && kpi!=='Link' && kpi!=='Accessoires'
      ? count(source.filter(row=>n(row.Kansen??row[def?.kansen])>0)) : count(source));
- const targetKey=def?.target||({Omzet:'OmzetTarget',Accessoires:'AccessoiresTargetPct',BuyWay:'BuyWayTargetPct',Leaders:'LeadersTargetPct'})[kpi];
+ const targetKey=def?.target||({Omzet:'OmzetTarget',Accessoires:'AccessoiresTargetPct',BuyWay:'BuyWayTarget',Leaders:'LeadersTargetPct'})[kpi];
  const targetRows=details.filter(row=>n(row.TargetPct)>0||n(row.Target)>0);
  if(!sub && targetKey)targetRows.push(...rec.filter(row=>n(row[targetKey])>0));
  const targetCoverage=!sub && score ? score.targetCoverage : count(targetRows);
@@ -433,7 +438,7 @@ function compactMatrices(){
  for(let start=0;start<entities.length;start+=7){const cols=entities.slice(start,start+7);out.push({label:'Winkels en huidige verkopers'+(entities.length>7?` (${Math.floor(start/7)+1})`:''),cols,parameters,values:parameters.map(p=>cols.map(e=>compactValue(e,p)))});}
  return out;
 }
-const compactNote='Dekking bij hoofdcijfers: maanden met resultaat / maanden met target, op '+closedMonths.length+' afgesloten maanden. — = niet beschikbaar of geen kansen. Percentages = som stuks / som kansen. Life staat in stuks. † Link = gemiddelde beschikbare maandpercentages. Districtwinkels zonder afgesloten maandgegevens worden niet opgenomen.';
+const compactNote='Dekking bij hoofdcijfers: maanden met resultaat / maanden met target, op '+closedMonths.length+' afgesloten maanden. — = niet beschikbaar of geen kansen. Percentages = som stuks / som kansen. Life staat in stuks. BuyWay wordt gekleurd op basis van het aantal stuks. † Link = gemiddelde beschikbare maandpercentages. Districtwinkels zonder afgesloten maandgegevens worden niet opgenomen.';
 function renderCompactYTD(){
  const matrices=compactMatrices();
  return `<div class="report compact-report" id="activeReport">${matrices.map((m,i)=>`<section class="compact-page ${i?'seller-page':''}">${header('Compacte YTD',ytdLabel)}<div class="section-title">${esc(m.label)}</div><table class="report-table compact-table"><thead><tr><th>Parameter</th>${m.cols.map(e=>`<th>${esc(e.id)}<br>${esc(e.name)}</th>`).join('')}</tr></thead><tbody>${m.parameters.map((p,ri)=>`<tr class="${p.field||p.indent?'compact-detail':'compact-main'}"><td class="left">${esc(p.label)}</td>${m.values[ri].map(x=>`<td class="${x.status?'cell-'+x.status:''}">${esc(x.display)}${!p.field?`<small>${x.coverage}/${x.targetCoverage} mnd</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="report-footer">${esc(compactNote)}</div></section>`).join('')}</div>`;
