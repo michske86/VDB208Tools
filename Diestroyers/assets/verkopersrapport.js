@@ -119,8 +119,8 @@
       const monthly = months.map(month=>{
         const status = month<=period ? tone(def,reading(person,def,month)) : "empty";
         const label = escape(monthOf(month) + " · " + statusLabels[status]);
-        return status==="empty" ? `<td class="vr-mark vr-empty-month" aria-label="${label}"></td>`
-          : `<td class="vr-mark"><span class="vr-dot vr-${color(status)}" role="img" aria-label="${label}"></span></td>`;
+        const marker = status==="empty" ? "vr-empty-mark" : "vr-dot vr-"+color(status);
+        return `<td class="vr-mark"><span class="${marker}" role="img" aria-label="${label}"></span></td>`;
       }).join("");
       return `<tr><th scope="row">${escape(def.label)}</th>
         <td class="vr-value vr-${color(tone(def,total))}">${escape(format(def,total.value))}</td>
@@ -146,21 +146,23 @@
 
   function renderPage({person,period,annual,index,total}, host=$("rapportVoorbeeld")) {
     const label = periodLabel(period,annual);
-    const title = "Jouw " + (annual?period.slice(0,4):monthOf(period));
+    const year = period.slice(0,4);
+    const title = annual?year:monthOf(period);
+    const subtitle = annual?"Januari t.e.m. "+monthOf(period):year;
     const yearKey = `<div class="vr-key" aria-label="Legenda">
       <span><i class="vr-dot vr-good"></i> Target behaald</span><span><i class="vr-dot vr-near"></i> Dichtbij</span>
       <span><i class="vr-dot vr-bad"></i> Onder target</span><span><i class="vr-dot vr-none"></i> Geen target</span>
-      <span><i class="vr-empty-key"></i> Geen cijfers</span></div>`;
+      <span><i class="vr-empty-mark"></i> Geen cijfers</span>
+      ${period===review.activeMonth()?"<span>* Lopende maand</span>":""}</div>`;
     host.innerHTML = `<article class="vr-page">
       <header class="vr-brand"><div><img src="assets/jaarreview/diestroyers-logo.webp" alt=""><strong>The Diestroyers</strong></div>
         <address>${escape(person.name)} · ${escape(data.store.name)} ${escape(data.store.id)}
           <small>Verkopersrapport · ${annual?"Jaartussenstand":"Maand"}</small></address></header>
       <section class="vr-hero${annual?" vr-hero-year":""}"><div>
-        <p class="vr-eyebrow">Arena · Persoonlijk verkopersrapport</p><h2>${escape(title)}</h2><p>${escape(label)}</p></div>
+        <p class="vr-eyebrow">Persoonlijk verkopersrapport</p><h2>${escape(title)}</h2><p>${escape(subtitle)}</p></div>
         <img class="vr-avatar" src="${escape(avatar(person))}" alt="Persoonlijk icoon van ${escape(person.name)}">
       </section>
-      <div class="vr-table-title"><h3>${annual?"Jaarstand per parameter":"Maandstand per parameter"}</h3>
-        <small>${annual?(period===review.activeMonth()?"* lopende maand":"Groen, geel en rood per maand"):"Resultaat tegenover maandtarget"}</small></div>
+      <div class="vr-table-title"><h3>${annual?"Jaarstand per parameter":"Maandstand per parameter"}</h3></div>
       ${annual?yearTable(person,period)+yearKey:monthTable(person,period)}
       <footer class="vr-footer"><span>${escape(label)}</span><strong>${index+1} / ${total}</strong></footer></article>`;
     const page = host.firstElementChild;
