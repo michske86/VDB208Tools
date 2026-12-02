@@ -6,7 +6,7 @@ const nameOrder = new Intl.Collator('nl-BE');
 const limits = [
   { ink: '#b52f44', paper: '#fcebef', label: '0' },
   { ink: '#8b6206', paper: '#fff4d9', label: '1' },
-  { ink: '#247050', paper: '#eaf5ee', label: '2+' }
+  { ink: '#247050', paper: '#eaf5ee', label: '2' }
 ];
 const teamColors = [
   '#2456bb', '#087c71', '#7250a8', '#b42d70', '#ae5c11', '#37445f',
@@ -155,7 +155,7 @@ function drawCalendar(canvas, data, maximumForDay) {
     context.fill();
   }
 
-  const headerTop = 196;
+  const headerTop = 111;
   const headerHeight = 28;
   const gridTop = headerTop + headerHeight;
   const daysLeft = left + 106;
@@ -215,13 +215,7 @@ function drawCalendar(canvas, data, maximumForDay) {
   if (!layout) throw Error('Er zijn te veel speciale momenten om leesbaar op één A4 te passen.');
 
   rectangle(0, 0, width, height, '#ffffff');
-  rectangle(left, 40, 44, 4, '#b93049');
-  text('THE DIESTROYERS  /  VERLOFPLANNER', left, 67, { size: 15, bold: true, color: '#b93049' });
-  text('Verlofplanning per dag', left, 113, { size: 46, bold: true });
-  text('Verlofaanvragen en speciale momenten per maand.', left, 154, { size: 17, color: muted });
-  text(year, right, 100, { size: 56, bold: true, align: 'right' });
-  text('JANUARI - DECEMBER', right, 151, { size: 14, bold: true, color: muted, align: 'right' });
-  rectangle(left, 180, right - left, 1, lineColor);
+  text(`The Diestroyers - Verlofplanning ${year}`, left, 65, { size: 42, bold: true });
 
   rectangle(left, headerTop, right - left, headerHeight, '#2c303a', 5);
   const headerY = headerTop + headerHeight / 2;
