@@ -196,7 +196,7 @@ async function exportYear() {
   try {
     const [snapshot,{makeYearPdf}]=await Promise.all([
       api('/api/state'),
-      import('./jaaroverzicht-pdf.js')
+      import('./jaaroverzicht-pdf.js?v=2')
     ]);
     if (state.token!==session) return;
     const pdf=await makeYearPdf(snapshot,date=>rule(date,snapshot.dayLimits??{}));

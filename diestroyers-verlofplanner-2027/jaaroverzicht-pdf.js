@@ -12,6 +12,31 @@ const teamColors = [
   '#2456bb', '#087c71', '#7250a8', '#b42d70', '#ae5c11', '#37445f',
   '#00799e', '#8a3242', '#546c22', '#9c3d12', '#4542a2', '#89633a'
 ];
+const plus = [
+  [-0.31, -1], [0.31, -1], [0.31, -0.31], [1, -0.31],
+  [1, 0.31], [0.31, 0.31], [0.31, 1], [-0.31, 1],
+  [-0.31, 0.31], [-1, 0.31], [-1, -0.31], [-0.31, -0.31]
+];
+const cross = plus.map(([x, y]) => [(x - y) * 0.76, (x + y) * 0.76]);
+const star = Array.from({ length: 10 }, (_, index) => {
+  const angle = index * Math.PI / 5 - Math.PI / 2;
+  const radius = index % 2 ? 0.48 : 1;
+  return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+});
+const teamShapes = [
+  'circle',
+  [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]],
+  [[0, -1], [1, 0], [0, 1], [-1, 0]],
+  [[0, -1], [1, 0.85], [-1, 0.85]],
+  plus,
+  'ring',
+  star,
+  cross,
+  [[-1, -0.85], [1, -0.85], [0, 1]],
+  [[-1, 0], [-0.5, -0.87], [0.5, -0.87], [1, 0], [0.5, 0.87], [-0.5, 0.87]],
+  [[-1, -0.4], [1, -0.4], [1, 0.4], [-1, 0.4]],
+  [[-0.4, -1], [0.4, -1], [0.4, 1], [-0.4, 1]]
+];
 const ink = '#222328';
 const muted = '#565962';
 const lineColor = '#dcdfe4';
@@ -21,7 +46,8 @@ const isoDate = (month, day) => `${year}-${pad(month)}-${pad(day)}`;
 function exportData({ employees = [], requests = [], holidays = [], periods = [] }) {
   const team = [...employees].sort((a, b) => a.id - b.id).map((person, index) => ({
     ...person,
-    color: teamColors[index] ?? `hsl(${index * 137.508 % 360} 58% 34%)`
+    color: teamColors[index] ?? `hsl(${index * 137.508 % 360} 58% 34%)`,
+    shape: teamShapes[index % teamShapes.length]
   }));
   const peopleById = new Map(team.map(person => [String(person.id), person]));
   const byDay = new Map();
@@ -108,10 +134,24 @@ function drawCalendar(canvas, data, maximumForDay) {
     context.roundRect(x, y, w, h, radius);
     context.fill();
   }
-  function dot(x, y, radius, color) {
-    context.fillStyle = color;
+  function teamIcon(x, y, radius, { color, shape }) {
     context.beginPath();
-    context.arc(x, y, radius, 0, Math.PI * 2);
+    if (shape === 'ring') {
+      context.strokeStyle = color;
+      context.lineWidth = radius * 0.53;
+      context.arc(x, y, radius * 0.73, 0, Math.PI * 2);
+      context.stroke();
+      return;
+    }
+    if (shape === 'circle') {
+      context.arc(x, y, radius * 0.88, 0, Math.PI * 2);
+    } else {
+      const [[firstX, firstY], ...rest] = shape;
+      context.moveTo(x + firstX * radius, y + firstY * radius);
+      for (const [dx, dy] of rest) context.lineTo(x + dx * radius, y + dy * radius);
+      context.closePath();
+    }
+    context.fillStyle = color;
     context.fill();
   }
 
@@ -220,12 +260,12 @@ function drawCalendar(canvas, data, maximumForDay) {
 
       const across = Math.min(3, people.length);
       const dotRows = Math.ceil(people.length / 3);
-      const spacing = Math.min(7.5, (rowHeight - 27) / Math.max(dotRows, 1));
+      const spacing = Math.min(8.5, (rowHeight - 27) / Math.max(dotRows, 1));
       for (const [i, person] of people.entries()) {
         const row = Math.floor(i / 3);
         const rowSize = Math.min(across, people.length - row * 3);
-        dot(center + (i % 3 - (rowSize - 1) / 2) * 7.3,
-          top + 27 + (row + 0.5) * spacing, Math.min(2.85, spacing * 0.39), person.color);
+        teamIcon(center + (i % 3 - (rowSize - 1) / 2) * 8.1,
+          top + 27 + (row + 0.5) * spacing, Math.min(3.55, spacing * 0.43), person);
       }
     }
     if (index % 2 === 0) rectangle(notesLeft, top, right - notesLeft, rowHeight, '#fafafb');
@@ -248,7 +288,7 @@ function drawCalendar(canvas, data, maximumForDay) {
   const legendTop = gridBottom + 13;
   text('TEAMLEDEN', left, legendTop + 9, { size: 12, color: muted, bold: true });
   for (const person of legend) {
-    dot(person.x + 6, legendTop + person.y, 5.5, person.color);
+    teamIcon(person.x + 6, legendTop + person.y, 6, person);
     person.lines.forEach((label, index) => {
       text(label, person.x + 18, legendTop + person.y + index * 15, { size: 13, bold: true });
     });
