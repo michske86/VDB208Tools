@@ -167,25 +167,25 @@ function drawCalendar(canvas, data, maximumForDay) {
   const legendLabelWidth = 147;
   const footerTop = 939;
 
-  let legendX = left + legendLabelWidth;
-  let legendHeight = 19;
-  const legend = data.team.map(person => {
-    context.font = font(13, true);
-    const lines = wrapText(context, person.name, right - left - legendLabelWidth - 28);
-    const itemWidth = Math.max(...lines.map(label => context.measureText(label).width), 0) + 35;
-    if (legendX + itemWidth > right) {
-      legendX = left + legendLabelWidth;
-      legendHeight += 20;
-    }
-    const entry = { ...person, lines, x: legendX, y: legendHeight - 10 };
-    legendX += itemWidth + 10;
-    if (lines.length > 1) {
-      legendHeight += lines.length * 15;
-      legendX = left + legendLabelWidth;
-    }
-    return entry;
-  });
-  const gridBottom = Math.min(829, footerTop - legendHeight - 76);
+  const peoplePerRow = Math.ceil(data.team.length / 2);
+  const legendLeft = left + legendLabelWidth;
+  const legendColumnWidth = (right - legendLeft) / Math.max(1, peoplePerRow);
+  const legendTextWidth = legendColumnWidth - 28;
+  const legendRows = [data.team.slice(0, peoplePerRow), data.team.slice(peoplePerRow)]
+    .map(people => people.map(person => {
+      context.font = font(13, true);
+      const nameLines = wrapText(context, person.name, legendTextWidth);
+      const requested = (person.charged ?? 0) + (person.pending ?? 0);
+      const budget = `(${requested} van ${person.allowance} dagen aangevraagd)`;
+      context.font = font(11);
+      const budgetLines = wrapText(context, budget, legendTextWidth);
+      return { person, nameLines, budgetLines };
+    }));
+  const legendRowHeights = legendRows.map(row => Math.max(30, ...row.map(
+    ({ nameLines, budgetLines }) => nameLines.length * 15 + budgetLines.length * 13 + 5
+  )));
+  const legendHeight = legendRowHeights[0] + legendRowHeights[1];
+  const gridBottom = Math.min(829, footerTop - legendHeight - 63);
   const gridHeight = gridBottom - gridTop;
   let layout;
   for (const size of [11, 10, 9, 8, 7]) {
@@ -287,13 +287,20 @@ function drawCalendar(canvas, data, maximumForDay) {
 
   const legendTop = gridBottom + 13;
   text('TEAMLEDEN', left, legendTop + 9, { size: 12, color: muted, bold: true });
-  for (const person of legend) {
-    teamIcon(person.x + 6, legendTop + person.y, 6, person);
-    person.lines.forEach((label, index) => {
-      text(label, person.x + 18, legendTop + person.y + index * 15, { size: 13, bold: true });
+  legendRows.forEach((row, rowIndex) => {
+    const nameY = legendTop + 9 + (rowIndex ? legendRowHeights[0] : 0);
+    row.forEach(({ person, nameLines, budgetLines }, column) => {
+      const x = legendLeft + column * legendColumnWidth;
+      teamIcon(x + 6, nameY, 6, person);
+      nameLines.forEach((label, index) => {
+        text(label, x + 18, nameY + index * 15, { size: 13, bold: true });
+      });
+      budgetLines.forEach((label, index) => {
+        text(label, x + 18, nameY + nameLines.length * 15 + index * 13, { size: 11, color: muted });
+      });
     });
-  }
-  const keyY = legendTop + legendHeight + 24;
+  });
+  const keyY = legendTop + legendHeight + 16;
   rectangle(left, keyY - 19, right - left, 1, lineColor);
   text('AANGERADEN MAXIMUM', left, keyY, { size: 12, color: muted, bold: true });
   for (const [index, limit] of limits.entries()) {
