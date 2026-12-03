@@ -22,6 +22,7 @@
 .lastUnitsSlide .lastUnitsHero { margin: 0; }
 .lastUnitsEquipment { position: absolute; inset: 0; }
 .lastUnitsEquipment img { display: block; width: 100%; height: 100%; }
+.lastUnitsEquipment::before,
 .lastUnitsEquipment::after {
   position: absolute;
   inset: 0;
@@ -29,22 +30,38 @@
   opacity: 0;
   pointer-events: none;
   clip-path: polygon(24% 10.1%,43.1% 13.3%,44.8% 15.3%,45% 21.3%,44.2% 36.2%,42.7% 37.4%,24.9% 35.6%,23.6% 33.9%,23.1% 22.2%,23.3% 12.5%);
+}
+.lastUnitsEquipment::before {
   background:
-    repeating-linear-gradient(0deg,#bdd7ec70 0 1px,transparent 1px 5px),
-    linear-gradient(0deg,transparent 0 40%,#dbebf3bf 47%,transparent 55%);
-  background-size: 100% 100%, 100% 220%;
+    linear-gradient(90deg,#121322 0 16%,#c64c66 16% 32%,#151629 32% 48%,#3677b1 48% 64%,#222038 64% 80%,#c0c6c8 80%) 29.8% 35.8% / 22.5% 5% no-repeat,
+    linear-gradient(90deg,#d1d1c9 0 14.3%,#c3af36 14.3% 28.6%,#40a8b8 28.6% 42.9%,#39a858 42.9% 57.1%,#b14b96 57.1% 71.4%,#b34242 71.4% 85.7%,#3e5baf 85.7%) 29.8% 13.4% / 22.5% 29% no-repeat;
+}
+.lastUnitsEquipment::after {
+  background:
+    repeating-linear-gradient(0deg,#09131d85 0 1px,transparent 1px 4px),
+    linear-gradient(0deg,transparent 0 43%,#06090bbb 45%,#bed3dbab 47%,transparent 50%);
+  background-size: 100% 100%, 100% 185%;
 }
 @media (prefers-reduced-motion: no-preference) {
+  body:not([data-tv-export]) .lastUnitsMode .lastUnitsEquipment::before {
+    animation: lastUnitsTestPattern 3.2s ease-in-out infinite;
+  }
   body:not([data-tv-export]) .lastUnitsMode .lastUnitsEquipment::after {
-    animation: lastUnitsScreenFlicker 2.8s linear infinite;
+    animation: lastUnitsScreenFlicker 3.2s linear infinite;
   }
 }
+@keyframes lastUnitsTestPattern {
+  0%, 15%, 50%, 71%, 100% { opacity: .9; }
+  26% { opacity: .18; }
+  36% { opacity: .55; }
+  85% { opacity: .42; }
+}
 @keyframes lastUnitsScreenFlicker {
-  0%, 100% { opacity: .06; background-position: 0 0, 0 90%; }
-  27% { opacity: .13; }
-  43% { opacity: .05; }
-  60% { opacity: .2; background-position: 0 4px, 0 20%; }
-  78% { opacity: .07; }
+  0% { opacity: .55; background-position: 0 0, 0 86%; }
+  26% { opacity: .9; }
+  50% { opacity: .5; background-position: 0 3px, 0 53%; }
+  85% { opacity: .78; }
+  100% { opacity: .55; background-position: 0 4px, 0 19%; }
 }
 .lastUnitsTag {
   position: absolute;
