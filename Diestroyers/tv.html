@@ -6,6 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Diestroyers TV</title>
+  <link rel="stylesheet" href="assets/tv-last-units.css?v=1">
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root{
@@ -423,6 +424,7 @@
     .npsSlide,
     .districtRankSlide,
     .serviceSlide,
+    .lastUnitsSlide,
     .carouselImageSlide{
       transform:none!important;
       opacity:0;
@@ -438,6 +440,7 @@
     .npsMode .npsSlide,
     .districtRankMode .districtRankSlide,
     .serviceMode .serviceSlide,
+    .lastUnitsMode .lastUnitsSlide,
     .mediaMode .carouselImageSlide{
       transform:none!important;
       opacity:1;
@@ -831,6 +834,7 @@
     <section class="carouselImageSlide" id="carouselImageSlide">
       <img id="carouselImage" src="" alt="Carousel afbeelding">
     </section>
+    <section class="lastUnitsSlide" id="lastUnitsSlide" aria-label="S – Laatste stuks"></section>
 
     <div class="tvControls">
       <button id="prevSlide" title="Vorige">PREV</button>
@@ -896,6 +900,7 @@
   <script src="assets/registry.js?v=2"></script>
   <script src="assets/config.js?v=2"></script>
   <script src="assets/scoreblad-data.js?v=8"></script>
+  <script src="assets/tv-last-units.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
@@ -940,7 +945,8 @@
     ];
     const serviceSlideStart=6;
     const awardSlideIndex=serviceSlideStart+serviceKpiSlides.length;
-    const mediaSlideStart=awardSlideIndex+1;
+    const lastUnitsSlideIndex=awardSlideIndex+1;
+    const mediaSlideStart=lastUnitsSlideIndex+1;
     const decemberStart=mediaSlideStart+carouselImages.length+(decemberPreview?0:tvIncentives.length);
     const decemberRoster=decemberData.sellers(adminConfig.verkopers,verkopers);
     const decemberSlide=document.getElementById('decemberSlide');
@@ -1959,7 +1965,7 @@
       decemberSlide.hidden=true;
       decemberReplay.hidden=true;
       decemberOpen.hidden=true;
-      const clearModes=()=>stage.classList.remove('detailMode','mediaMode','yesterdayMode','revenueMode','serviceMode','storeServiceMode','kpiServiceMode','districtRankMode','npsMode','avvMode','awardMode','incentiveMode','decemberMode');
+      const clearModes=()=>stage.classList.remove('detailMode','mediaMode','yesterdayMode','revenueMode','serviceMode','storeServiceMode','kpiServiceMode','districtRankMode','npsMode','avvMode','awardMode','lastUnitsMode','incentiveMode','decemberMode');
       if(decemberEnabled&&currentSlide>=decemberStart){
         clearModes();
         decemberSlide.hidden=false;
@@ -1976,6 +1982,10 @@
       if(currentSlide===5){renderAvvSlide();clearModes();stage.classList.add('avvMode');return;}
       if(currentSlide>=serviceSlideStart&&currentSlide<awardSlideIndex){renderKpiServiceSlide(currentSlide-serviceSlideStart);clearModes();stage.classList.add('kpiServiceMode');return;}
       if(currentSlide===awardSlideIndex){renderAwardSlide();clearModes();stage.classList.add('awardMode');return;}
+      if(currentSlide===lastUnitsSlideIndex){
+        window.DiestroyersTvLastUnits.render(document.getElementById('lastUnitsSlide'),period,salesExtra);
+        clearModes();stage.classList.add('lastUnitsMode');return;
+      }
       const mediaIndex=currentSlide-mediaSlideStart;
       if(mediaIndex<carouselImages.length){
         renderCarouselImage(carouselImages[mediaIndex]);
@@ -2036,6 +2046,7 @@
         'Laatste verkopen','Omzetoverzicht','Winkelresultaten','Districtranking','NPS','Accessoires',
         ...serviceKpiSlides.map(slide=>`Service · ${slide.label}`),
         'The Diestroyers Award',
+        'S – Laatste stuks',
         ...carouselImages.map(file=>`Carrousel · ${file.split('/').pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')}`),
         ...(decemberPreview?[]:tvIncentives.map(item=>`Incentive · ${item.name}`)),
         ...(decemberEnabled?['Adventskalender','De kerstsleerace']:[])
