@@ -943,10 +943,10 @@
       {key:'Omzet',label:'Omzet'}, {key:'Life',label:'Life'}, {key:'Insurance',label:'Insurance'},
       {key:'Abo',label:'Abonnementen'}, {key:'DSP',label:'DSP'}, {key:'SPG',label:'SPG'}, {key:'SRP',label:'SRP'}
     ];
-    const serviceSlideStart=6;
+    const lastUnitsSlideIndex=6;
+    const serviceSlideStart=lastUnitsSlideIndex+1;
     const awardSlideIndex=serviceSlideStart+serviceKpiSlides.length;
-    const lastUnitsSlideIndex=awardSlideIndex+1;
-    const mediaSlideStart=lastUnitsSlideIndex+1;
+    const mediaSlideStart=awardSlideIndex+1;
     const decemberStart=mediaSlideStart+carouselImages.length+(decemberPreview?0:tvIncentives.length);
     const decemberRoster=decemberData.sellers(adminConfig.verkopers,verkopers);
     const decemberSlide=document.getElementById('decemberSlide');
@@ -1980,12 +1980,12 @@
       if(currentSlide===3){renderDistrictRankingSlide();clearModes();stage.classList.add('districtRankMode');return;}
       if(currentSlide===4){renderNpsSlide();clearModes();stage.classList.add('npsMode');return;}
       if(currentSlide===5){renderAvvSlide();clearModes();stage.classList.add('avvMode');return;}
-      if(currentSlide>=serviceSlideStart&&currentSlide<awardSlideIndex){renderKpiServiceSlide(currentSlide-serviceSlideStart);clearModes();stage.classList.add('kpiServiceMode');return;}
-      if(currentSlide===awardSlideIndex){renderAwardSlide();clearModes();stage.classList.add('awardMode');return;}
       if(currentSlide===lastUnitsSlideIndex){
         window.DiestroyersTvLastUnits.render(document.getElementById('lastUnitsSlide'),period,salesExtra);
         clearModes();stage.classList.add('lastUnitsMode');return;
       }
+      if(currentSlide>=serviceSlideStart&&currentSlide<awardSlideIndex){renderKpiServiceSlide(currentSlide-serviceSlideStart);clearModes();stage.classList.add('kpiServiceMode');return;}
+      if(currentSlide===awardSlideIndex){renderAwardSlide();clearModes();stage.classList.add('awardMode');return;}
       const mediaIndex=currentSlide-mediaSlideStart;
       if(mediaIndex<carouselImages.length){
         renderCarouselImage(carouselImages[mediaIndex]);
@@ -2043,10 +2043,10 @@
 
     function tvSlideLabels(){
       return [
-        'Laatste verkopen','Omzetoverzicht','Winkelresultaten','Districtranking','NPS','Accessoires',
+        'Laatste verkopen','Omzetoverzicht','Winkelresultaten','Districtranking','NPS','Akte van Vertrouwen',
+        'S – Laatste stuks',
         ...serviceKpiSlides.map(slide=>`Service · ${slide.label}`),
         'The Diestroyers Award',
-        'S – Laatste stuks',
         ...carouselImages.map(file=>`Carrousel · ${file.split('/').pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')}`),
         ...(decemberPreview?[]:tvIncentives.map(item=>`Incentive · ${item.name}`)),
         ...(decemberEnabled?['Adventskalender','De kerstsleerace']:[])
