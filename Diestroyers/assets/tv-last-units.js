@@ -53,7 +53,7 @@
     <div class="lastUnitsBody">
       <div class="lastUnitsShop">
         <figure class="panel lastUnitsHero">
-          <img src="assets/tv-last-units.webp" alt="">
+          <div class="lastUnitsEquipment"><img src="assets/tv-last-units.webp" alt=""></div>
           <figcaption class="lastUnitsTag">
             <span>S-KORF ${shopName.toUpperCase()}</span>
             <strong${basketValid?"":' class="lastUnitsUnavailable"'}>${basketValid?basketEuros.format(basket):"Nog geen korfwaarde"}</strong>
@@ -62,17 +62,13 @@
         <article class="storeServiceTile lastUnitsCard lastUnitsStoreCard ${tone(store.value,store.target,storeYellow)}">
           <h2>Verkocht in ${shopName}</h2>
           ${readingMarkup(store)}
-          <small>Winkeltarget ${display(store.target,targetPercentage,"%")}</small>
         </article>
       </div>
-      <section class="panel lastUnitsTeam" aria-labelledby="lastUnitsSellerHeading">
-        <header>
-          <h2 id="lastUnitsSellerHeading">% VAN DE S-KORF</h2>
-          <p>Target verkopers ${display(sellerTarget,targetPercentage,"%")}</p>
-        </header>
+      <section class="lastUnitsTeam" aria-label="Verkopersresultaten als aandeel van de S-korf">
         ${cards.length?`<div class="lastUnitsGrid${cards.length>6?" dense":""}">${cards.join("")}</div>`:'<p class="lastUnitsEmpty">Geen actieve verkopers</p>'}
       </section>
-    </div>`;
+    </div>
+    <p class="lastUnitsTargets">Target winkel: ${display(store.target,targetPercentage,"%")} - Target verkopers: ${display(sellerTarget,targetPercentage,"%")}</p>`;
   }
 
   window.DiestroyersTvLastUnits = {render};
