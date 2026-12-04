@@ -1,5 +1,5 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-01T20:50:07.561Z",
+  "version": "2026-12-04T13:23:56.686Z",
   "entries": [
     {
       "name": "Electrolux011026.311226.png",
@@ -15,7 +15,7 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     },
     {
       "name": "Decemberlevering.png",
-      "active": true
+      "active": false
     },
     {
       "name": "LifeDecember.png",
