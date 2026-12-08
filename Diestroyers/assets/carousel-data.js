@@ -1,12 +1,12 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-08T13:26:51.230Z",
+  "version": "2026-12-08T15:54:33.386Z",
   "entries": [
     {
-      "name": "Electrolux011026.311226.png",
+      "name": "zDiestroyersLogo.png",
       "active": true
     },
     {
-      "name": "zDiestroyersLogo.png",
+      "name": "Electrolux011026.311226.png",
       "active": true
     },
     {
@@ -14,7 +14,15 @@ window.DIESTROYERS_CAROUSEL_DATA = {
       "active": true
     },
     {
+      "name": "samenwerkenstrip.png",
+      "active": true
+    },
+    {
       "name": "LifeDecember.png",
+      "active": true
+    },
+    {
+      "name": "tommy-klant.png",
       "active": true
     },
     {
