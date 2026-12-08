@@ -1,5 +1,5 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-08T15:54:33.386Z",
+  "version": "2026-12-08T18:23:05.328Z",
   "entries": [
     {
       "name": "zDiestroyersLogo.png",
@@ -23,6 +23,10 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     },
     {
       "name": "tommy-klant.png",
+      "active": true
+    },
+    {
+      "name": "proxidecember.png",
       "active": true
     },
     {
