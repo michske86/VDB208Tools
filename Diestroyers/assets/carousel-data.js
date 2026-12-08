@@ -1,5 +1,5 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-04T13:23:56.686Z",
+  "version": "2026-12-08T13:26:39.875Z",
   "entries": [
     {
       "name": "Electrolux011026.311226.png",
