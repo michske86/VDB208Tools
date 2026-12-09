@@ -1,9 +1,9 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-08T18:23:05.328Z",
+  "version": "2026-12-09T17:27:23.801Z",
   "entries": [
     {
       "name": "zDiestroyersLogo.png",
-      "active": true
+      "active": false
     },
     {
       "name": "Electrolux011026.311226.png",
@@ -11,11 +11,11 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     },
     {
       "name": "kerstkaart.png",
-      "active": true
+      "active": false
     },
     {
       "name": "samenwerkenstrip.png",
-      "active": true
+      "active": false
     },
     {
       "name": "LifeDecember.png",
@@ -23,7 +23,7 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     },
     {
       "name": "tommy-klant.png",
-      "active": true
+      "active": false
     },
     {
       "name": "proxidecember.png",
@@ -32,6 +32,10 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     {
       "name": "Advents-incentive.png",
       "active": true
+    },
+    {
+      "name": "kerstgroep.png",
+      "active": false
     }
   ]
 };
