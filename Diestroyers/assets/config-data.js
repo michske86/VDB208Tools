@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-12-03T12:08:58.957Z",
+  "version": "2026-12-09T17:29:34.073Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -151,6 +151,14 @@ window.DIESTROYERS_CONFIG_DATA = {
       "Actief": "Ja",
       "ShopNr": "208",
       "ImportAlias": "Vangilbergen Rodrick"
+    },
+    {
+      "Naam": "Sabrina",
+      "PersoneelsNr": "56789",
+      "ShopNr": "208",
+      "Avatar": "Sabrina.png",
+      "Actief": "Ja",
+      "ImportAlias": "Kisling Sabrina"
     }
   ],
   "targets": [
