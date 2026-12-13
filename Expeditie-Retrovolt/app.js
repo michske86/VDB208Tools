@@ -94,12 +94,16 @@ async function loadStorage() {
 
 function storeSave(next, notify = false) {
   record = next;
+  engine.savePending(true);
   saving = saving.then(async () => {
     try {
       if (!storage) throw new Error("Lokale opslag is niet beschikbaar.");
       await storage.write(next);
       lastFailed = undefined;
-      element("game-state").hidden = true;
+      if (record === next) {
+        engine.savePending(false);
+        element("game-state").hidden = true;
+      }
       if (notify) engine.saved();
       saveState.textContent = next.main ? "Voortgang lokaal bewaard." : "Je voortgang wordt automatisch bewaard zodra je een Diestroyer kiest.";
       return true;
