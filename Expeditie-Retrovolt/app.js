@@ -9,6 +9,7 @@ const gameState = element("game-state");
 const play = element("play");
 const offlineState = element("offline-state");
 const installedMode = matchMedia("(display-mode: standalone)");
+const isInstalled = () => installedMode.matches || navigator.standalone === true;
 const palettes = new Map();
 const portraits = new Map();
 const font = (size, bold) => `${bold ? 700 : 400} ${size}px ui-monospace, Menlo, Consolas, monospace`;
@@ -203,10 +204,14 @@ async function importSave(file) {
 }
 
 function syncInstall() {
-  const standalone = installedMode.matches || navigator.standalone === true;
+  const standalone = isInstalled();
   element("install-instructions").hidden = standalone;
   element("install-open").hidden = standalone;
   element("install-native").hidden = standalone || !pendingInstall;
+  if (!active) {
+    welcome.hidden = standalone;
+    if (standalone && !play.disabled) showGame();
+  }
 }
 installedMode.addEventListener("change", syncInstall);
 addEventListener("beforeinstallprompt", event => {
@@ -231,6 +236,7 @@ async function offlineSetup() {
     offlineState.textContent = "Offline spelen is niet beschikbaar in deze browser.";
     return;
   }
+  const firstPreparation = isInstalled() && !navigator.serviceWorker.controller;
   const timeout = setTimeout(() => {
     offlineState.textContent = "Offline bestanden worden nog geladen. Laat deze pagina even open.";
   }, 10000);
@@ -253,13 +259,18 @@ async function offlineSetup() {
       })
     ]);
     offlineState.textContent = "Offline klaar · na installatie speel je verder via het icoon.";
-    if (installedMode.matches || navigator.standalone === true) offlineState.textContent = "Offline klaar · je save blijft op dit toestel.";
+    if (isInstalled()) {
+      offlineState.textContent = "Offline klaar · je save blijft op dit toestel.";
+      if (firstPreparation && !gameState.textContent) showNotice("Retrovolt is klaar om offline te spelen.");
+    }
   } catch {
     offlineState.textContent = "De offline bestanden konden niet worden geladen. Open de pagina opnieuw met internet.";
+    if (isInstalled() && !gameState.textContent) showNotice(offlineState.textContent, true);
   } finally { clearTimeout(timeout); }
 }
 
 element("update").onclick = async () => {
+  if (!engine || !registration?.waiting) return;
   if (!await keepProgress()) return;
   requestReload = true;
   registration?.waiting?.postMessage({ type: "ACTIVATE" });
@@ -271,6 +282,14 @@ navigator.serviceWorker?.addEventListener("controllerchange", () => {
 const tracks = ["theme", "depth", "central"];
 const sounds = new Map();
 let audio, audioTrack, trackSource, musicGain, effectsGain;
+let persistenceRequested = false;
+function onPlayerGesture() {
+  if (!audio || audio.state !== "running") unlockAudio();
+  if (!persistenceRequested) {
+    persistenceRequested = true;
+    navigator.storage?.persist?.().catch(() => {});
+  }
+}
 function unlockAudio() {
   if (!audio) {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -335,6 +354,7 @@ function refresh() {
 }
 function act(change) {
   if (!active || !engine || importing) return;
+  onPlayerGesture();
   const before = engine.location();
   change();
   if (before !== engine.location()) stopHold();
@@ -343,18 +363,19 @@ function act(change) {
   syncAudio(effect);
   refresh();
 }
-function start() {
-  unlockAudio();
-  navigator.storage?.persist?.().catch(() => {});
+function showGame() {
   active = true;
   welcome.hidden = true;
   game.hidden = false;
   play.textContent = "Terug naar het spel";
   syncAudio();
   refresh();
-  game.querySelector(".button-a").focus({ preventScroll: true });
 }
-play.onclick = start;
+play.onclick = () => {
+  onPlayerGesture();
+  showGame();
+  game.querySelector(".button-a").focus({ preventScroll: true });
+};
 element("install-open").onclick = () => {
   active = false;
   stopHold();
@@ -465,6 +486,7 @@ async function boot() {
     play.disabled = false;
     element("save-now").disabled = false;
     element("save-open").disabled = false;
+    syncInstall();
   } catch (error) {
     console.error(error);
     const box = element("game-error");

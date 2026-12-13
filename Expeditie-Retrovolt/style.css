@@ -28,14 +28,15 @@ button:not(:disabled):active { background: #593849; }
 }
 .topbar nav { display: flex; gap: 6px; }
 .topbar button { padding: 5px 10px; min-height: 44px; font-size: .88rem; }
-.brand { color: inherit; text-decoration: none; line-height: 1.05; letter-spacing: .03em; }
-.brand-word { display: block; font-weight: 850; text-transform: uppercase; }
-.brand-sub { color: var(--mint); font-size: .76rem; }
+.brand { font-weight: 850; text-transform: uppercase; line-height: 1.05; letter-spacing: .03em; }
 main { margin: auto; padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left)); }
 .welcome, .error, .update { width: min(100%, 720px); margin: 14px auto; }
 .welcome {
   padding: clamp(14px, 4vw, 30px); border: 1px solid var(--edge); border-radius: 12px;
   background: linear-gradient(150deg, #392839, #231d30 68%); box-shadow: 0 15px 40px #0f0b17a0;
+}
+@media (display-mode: standalone) {
+  .welcome, #install-open { display: none; }
 }
 .masthead { display: flex; align-items: center; gap: clamp(10px, 4vw, 24px); margin: 0 0 18px; }
 .masthead img { width: clamp(65px, 18vw, 100px); height: auto; image-rendering: pixelated; }
