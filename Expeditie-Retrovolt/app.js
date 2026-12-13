@@ -432,9 +432,15 @@ document.addEventListener("visibilitychange", () => {
   stopHold();
   if (engine) syncAudio();
 });
-setInterval(() => {
-  if (active && !document.hidden) refresh();
-}, 90);
+let lastFrame = 0;
+function animate(now) {
+  if (active && !document.hidden && now - lastFrame >= (engine?.battleAnimating?.() ? 31 : 85)) {
+    lastFrame = now;
+    refresh();
+  }
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
 
 async function boot() {
   syncInstall();
@@ -445,7 +451,8 @@ async function boot() {
     record = {
       main: typeof saved?.main === "string" ? saved.main : "",
       reserve: typeof saved?.reserve === "string" ? saved.reserve : "",
-      settings: typeof saved?.settings === "string" ? saved.settings : empty.settings
+      settings: typeof saved?.settings === "string" ? saved.settings
+        : matchMedia("(prefers-reduced-motion: reduce)").matches ? "2/3/true/true" : empty.settings
     };
     engine.boot(record.main, record.reserve, record.settings);
     const restored = engine.checkpoint();
