@@ -113,6 +113,11 @@ h3 { font-size: 1rem; color: var(--mint); }
 .game-state[data-error] { color: var(--paper); border-color: var(--accent); }
 .error { margin: 10px auto; padding: 9px; color: #ffe5d4; border: 1px solid var(--accent); }
 .update { display: block; }
+.save-conflict { margin: 12px auto; max-width: 550px; padding: 14px; border: 1px solid var(--accent); background: var(--ink); }
+.save-conflict p { margin: 8px 0; }
+.accessible-play:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.accessible-play:focus-within { grid-column: 1 / -1; width: min(100%, 550px); padding: 10px; background: var(--ink); }
+#accessible-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 @media (min-width: 630px) {
   .platforms { grid-template-columns: 1fr 1fr; }
   .game {
@@ -134,10 +139,11 @@ h3 { font-size: 1rem; color: var(--mint); }
 }
 @media (horizontal-viewport-segments: 2) {
   .game {
-    width: 100%; gap: 0;
-    grid-template-columns: minmax(0, env(viewport-segment-right 0 0)) minmax(0, 1fr);
+    width: 100%; max-width: none; row-gap: 4px;
+    column-gap: max(0px, calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)));
+    grid-template-columns: minmax(0, calc(env(viewport-segment-width 0 0, 50vw) - 8px)) minmax(0, 1fr);
   }
   .scene { grid-column: 1; }
-  .gamepad { grid-column: 2; }
+  .gamepad { grid-column: 2; padding-inline: 8px; }
   #screen { width: min(96%, 470px, max(210px, calc((100svh - 72px) * .805))); }
 }

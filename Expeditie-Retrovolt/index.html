@@ -79,6 +79,10 @@
           <span id="controls-hint">A kiezen · B terug</span>
         </div>
       </div>
+      <div class="accessible-play">
+        <p id="accessible-scene" aria-live="polite"></p>
+        <div id="accessible-actions" aria-label="Acties op het speelscherm"></div>
+      </div>
     </section>
 
     <dialog id="save-panel" class="save-panel" aria-labelledby="save-title">
@@ -94,7 +98,16 @@
       </div>
       <p id="save-state" class="status" role="status"></p>
     </dialog>
+    <aside id="save-conflict" class="save-conflict" aria-labelledby="save-conflict-title" hidden>
+      <h2 id="save-conflict-title">Retrovolt is ook ergens anders open</h2>
+      <p>Een ander venster heeft voortgang bewaard. Je kunt je eigen stand eerst exporteren en daarna de nieuwste save laden.</p>
+      <div class="save-actions">
+        <button id="export-local-save" type="button">Mijn back-up exporteren</button>
+        <button id="show-latest-save" type="button">Nieuwste save laden</button>
+      </div>
+    </aside>
     <p id="game-state" class="status game-state" role="status"></p>
+    <p id="offline-progress" class="status game-state" role="status" hidden></p>
     <p id="game-error" class="status error" role="alert" hidden></p>
     <button id="update" type="button" class="secondary update" hidden>Installeer de nieuwe versie</button>
   </main>

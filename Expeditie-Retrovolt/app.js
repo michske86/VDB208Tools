@@ -8,6 +8,7 @@ const saveState = element("save-state");
 const gameState = element("game-state");
 const play = element("play");
 const offlineState = element("offline-state");
+const offlineProgress = element("offline-progress");
 const installedMode = matchMedia("(display-mode: standalone)");
 const isInstalled = () => installedMode.matches || navigator.standalone === true;
 const palettes = new Map();
@@ -56,13 +57,41 @@ globalThis.retrovoltGraphics = {
 
 const empty = { main: "", reserve: "", settings: "2/3/true/false", revision: 0 };
 const storageKey = "diestroyers-expeditie-retrovolt-web";
+const writer = globalThis.crypto?.randomUUID?.() || Math.random().toString(36);
+const saveUpdates = typeof BroadcastChannel === "function" ? new BroadcastChannel(storageKey) : null;
 let record = empty;
 let engine, storage, lastFailed, pendingInstall, registration;
 let saving = Promise.resolve(true);
 let active = false;
 let importing = false;
 let requestReload = false;
+let offlinePreparing = false;
 let noticeTimer;
+let saveConflict = false;
+
+function readMirror() {
+  try { return JSON.parse(localStorage.getItem(storageKey) || "null"); }
+  catch { return null; }
+}
+
+function externalSave(other) {
+  if (!engine || !other || other.writer === writer || other.revision < record.revision
+    || other.revision === record.revision && other.main === record.main && other.settings === record.settings) return false;
+  pauseForSaveConflict();
+  return true;
+}
+
+function pauseForSaveConflict() {
+  saveConflict = true;
+  stopHold();
+  engine.savePending(true);
+  element("save-conflict").hidden = false;
+}
+
+addEventListener("storage", event => {
+  if (event.key === storageKey) externalSave(readMirror());
+});
+if (saveUpdates) saveUpdates.onmessage = event => externalSave(event.data);
 
 function showNotice(message, error = false) {
   clearTimeout(noticeTimer);
@@ -88,11 +117,19 @@ function openStorage() {
             read.onerror = () => failure(read.error);
           });
         },
-        write(next) {
+        write(next, base) {
           return new Promise((result, failure) => {
             const tx = db.transaction("save", "readwrite");
-            tx.objectStore("save").put(next, "campaign");
-            tx.oncomplete = result;
+            const box = tx.objectStore("save");
+            const read = box.get("campaign");
+            let competing = null;
+            read.onsuccess = () => {
+              const latest = read.result;
+              if (latest && latest.writer !== writer && (latest.revision > base.revision
+                || latest.revision === base.revision && latest.writer !== base.writer)) competing = latest;
+              else box.put(next, "campaign");
+            };
+            tx.oncomplete = () => result(competing);
             tx.onabort = () => failure(tx.error);
           });
         }
@@ -102,9 +139,7 @@ function openStorage() {
 }
 
 async function loadStorage() {
-  let immediate = null;
-  try { immediate = JSON.parse(localStorage.getItem(storageKey) || "null"); }
-  catch { /* IndexedDB is still available in some storage configurations. */ }
+  const immediate = readMirror();
   try {
     storage = await openStorage();
     const stored = await storage.read();
@@ -117,7 +152,10 @@ async function loadStorage() {
 }
 
 function storeSave(draft, notify = false) {
-  const next = { ...draft, revision: Math.max(Date.now(), (record.revision || 0) + 1) };
+  if (saveConflict || externalSave(readMirror())) return Promise.resolve(false);
+  const base = record;
+  const baseRevision = record.revision || 0;
+  const next = { ...draft, writer, revision: Math.max(Date.now(), baseRevision + 1) };
   let mirrored = false;
   try {
     localStorage.setItem(storageKey, JSON.stringify(next));
@@ -126,12 +164,23 @@ function storeSave(draft, notify = false) {
   record = next;
   engine.savePending(true);
   saving = saving.then(async () => {
+    if (saveConflict) return false;
     try {
       if (storage) {
-        try { await storage.write(next); }
+        try {
+          const competing = await storage.write(next, base);
+          if (competing) {
+            pauseForSaveConflict();
+            if (readMirror()?.writer === writer) {
+              try { localStorage.setItem(storageKey, JSON.stringify(competing)); } catch {}
+            }
+            return false;
+          }
+        }
         catch (error) { if (!mirrored) throw error; }
       } else if (!mirrored) throw new Error("Lokale opslag is niet beschikbaar.");
       lastFailed = undefined;
+      if (!mirrored) saveUpdates?.postMessage({ revision: next.revision, writer, main: next.main, settings: next.settings });
       if (record === next) {
         engine.savePending(false);
         if (gameState.hasAttribute("data-error")) showNotice("");
@@ -150,6 +199,7 @@ function storeSave(draft, notify = false) {
 }
 
 function keepProgress(notify = false, force = false) {
+  if (saveConflict || externalSave(readMirror())) return Promise.resolve(false);
   const main = engine.checkpoint();
   const settings = engine.settings();
   const reset = engine.consumedReset();
@@ -159,7 +209,7 @@ function keepProgress(notify = false, force = false) {
 }
 
 async function saveNow() {
-  if (importing) return;
+  if (importing || saveConflict) return;
   if (!engine.checkpoint()) {
     showNotice("Kies eerst een Diestroyer om voortgang op te slaan.");
     return;
@@ -196,6 +246,7 @@ function download(file) {
 }
 
 async function importSave(file) {
+  if (saveConflict || externalSave(readMirror())) return;
   let checkpoint;
   try {
     if (file.size > 65536) throw new Error("Bestand is te groot.");
@@ -212,7 +263,7 @@ async function importSave(file) {
   stopHold();
   const previous = record;
   try {
-    if (!await storeSave({ main: checkpoint, reserve: checkpoint, settings: engine.settings() })) {
+    if (!await storeSave({ main: checkpoint, reserve: previous.main || checkpoint, settings: engine.settings() })) {
       record = previous;
       lastFailed = previous;
       return;
@@ -260,9 +311,12 @@ async function offlineSetup() {
     return;
   }
   const firstPreparation = isInstalled() && !navigator.serviceWorker.controller;
+  offlinePreparing = !navigator.serviceWorker.controller;
   const timeout = setTimeout(() => {
     offlineState.textContent = "Offline bestanden worden nog geladen. Laat deze pagina even open.";
-  }, 10000);
+    if (active && offlinePreparing) offlineProgress.hidden = false;
+  }, 1200);
+  offlineProgress.textContent = "Je kunt spelen. De bestanden voor offline spelen worden nog geladen.";
   try {
     registration = await navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" });
     function showUpdate() {
@@ -282,6 +336,7 @@ async function offlineSetup() {
       })
     ]);
     offlineState.textContent = "Offline klaar · na installatie speel je verder via het icoon.";
+    offlineProgress.hidden = true;
     if (isInstalled()) {
       offlineState.textContent = "Offline klaar · je save blijft op dit toestel.";
       if (firstPreparation && !gameState.textContent) showNotice("Retrovolt is klaar om offline te spelen.");
@@ -289,7 +344,11 @@ async function offlineSetup() {
   } catch {
     offlineState.textContent = "De offline bestanden konden niet worden geladen. Open de pagina opnieuw met internet.";
     if (isInstalled() && !gameState.textContent) showNotice(offlineState.textContent, true);
-  } finally { clearTimeout(timeout); }
+    if (active) {
+      offlineProgress.textContent = "Je kunt online spelen. Heropen Retrovolt met internet om de offlinebestanden opnieuw te laden.";
+      offlineProgress.hidden = false;
+    }
+  } finally { offlinePreparing = false; clearTimeout(timeout); }
 }
 
 element("update").onclick = async () => {
@@ -380,14 +439,48 @@ const controlLabels = {
   VISTA: "A verkennen",
   BATTLE: "A kiezen · B terugtrekken"
 };
+const accessibleScene = element("accessible-scene");
+const accessibleActions = element("accessible-actions");
+function refreshAccessible() {
+  const description = [];
+  const actions = [];
+  for (let i = 0, count = engine.targetCount(); i < count; i++) {
+    const label = engine.targetLabel(i);
+    if (engine.targetClickable(i)) actions.push({ label, index: i });
+    else description.push(label);
+  }
+  const next = description.join(" ");
+  if (accessibleScene.textContent !== next) accessibleScene.textContent = next;
+  const focus = [...accessibleActions.children].indexOf(document.activeElement);
+  while (accessibleActions.children.length > actions.length) accessibleActions.lastElementChild.remove();
+  actions.forEach(({ label, index }, i) => {
+    let button = accessibleActions.children[i];
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.addEventListener("click", () => act(() => {
+        const index = Number(button.dataset.target);
+        if (index < engine.targetCount() && engine.targetClickable(index) && engine.targetLabel(index) === button.textContent)
+          engine.activate(index);
+      }));
+      accessibleActions.append(button);
+    }
+    if (button.textContent !== label) button.textContent = label;
+    button.dataset.target = index;
+  });
+  if (focus >= actions.length && focus >= 0) (accessibleActions.lastElementChild || game.querySelector(".button-a")).focus();
+}
+
 function refresh() {
   engine.frame();
   const status = engine.status();
+  const changed = game.dataset.screen !== status;
   game.dataset.screen = status;
   element("controls-hint").textContent = controlLabels[status] || "A kiezen · B terug";
+  if (changed || status === "BATTLE" && game.querySelector(".accessible-play:focus-within")) refreshAccessible();
 }
 function act(change) {
-  if (!active || !engine || importing) return;
+  if (!active || !engine || importing || saveConflict || externalSave(readMirror())) return;
   onPlayerGesture();
   const before = engine.location();
   change();
@@ -396,11 +489,13 @@ function act(change) {
   keepProgress(effect === "save");
   syncAudio(effect);
   refresh();
+  refreshAccessible();
 }
 function showGame() {
   active = true;
   welcome.hidden = true;
   game.hidden = false;
+  if (offlinePreparing) offlineProgress.hidden = false;
   play.textContent = "Terug naar het spel";
   syncAudio();
   refresh();
@@ -431,6 +526,11 @@ savePanel.addEventListener("click", event => {
   }
 });
 element("save-export").onclick = exportSave;
+element("show-latest-save").onclick = async () => {
+  await saving;
+  location.reload();
+};
+element("export-local-save").onclick = exportSave;
 element("save-import").onclick = () => element("save-file").click();
 element("save-file").onchange = event => {
   const file = event.target.files[0];
@@ -510,6 +610,8 @@ async function boot() {
     record = {
       main: typeof saved?.main === "string" ? saved.main : "",
       reserve: typeof saved?.reserve === "string" ? saved.reserve : "",
+      revision: Number.isSafeInteger(saved?.revision) ? saved.revision : 0,
+      writer: saved?.writer,
       settings: typeof saved?.settings === "string" ? saved.settings
         : matchMedia("(prefers-reduced-motion: reduce)").matches ? "2/3/true/true" : empty.settings
     };
