@@ -1,5 +1,5 @@
 const prefix = "expeditie-retrovolt-";
-const cacheName = prefix + "2485eecca30004dc";
+const cacheName = prefix + "5f8f8d23595c6b33";
 const files = [
   "./index.html",
   "./style.css",
@@ -9,6 +9,8 @@ const files = [
   "./assets/bert.png",
   "./assets/central.wav",
   "./assets/depth.wav",
+  "./assets/diest-gesloten.png",
+  "./assets/diest-open.png",
   "./assets/foeke.png",
   "./assets/freek.png",
   "./assets/fx-brush.wav",
@@ -38,8 +40,32 @@ const files = [
   "./assets/myron.png",
   "./assets/redgi.png",
   "./assets/rodrick.png",
+  "./assets/route-00.wav",
+  "./assets/route-01.wav",
+  "./assets/route-02.wav",
+  "./assets/route-03.wav",
+  "./assets/route-04.wav",
+  "./assets/route-05.wav",
+  "./assets/route-06.wav",
+  "./assets/route-07.wav",
+  "./assets/route-08.wav",
+  "./assets/route-09.wav",
+  "./assets/route-10.wav",
+  "./assets/route-11.wav",
   "./assets/theme.wav",
-  "./assets/tommy.png"
+  "./assets/tommy.png",
+  "./assets/vista-00.png",
+  "./assets/vista-01.png",
+  "./assets/vista-02.png",
+  "./assets/vista-03.png",
+  "./assets/vista-04.png",
+  "./assets/vista-05.png",
+  "./assets/vista-06.png",
+  "./assets/vista-07.png",
+  "./assets/vista-08.png",
+  "./assets/vista-09.png",
+  "./assets/vista-10.png",
+  "./assets/vista-11.png"
 ];
 const base = self.registration.scope;
 

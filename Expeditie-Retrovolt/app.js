@@ -14,7 +14,11 @@ const palettes = new Map();
 const portraits = new Map();
 const font = (size, bold) => `${bold ? 700 : 400} ${size}px ui-monospace, Menlo, Consolas, monospace`;
 function color(rgb) {
-  if (!palettes.has(rgb)) palettes.set(rgb, "#" + (rgb & 0xffffff).toString(16).padStart(6, "0"));
+  if (!palettes.has(rgb)) {
+    const alpha = rgb >>> 24;
+    palettes.set(rgb, "#" + (rgb & 0xffffff).toString(16).padStart(6, "0")
+      + (alpha === 255 ? "" : alpha.toString(16).padStart(2, "0")));
+  }
   return palettes.get(rgb);
 }
 globalThis.retrovoltGraphics = {
@@ -39,7 +43,7 @@ globalThis.retrovoltGraphics = {
   }
 };
 
-const empty = { main: "", reserve: "", settings: "2/3/true/false" };
+const empty = { main: "", reserve: "", settings: "2/3/true/false", revision: 0 };
 const storageKey = "diestroyers-expeditie-retrovolt-web";
 let record = empty;
 let engine, storage, lastFailed, pendingInstall, registration;
@@ -87,27 +91,35 @@ function openStorage() {
 }
 
 async function loadStorage() {
+  let immediate = null;
+  try { immediate = JSON.parse(localStorage.getItem(storageKey) || "null"); }
+  catch { /* IndexedDB is still available in some storage configurations. */ }
   try {
     storage = await openStorage();
-    return await storage.read();
+    const stored = await storage.read();
+    if (immediate?.main && (immediate.revision || 0) > (stored?.revision || 0)) return immediate;
+    return stored || immediate;
   } catch {
-    try {
-      storage = { write: async value => localStorage.setItem(storageKey, JSON.stringify(value)) };
-      return JSON.parse(localStorage.getItem(storageKey) || "null");
-    } catch {
-      storage = undefined;
-      return null;
-    }
+    storage = undefined;
+    return immediate;
   }
 }
 
-function storeSave(next, notify = false) {
+function storeSave(draft, notify = false) {
+  const next = { ...draft, revision: Math.max(Date.now(), (record.revision || 0) + 1) };
+  let mirrored = false;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    mirrored = true;
+  } catch { /* IndexedDB can still save progress. */ }
   record = next;
   engine.savePending(true);
   saving = saving.then(async () => {
     try {
-      if (!storage) throw new Error("Lokale opslag is niet beschikbaar.");
-      await storage.write(next);
+      if (storage) {
+        try { await storage.write(next); }
+        catch (error) { if (!mirrored) throw error; }
+      } else if (!mirrored) throw new Error("Lokale opslag is niet beschikbaar.");
       lastFailed = undefined;
       if (record === next) {
         engine.savePending(false);
@@ -279,9 +291,9 @@ navigator.serviceWorker?.addEventListener("controllerchange", () => {
   if (requestReload) location.reload();
 });
 
-const tracks = ["theme", "depth", "central"];
+const tracks = ["theme", ...Array.from({ length: 12 }, (_, i) => "route-" + String(i).padStart(2, "0"))];
 const sounds = new Map();
-let audio, audioTrack, trackSource, musicGain, effectsGain;
+let audio, audioTrack, trackSource, trackEnvelope, musicGain, effectsGain;
 let persistenceRequested = false;
 function onPlayerGesture() {
   if (!audio || audio.state !== "running") unlockAudio();
@@ -318,16 +330,26 @@ function syncAudio(effect) {
   effectsGain.gain.value = effects / 4 * .66;
   const choice = music && active && !document.hidden ? tracks[engine.musicTrack()] : undefined;
   if (choice !== audioTrack) {
+    const now = audio.currentTime;
+    if (trackSource) {
+      trackEnvelope.gain.cancelScheduledValues(now);
+      trackEnvelope.gain.setTargetAtTime(0, now, .11);
+      trackSource.stop(now + .42);
+    }
     audioTrack = choice;
-    trackSource?.stop();
     trackSource = undefined;
     if (choice) sound(choice).then(buffer => {
       if (!buffer || audioTrack !== choice || trackSource) return;
       trackSource = audio.createBufferSource();
       trackSource.buffer = buffer;
       trackSource.loop = true;
-      trackSource.connect(musicGain);
+      trackEnvelope = audio.createGain();
+      trackEnvelope.gain.setValueAtTime(0, audio.currentTime);
+      trackEnvelope.gain.linearRampToValueAtTime(1, audio.currentTime + .45);
+      trackSource.connect(trackEnvelope);
+      trackEnvelope.connect(musicGain);
       trackSource.start();
+      for (const name of tracks) if (name !== choice && name !== "theme") sounds.delete(name);
     }).catch(() => {});
   }
   if (effects && effect && !document.hidden) sound("fx-" + effect).then(buffer => {
@@ -344,6 +366,7 @@ const controlLabels = {
   CINEMA: "A verder · B scène overslaan",
   TALK: "A verder",
   PUZZLE: "A bedienen · B hulp en opties",
+  VISTA: "A verkennen",
   BATTLE: "A kiezen · B terugtrekken"
 };
 function refresh() {
