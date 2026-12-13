@@ -44,14 +44,19 @@ globalThis.retrovoltGraphics = {
     ctx.fillText(value, x, y);
   },
   measure(value, size, bold) { ctx.font = font(size, bold); return ctx.measureText(value).width; },
-  image(name, x, y, w, h) {
+  image(name, x, y, w, h, opacity = 255) {
     if (!portraits.has(name)) {
       const picture = new Image();
       picture.src = "./assets/" + name + ".png";
       portraits.set(name, picture);
     }
     const picture = portraits.get(name);
-    if (picture.complete && picture.naturalWidth) ctx.drawImage(picture, x, y, w, h);
+    if (picture.complete && picture.naturalWidth) {
+      ctx.save();
+      ctx.globalAlpha *= opacity / 255;
+      ctx.drawImage(picture, x, y, w, h);
+      ctx.restore();
+    }
   }
 };
 
