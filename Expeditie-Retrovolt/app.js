@@ -598,7 +598,7 @@ document.addEventListener("visibilitychange", () => {
 });
 let lastFrame = 0;
 function animate(now) {
-  if (active && !document.hidden && now - lastFrame >= (engine?.battleAnimating?.() ? 31 : 85)) {
+  if (active && !document.hidden && now - lastFrame >= (engine?.frameInterval?.() ?? 85)) {
     lastFrame = now;
     refresh();
   }
