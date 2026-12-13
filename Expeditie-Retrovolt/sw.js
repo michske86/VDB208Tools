@@ -1,5 +1,5 @@
 const prefix = "expeditie-retrovolt-";
-const cacheName = prefix + "582916df4bc020bf";
+const cacheName = prefix + "6e231f45a1604a41";
 const files = [
   "./index.html",
   "./style.css",
