@@ -1,5 +1,5 @@
 const prefix = "expeditie-retrovolt-";
-const cacheName = prefix + "ed8e6502ad68c40e";
+const cacheName = prefix + "5ead409ba543a2e8";
 const files = [
   "./index.html",
   "./style.css",
@@ -11,13 +11,25 @@ const files = [
   "./assets/depth.wav",
   "./assets/foeke.png",
   "./assets/freek.png",
+  "./assets/fx-brush.wav",
+  "./assets/fx-coil.wav",
+  "./assets/fx-dish.wav",
   "./assets/fx-error.wav",
   "./assets/fx-find.wav",
+  "./assets/fx-fuse.wav",
+  "./assets/fx-ice.wav",
+  "./assets/fx-lock.wav",
   "./assets/fx-pulse.wav",
+  "./assets/fx-record.wav",
   "./assets/fx-relay.wav",
   "./assets/fx-save.wav",
+  "./assets/fx-scanner.wav",
+  "./assets/fx-solder.wav",
   "./assets/fx-switch.wav",
+  "./assets/fx-tape.wav",
   "./assets/fx-victory.wav",
+  "./assets/fx-water.wav",
+  "./assets/fx-wind.wav",
   "./assets/icon-180.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
