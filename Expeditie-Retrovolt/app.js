@@ -168,7 +168,7 @@ function download(file) {
   const url = link.href;
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  saveState.textContent = "Save geëxporteerd. Bewaar het bestand op een plek die je later kunt terugvinden.";
+  saveState.textContent = "Je back-up is gedownload. Bewaar dit bestand als je later op een ander toestel wilt verder spelen.";
 }
 
 async function importSave(file) {
@@ -255,7 +255,7 @@ async function offlineSetup() {
     offlineState.textContent = "Offline klaar · na installatie speel je verder via het icoon.";
     if (installedMode.matches || navigator.standalone === true) offlineState.textContent = "Offline klaar · je save blijft op dit toestel.";
   } catch {
-    offlineState.textContent = "Offline voorbereiden is mislukt. Open de pagina opnieuw met internet.";
+    offlineState.textContent = "De offline bestanden konden niet worden geladen. Open de pagina opnieuw met internet.";
   } finally { clearTimeout(timeout); }
 }
 
@@ -322,9 +322,10 @@ function syncAudio(effect) {
 
 const controlLabels = {
   FIELD: "A praten of gebruiken · B menu",
-  CINEMA: "A volgende dialoog · B scène overslaan",
-  PUZZLE: "A bedienen · B terug",
-  BATTLE: "A bevestigen · B terug"
+  CINEMA: "A verder · B scène overslaan",
+  TALK: "A verder",
+  PUZZLE: "A bedienen · B hulp en opties",
+  BATTLE: "A kiezen · B terugtrekken"
 };
 function refresh() {
   engine.frame();
