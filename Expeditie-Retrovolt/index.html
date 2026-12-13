@@ -16,7 +16,8 @@
     <a class="brand" href="../" aria-label="Naar Diestroyers Tools"><span class="brand-word">Diestroyers</span><span class="brand-sub">Tools</span></a>
     <nav aria-label="Retrovolt">
       <button id="install-open" type="button">Installeren</button>
-      <button id="save-open" type="button" disabled>Save</button>
+      <button id="save-now" type="button" disabled>Opslaan</button>
+      <button id="save-open" type="button" aria-haspopup="dialog" disabled>Back-up</button>
     </nav>
   </header>
 
@@ -51,7 +52,7 @@
             <button type="button" class="secondary" id="install-native" hidden>Installeer Retrovolt</button>
           </section>
         </div>
-        <p class="save-hint">Begin bij voorkeur via het icoon. Speel je eerst in de browser, dan kan je save daar apart blijven. Gebruik in dat geval <strong>Save exporteren</strong> om verder te spelen in de geïnstalleerde webapp.</p>
+        <p class="save-hint">Begin bij voorkeur via het icoon. Speel je eerst in de browser, dan kan je save daar apart blijven. Gebruik in dat geval <strong>Back-up → Exporteren</strong> om verder te spelen in de geïnstalleerde webapp.</p>
       </div>
       <div class="start">
         <button id="play" class="primary" type="button" disabled>Speel Retrovolt</button>
@@ -78,23 +79,22 @@
           <span id="controls-hint">A kiezen · B terug</span>
         </div>
       </div>
-      <details class="screen-text" id="screen-text">
-        <summary>Schermtekst en extra bediening</summary>
-        <div id="semantic-targets"></div>
-      </details>
     </section>
 
-    <section id="save-panel" class="save-panel" hidden aria-labelledby="save-title">
-      <h2 id="save-title">Je lokale save</h2>
-      <p>Retrovolt bewaart je voortgang op dit toestel, in deze webapp of browser. Bewaar af en toe een bestand om op een ander toestel verder te gaan.</p>
+    <dialog id="save-panel" class="save-panel" aria-labelledby="save-title">
+      <div class="save-heading">
+        <h2 id="save-title">Back-up van je save</h2>
+        <form method="dialog"><button type="submit" autofocus>Sluiten</button></form>
+      </div>
+      <p>Retrovolt slaat automatisch op dit toestel op. Met een back-upbestand kun je ook op een ander toestel verder spelen.</p>
       <div class="save-actions">
-        <button type="button" id="save-export">Save exporteren</button>
-        <button type="button" id="save-import">Save importeren</button>
+        <button type="button" id="save-export">Exporteren</button>
+        <button type="button" id="save-import">Importeren</button>
         <input id="save-file" type="file" accept=".json,application/json" hidden>
       </div>
       <p id="save-state" class="status" role="status"></p>
-    </section>
-    <p id="game-state" class="status game-state" role="status" hidden></p>
+    </dialog>
+    <p id="game-state" class="status game-state" role="status"></p>
     <p id="game-error" class="status error" role="alert" hidden></p>
     <button id="update" type="button" class="secondary update" hidden>Installeer de nieuwe versie</button>
   </main>

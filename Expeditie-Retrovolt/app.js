@@ -5,8 +5,8 @@ const screen = element("screen");
 const ctx = screen.getContext("2d", { alpha: false });
 const savePanel = element("save-panel");
 const saveState = element("save-state");
+const gameState = element("game-state");
 const play = element("play");
-const details = element("screen-text");
 const offlineState = element("offline-state");
 const installedMode = matchMedia("(display-mode: standalone)");
 const palettes = new Map();
@@ -46,6 +46,14 @@ let saving = Promise.resolve(true);
 let active = false;
 let importing = false;
 let requestReload = false;
+let noticeTimer;
+
+function showNotice(message, error = false) {
+  clearTimeout(noticeTimer);
+  gameState.toggleAttribute("data-error", error);
+  gameState.textContent = message;
+  if (!error) noticeTimer = setTimeout(() => { gameState.textContent = ""; }, 3400);
+}
 
 function openStorage() {
   return new Promise((resolve, reject) => {
@@ -102,29 +110,37 @@ function storeSave(next, notify = false) {
       lastFailed = undefined;
       if (record === next) {
         engine.savePending(false);
-        element("game-state").hidden = true;
+        if (gameState.hasAttribute("data-error")) showNotice("");
       }
       if (notify) engine.saved();
       saveState.textContent = next.main ? "Voortgang lokaal bewaard." : "Je voortgang wordt automatisch bewaard zodra je een Diestroyer kiest.";
       return true;
     } catch {
       lastFailed = next;
-      saveState.textContent = "Opslaan is mislukt. Exporteer je save voordat je de webapp sluit.";
-      element("game-state").textContent = saveState.textContent;
-      element("game-state").hidden = false;
+      saveState.textContent = "Opslaan is mislukt. Exporteer je voortgang via Back-up.";
+      showNotice(saveState.textContent, true);
       return false;
     }
   });
   return saving;
 }
 
-function keepProgress(notify = false) {
+function keepProgress(notify = false, force = false) {
   const main = engine.checkpoint();
   const settings = engine.settings();
   const reset = engine.consumedReset();
-  if (!reset && main === record.main && settings === record.settings && lastFailed !== record) return saving;
+  if (!force && !reset && main === record.main && settings === record.settings && lastFailed !== record) return saving;
   const reserve = reset ? "" : record.main && record.main !== main ? record.main : record.reserve;
   return storeSave({ main, reserve, settings }, notify);
+}
+
+async function saveNow() {
+  if (importing) return;
+  if (!engine.checkpoint()) {
+    showNotice("Kies eerst een Diestroyer om voortgang op te slaan.");
+    return;
+  }
+  if (await keepProgress(true, true)) showNotice("Voortgang lokaal bewaard.");
 }
 
 function exportSave() {
@@ -179,6 +195,8 @@ async function importSave(file) {
     }
     engine.importCheckpoint(checkpoint);
     saveState.textContent = "Save ingelezen. Kies ‘Verder als’ op het titelscherm.";
+    savePanel.close();
+    showNotice(saveState.textContent);
     syncAudio();
     if (active) refresh();
   } finally { importing = false; }
@@ -308,33 +326,11 @@ const controlLabels = {
   PUZZLE: "A bedienen · B terug",
   BATTLE: "A bevestigen · B terug"
 };
-let labels = "";
-function refreshTargets() {
-  if (!details.open) return;
-  const items = Array.from({ length: engine.targetCount() }, (_, index) =>
-    [engine.targetLabel(index), engine.targetClickable(index)]);
-  const key = JSON.stringify(items);
-  if (key === labels) return;
-  labels = key;
-  const container = element("semantic-targets");
-  const focused = container.contains(document.activeElement) ? document.activeElement.dataset.target : undefined;
-  container.replaceChildren(...items.map(([label, clickable], index) => {
-    const item = document.createElement(clickable ? "button" : "p");
-    item.textContent = label;
-    if (clickable) {
-      item.dataset.target = index;
-      item.onclick = () => act(() => engine.activate(index));
-    }
-    return item;
-  }));
-  if (focused !== undefined) (container.querySelector(`[data-target="${focused}"]`) || details.querySelector("summary")).focus();
-}
 function refresh() {
   engine.frame();
   const status = engine.status();
   game.dataset.screen = status;
   element("controls-hint").textContent = controlLabels[status] || "A kiezen · B terug";
-  refreshTargets();
 }
 function act(change) {
   if (!active || !engine || importing) return;
@@ -366,10 +362,18 @@ element("install-open").onclick = () => {
   syncAudio();
   element("install-instructions").scrollIntoView({ block: "nearest" });
 };
+element("save-now").onclick = saveNow;
 element("save-open").onclick = () => {
-  savePanel.hidden = !savePanel.hidden;
-  if (!savePanel.hidden) savePanel.scrollIntoView({ block: "nearest" });
+  stopHold();
+  savePanel.showModal();
 };
+savePanel.addEventListener("click", event => {
+  const box = savePanel.getBoundingClientRect();
+  if (event.target === savePanel
+    && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
+    savePanel.close();
+  }
+});
 element("save-export").onclick = exportSave;
 element("save-import").onclick = () => element("save-file").click();
 element("save-file").onchange = event => {
@@ -377,7 +381,6 @@ element("save-file").onchange = event => {
   if (file) importSave(file);
   event.target.value = "";
 };
-details.addEventListener("toggle", refreshTargets);
 
 let holdTimer, holdPointer;
 function stopHold() {
@@ -420,7 +423,7 @@ const keys = new Map(Object.entries({
 addEventListener("keydown", event => {
   const key = keys.get(event.key) ?? keys.get(event.key.toLowerCase());
   if (!active || key === undefined || event.ctrlKey || event.metaKey || event.altKey
-    || !savePanel.hidden || event.target.closest?.("input,textarea,select,summary,[contenteditable]")
+    || savePanel.open || event.target.closest?.("input,textarea,select,[contenteditable]")
     || event.key === "Enter" && event.target.closest?.("button")
     || event.repeat && (key >= 4 || !engine.canRepeat())) return;
   event.preventDefault();
@@ -459,6 +462,7 @@ async function boot() {
     if (restored !== record.main) await storeSave({ main: restored, reserve: restored, settings: engine.settings() });
     saveState.textContent ||= restored ? "Voortgang lokaal bewaard." : "Je voortgang wordt automatisch bewaard zodra je een Diestroyer kiest.";
     play.disabled = false;
+    element("save-now").disabled = false;
     element("save-open").disabled = false;
   } catch (error) {
     console.error(error);
