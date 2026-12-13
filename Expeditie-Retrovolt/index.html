@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191522">
+  <meta name="description" content="Speel Expeditie Retrovolt, het offline pixel-RPG van de Diestroyers.">
+  <title>Expeditie Retrovolt · Diestroyers</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Naar Diestroyers Tools"><span class="brand-word">Diestroyers</span><span class="brand-sub">Tools</span></a>
+    <nav aria-label="Retrovolt">
+      <button id="install-open" type="button">Installeren</button>
+      <button id="save-open" type="button" disabled>Save</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+      <div class="masthead">
+        <img src="./assets/icon-192.png" width="100" height="100" alt="">
+        <div>
+          <h1 id="welcome-title">Expeditie<br><strong>Retrovolt</strong></h1>
+          <p>Het offline avontuur van de Diestroyers</p>
+        </div>
+      </div>
+      <div class="install" id="install-instructions">
+        <h2>Zet Retrovolt op je beginscherm</h2>
+        <div class="platforms">
+          <section aria-labelledby="ios-title">
+            <h3 id="ios-title">iPhone of iPad</h3>
+            <ol>
+              <li>Open deze link in <strong>Safari</strong>.</li>
+              <li>Tik op <strong>Delen → Zet op beginscherm</strong>.</li>
+              <li>Kies <strong>Open als webapp</strong>, indien getoond. Tik op <strong>Voeg toe</strong>.</li>
+              <li>Start Retrovolt via het icoon op je beginscherm.</li>
+            </ol>
+          </section>
+          <section aria-labelledby="android-title">
+            <h3 id="android-title">Android of Android-foldable</h3>
+            <ol>
+              <li>Open deze link in <strong>Chrome</strong>.</li>
+              <li>Tik op <strong>⋮ → Toevoegen aan startscherm → Installeren</strong>. De menutekst kan per toestel verschillen.</li>
+              <li>Open Retrovolt via het nieuwe icoon.</li>
+            </ol>
+            <button type="button" class="secondary" id="install-native" hidden>Installeer Retrovolt</button>
+          </section>
+        </div>
+        <p class="save-hint">Begin bij voorkeur via het icoon. Speel je eerst in de browser, dan kan je save daar apart blijven. Gebruik in dat geval <strong>Save exporteren</strong> om verder te spelen in de geïnstalleerde webapp.</p>
+      </div>
+      <div class="start">
+        <button id="play" class="primary" type="button" disabled>Speel Retrovolt</button>
+        <p id="offline-state" class="status" role="status">Retrovolt wordt geladen…</p>
+      </div>
+      <noscript>Schakel JavaScript in voor Retrovolt.</noscript>
+    </section>
+
+    <section id="game" class="game" hidden aria-label="Expeditie Retrovolt">
+      <div class="scene">
+        <canvas id="screen" width="512" height="636" aria-label="Speelveld"></canvas>
+      </div>
+      <div class="gamepad" aria-label="Spelbediening">
+        <div class="arrows" aria-label="Richtingstoetsen">
+          <button type="button" data-key="0" aria-label="Omhoog">▲</button>
+          <button type="button" data-key="3" aria-label="Naar links">◀</button>
+          <span class="pad-center" aria-hidden="true"></span>
+          <button type="button" data-key="1" aria-label="Naar rechts">▶</button>
+          <button type="button" data-key="2" aria-label="Omlaag">▼</button>
+        </div>
+        <div class="action-keys">
+          <button type="button" data-key="4" class="button-a" aria-label="A: actie">A</button>
+          <button type="button" data-key="5" class="button-b" aria-label="B: terug of menu">B</button>
+          <span id="controls-hint">A kiezen · B terug</span>
+        </div>
+      </div>
+      <details class="screen-text" id="screen-text">
+        <summary>Schermtekst en extra bediening</summary>
+        <div id="semantic-targets"></div>
+      </details>
+    </section>
+
+    <section id="save-panel" class="save-panel" hidden aria-labelledby="save-title">
+      <h2 id="save-title">Je lokale save</h2>
+      <p>Retrovolt bewaart je voortgang op dit toestel, in deze webapp of browser. Bewaar af en toe een bestand om op een ander toestel verder te gaan.</p>
+      <div class="save-actions">
+        <button type="button" id="save-export">Save exporteren</button>
+        <button type="button" id="save-import">Save importeren</button>
+        <input id="save-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="save-state" class="status" role="status"></p>
+    </section>
+    <p id="game-state" class="status game-state" role="status" hidden></p>
+    <p id="game-error" class="status error" role="alert" hidden></p>
+    <button id="update" type="button" class="secondary update" hidden>Installeer de nieuwe versie</button>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
