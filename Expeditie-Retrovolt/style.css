@@ -64,7 +64,7 @@ h3 { font-size: 1rem; color: var(--mint); }
 #screen {
   display: block;
   width: min(100%, 500px, max(220px, calc((100svh - 220px) * .805)));
-  aspect-ratio: 256 / 318; height: auto; image-rendering: pixelated;
+  aspect-ratio: 256 / 318; height: auto;
   touch-action: none; background: var(--background); border: 1px solid #65566b;
   border-radius: 5px; box-shadow: 0 2px 0 #0f0d16, 0 13px 36px #08080ca0;
 }

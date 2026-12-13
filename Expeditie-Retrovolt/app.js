@@ -13,6 +13,17 @@ const isInstalled = () => installedMode.matches || navigator.standalone === true
 const palettes = new Map();
 const portraits = new Map();
 const font = (size, bold) => `${bold ? 700 : 400} ${size}px ui-monospace, Menlo, Consolas, monospace`;
+let renderScale = 2;
+function fitScreen() {
+  const width = screen.clientWidth;
+  if (!width) return;
+  const next = Math.max(2, Math.min(5, Math.ceil(width * devicePixelRatio / 256)));
+  if (next === renderScale) return;
+  renderScale = next;
+  screen.width = 256 * renderScale;
+  screen.height = 318 * renderScale;
+}
+new ResizeObserver(fitScreen).observe(screen);
 function color(rgb) {
   if (!palettes.has(rgb)) {
     const alpha = rgb >>> 24;
@@ -23,7 +34,7 @@ function color(rgb) {
 }
 globalThis.retrovoltGraphics = {
   ctx,
-  begin() { ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = false; },
+  begin() { ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0); ctx.imageSmoothingEnabled = false; },
   clip(x, y, right, bottom) { ctx.beginPath(); ctx.rect(x, y, right - x, bottom - y); ctx.clip(); },
   rect(x, y, w, h, rgb) { ctx.fillStyle = color(rgb); ctx.fillRect(x, y, w, h); },
   text(value, x, y, size, bold, rgb) {
