@@ -1,5 +1,5 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-09T17:28:00.702Z",
+  "version": "2026-12-14T17:20:32.249Z",
   "entries": [
     {
       "name": "zDiestroyersLogo.png",
@@ -7,7 +7,7 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     },
     {
       "name": "kerstgroep.png",
-      "active": true
+      "active": false
     },
     {
       "name": "Electrolux011026.311226.png",
