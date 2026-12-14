@@ -1,5 +1,5 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-14T17:20:43.419Z",
+  "version": "2026-12-14T17:20:57.791Z",
   "entries": [
     {
       "name": "zDiestroyersLogo.png",
@@ -36,6 +36,10 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     {
       "name": "Advents-incentive.png",
       "active": false
+    },
+    {
+      "name": "66889.png",
+      "active": true
     }
   ]
 };
