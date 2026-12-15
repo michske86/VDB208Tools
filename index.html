@@ -59,6 +59,18 @@
     .brand { display: flex; align-items: center; gap: .7rem; margin: 0; }
     .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
     .brand-wordmark { font: italic 800 clamp(1.35rem, 4vw, 2rem)/1 var(--headline); letter-spacing: .045em; text-transform: uppercase; }
+    .masthead-actions { position: relative; display: flex; align-items: center; gap: .9rem; }
+    .teamblik-button { min-height: 2.4rem; padding: .3rem .6rem; border: 1px solid #ffffff50; border-radius: .35rem; background: transparent; color: var(--white); font-size: .82rem; font-weight: 700; }
+    .teamblik-button:hover, .teamblik-button[aria-expanded="true"] { background: #ffffff19; }
+    .teamblik-panel { position: absolute; z-index: 4; top: calc(100% + .8rem); right: 0; width: min(20rem, calc(100vw - 1.5rem)); padding: .65rem .8rem .55rem; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: .5rem; background: var(--white); color: var(--ink); box-shadow: 0 .45rem 1.6rem #17171b30; }
+    .teamblik-panel h2 { margin: 0 0 .3rem; font: 800 1.3rem/1.1 var(--headline); }
+    .teamblik-panel dl { margin: 0; }
+    .teamblik-panel dl > div { display: grid; grid-template-columns: 2.45rem 1fr; align-items: baseline; gap: .45rem; padding: .25rem 0; border-top: 1px solid #efeae3; font-size: .85rem; }
+    .teamblik-panel dt { font-weight: 750; }
+    .teamblik-panel dd { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem; margin: 0; font-variant-numeric: tabular-nums; }
+    .teamblik-panel dd strong { white-space: nowrap; }
+    .teamblik-panel dd span { color: var(--muted); font-size: .74rem; text-align: right; }
+    .teamblik-update, .teamblik-status { margin: .4rem 0 0; color: var(--muted); font-size: .76rem; }
     .header-clock { flex: 0 0 auto; display: grid; gap: .12rem; text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .header-clock-date { color: #f0e9e9; font-size: .79rem; }
     .header-clock-time { color: var(--white); font-size: 1rem; font-weight: 700; }
@@ -174,13 +186,19 @@
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
     }
     @media (max-width: 450px) {
-      .masthead { min-height: 3.65rem; }
+      .masthead { min-height: 3.65rem; gap: .35rem; }
+      .masthead-actions { gap: .4rem; }
+      .teamblik-button { min-height: 2.3rem; padding-inline: .4rem; font-size: .75rem; }
       .brand { gap: .42rem; }
       .brand img { width: 1.9rem; height: 1.9rem; }
       .header-clock-date { font-size: .72rem; }
       .header-clock-time { font-size: .88rem; }
       .search button { flex-basis: 3rem; }
       .directory-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 360px) {
+      .brand-wordmark { font-size: 1.05rem; letter-spacing: .025em; }
+      .brand img { width: 1.65rem; height: 1.65rem; }
     }
   </style>
   <link rel="stylesheet" href="todo/todo.css?v=4">
@@ -194,10 +212,19 @@
         <img src="Diestroyers/assets/Logo_Diestroyers_Full.png" width="40" height="40" alt="">
         <span class="brand-wordmark">Diestroyers</span>
       </h1>
-      <time class="header-clock" id="header-clock" hidden>
-        <span class="header-clock-date"></span>
-        <span class="header-clock-time"></span>
-      </time>
+      <div class="masthead-actions">
+        <button type="button" class="teamblik-button" id="teamblik-knop" aria-controls="teamblik-paneel" aria-expanded="false">Teamblik</button>
+        <time class="header-clock" id="header-clock" hidden>
+          <span class="header-clock-date"></span>
+          <span class="header-clock-time"></span>
+        </time>
+        <section class="teamblik-panel" id="teamblik-paneel" aria-labelledby="teamblik-titel" hidden>
+          <h2 id="teamblik-titel">Winkelstand</h2>
+          <p class="teamblik-status" id="teamblik-status" role="status" hidden></p>
+          <dl id="teamblik-resultaten" hidden></dl>
+          <p class="teamblik-update" hidden>Laatste update: <time id="teamblik-update"></time></p>
+        </section>
+      </div>
     </div>
   </header>
 
@@ -359,6 +386,7 @@
     <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
   </dialog>
 
+  <script type="module" src="Diestroyers/assets/teamblik.mjs?v=1"></script>
   <script type="module" src="todo/client.js?v=5"></script>
   <script type="module" src="meldingen/launch.mjs?v=3"></script>
 
