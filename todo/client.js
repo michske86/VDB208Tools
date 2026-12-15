@@ -1,3 +1,5 @@
+import { formatTaskDate } from "./date.mjs";
+
 const panel = document.querySelector("#diestroyers-todo");
 const taskForm = panel.querySelector("#todo-form");
 const list = panel.querySelector("#todo-tasks");
@@ -44,6 +46,7 @@ function edit(task) {
   editing = task;
   taskForm.elements.title.value = task.title;
   taskForm.elements.assignee.value = task.assignee;
+  taskForm.elements.deadline.value = task.deadline || "";
   save.textContent = "Wijziging opslaan";
   taskForm.hidden = false;
   add.hidden = true;
@@ -89,6 +92,14 @@ function render() {
       const owner = document.createElement("small");
       owner.textContent = task.assignee;
       description.append(owner);
+    }
+    if (task.deadline) {
+      const date = document.createElement("time");
+      date.dateTime = task.deadline;
+      date.textContent = "Deadline: " + formatTaskDate(task.deadline);
+      const deadline = document.createElement("small");
+      deadline.append(date);
+      description.append(deadline);
     }
     entry.append(toggle, description);
     const editButton = editButtonTemplate.content.firstElementChild.cloneNode(true);
@@ -178,6 +189,7 @@ taskForm.addEventListener("submit", event => {
   changeTask(editing, {
     title: taskForm.elements.title.value,
     assignee: taskForm.elements.assignee.value,
+    deadline: taskForm.elements.deadline.value || null,
     done: Boolean(editing?.done)
   }, true);
 });

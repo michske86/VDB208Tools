@@ -5,7 +5,7 @@ const keyPattern = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const reportId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const isRecord = value => Boolean(value && typeof value === "object" && !Array.isArray(value));
 const isText = (value, limit) => typeof value === "string" && value.trim().length > 0 && value.length <= limit;
-const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+export const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 function validRule(rule, fields) {

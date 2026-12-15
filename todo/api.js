@@ -1,7 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
-import { handleReports, initReports } from "../meldingen/storage.mjs";
+import { handleReports, initReports, isDay } from "../meldingen/storage.mjs";
 
 const SESSION_SECONDS = 12 * 60 * 60;
+const TASK_FIELDS = "id, title, assignee, done, version, deadline";
+const COMPLETED_PAGE_SIZE = 40;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
 
@@ -137,7 +139,9 @@ function taskFields(data) {
   const title = data.title.trim();
   const assignee = data.assignee.trim();
   if (!title || title.length > 180 || assignee.length > 60) return null;
-  return { title, assignee, done: Number(data.done) };
+  const { deadline } = data;
+  if (deadline !== undefined && deadline !== null && deadline !== "" && !isDay(deadline)) return null;
+  return { title, assignee, done: Number(data.done), deadline: deadline === undefined ? undefined : deadline || null };
 }
 
 export class StoreTasks extends DurableObject {
@@ -147,16 +151,29 @@ export class StoreTasks extends DurableObject {
     this.sql.exec(
       "CREATE TABLE IF NOT EXISTS tasks (" +
       "id TEXT PRIMARY KEY, title TEXT NOT NULL, assignee TEXT NOT NULL, done INTEGER NOT NULL, " +
-      "version INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL)"
+      "version INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, deadline TEXT, completed_at INTEGER)"
     );
+    const columns = new Set(this.sql.exec("PRAGMA table_info(tasks)").toArray().map(column => column.name));
+    if (!columns.has("deadline")) this.sql.exec("ALTER TABLE tasks ADD COLUMN deadline TEXT");
+    if (!columns.has("completed_at")) this.sql.exec("ALTER TABLE tasks ADD COLUMN completed_at INTEGER");
   }
 
   task(id) {
-    return this.sql.exec("SELECT id, title, assignee, done, version FROM tasks WHERE id = ?", id).toArray()[0];
+    return this.sql.exec("SELECT " + TASK_FIELDS + " FROM tasks WHERE id = ?", id).toArray()[0];
   }
 
   async fetch(request) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    if (path === "/management/afgewerkte-taken" && request.method === "GET") {
+      const offset = Number(url.searchParams.get("offset") || 0);
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) return json({ message: "Ongeldige pagina." }, 400);
+      const tasks = this.sql.exec(
+        "SELECT id, title, assignee, deadline, completed_at AS completedAt FROM tasks WHERE done = 1 " +
+        "ORDER BY completed_at DESC, created_at DESC, id LIMIT ? OFFSET ?", COMPLETED_PAGE_SIZE + 1, offset
+      ).toArray();
+      return json({ tasks: tasks.slice(0, COMPLETED_PAGE_SIZE), more: tasks.length > COMPLETED_PAGE_SIZE });
+    }
     if (path === "/meldingen" || path.startsWith("/meldingen/") || path.startsWith("/management/")) {
       if (!this.reportsReady) {
         initReports(this.sql);
@@ -165,19 +182,21 @@ export class StoreTasks extends DurableObject {
       return handleReports(request, this.sql, json, body);
     }
     if (path === "/tasks" && request.method === "GET") {
-      const tasks = this.sql.exec("SELECT id, title, assignee, done, version FROM tasks ORDER BY done, created_at DESC, id").toArray();
+      const tasks = this.sql.exec("SELECT " + TASK_FIELDS + " FROM tasks ORDER BY done, created_at DESC, id").toArray();
       return json({ tasks });
     }
     if (path === "/tasks" && request.method === "POST") {
       const data = await body(request);
       const fields = taskFields(data);
       if (!fields || typeof data.id !== "string" || !uuid.test(data.id)) return json({ error: "fields" }, 400);
+      const now = Date.now();
       this.sql.exec(
-        "INSERT INTO tasks (id, title, assignee, done, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
-        data.id, fields.title, fields.assignee, fields.done, Date.now()
+        "INSERT INTO tasks (id, title, assignee, done, created_at, deadline, completed_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
+        data.id, fields.title, fields.assignee, fields.done, now, fields.deadline ?? null, fields.done ? now : null
       );
       const task = this.task(data.id);
-      if (task.title !== fields.title || task.assignee !== fields.assignee || task.done !== fields.done) {
+      if (task.title !== fields.title || task.assignee !== fields.assignee || task.done !== fields.done ||
+          (fields.deadline !== undefined && task.deadline !== fields.deadline)) {
         return json({ error: "conflict", task }, 409);
       }
       return json({ task }, 201);
@@ -188,8 +207,12 @@ export class StoreTasks extends DurableObject {
       const fields = taskFields(data);
       if (!uuid.test(id) || !fields || !Number.isSafeInteger(data.version) || data.version < 1) return json({ error: "fields" }, 400);
       const changed = this.sql.exec(
-        "UPDATE tasks SET title = ?, assignee = ?, done = ?, version = version + 1 WHERE id = ? AND version = ? RETURNING id, title, assignee, done, version",
-        fields.title, fields.assignee, fields.done, id, data.version
+        "UPDATE tasks SET title = ?, assignee = ?, done = ?, " +
+        "deadline = CASE WHEN ? THEN ? ELSE deadline END, " +
+        "completed_at = CASE WHEN ? = 0 THEN NULL WHEN done = 0 THEN ? ELSE completed_at END, " +
+        "version = version + 1 WHERE id = ? AND version = ? RETURNING " + TASK_FIELDS,
+        fields.title, fields.assignee, fields.done, Number(fields.deadline !== undefined), fields.deadline ?? null,
+        fields.done, Date.now(), id, data.version
       ).toArray()[0];
       if (!changed) return json({ error: "conflict", task: this.task(id) }, 409);
       return json({ task: changed });

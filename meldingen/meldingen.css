@@ -45,6 +45,8 @@
 .meld-brand img { border-radius: 50%; }
 .meld-followup h1 { margin: 0 0 .65rem; font: 800 clamp(2rem, 5vw, 2.7rem)/1.15 "Barlow Condensed", system-ui, sans-serif; }
 .meld-followup :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.meld-task-list { margin: 0; padding: 0; list-style: none; }
+.meld-task-list strong { overflow-wrap: anywhere; }
 .meld-toolbar { justify-content: space-between; }
 .meld-report-title { display: inline-grid; gap: .2rem; }
 .meld-report-title small { color: var(--muted); font-weight: 400; }

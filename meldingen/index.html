@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=DM+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="meldingen.css?v=1">
+  <link rel="stylesheet" href="meldingen.css?v=2">
 </head>
 <body class="meld-followup">
   <header class="meld-followup-header">
@@ -25,12 +25,13 @@
       <button class="meld-button meld-primary">Open Management Opvolging</button>
     </form>
     <p id="management-status" class="meld-status" role="status"></p>
-    <section id="management-board" class="meld-stack" aria-label="Meldingen" hidden>
+    <section id="management-board" class="meld-stack" aria-label="Managementoverzichten" hidden>
       <div class="meld-row meld-toolbar">
-        <div id="management-tabs" class="meld-row" role="group" aria-label="Status">
+        <div id="management-tabs" class="meld-row" role="group" aria-label="Overzicht">
           <button type="button" class="meld-button" data-view="open" aria-pressed="true">Openstaand</button>
           <button type="button" class="meld-button" data-view="info" aria-pressed="false">Ter info</button>
           <button type="button" class="meld-button" data-view="archive" aria-pressed="false">Archief</button>
+          <button type="button" class="meld-button" data-view="tasks" aria-pressed="false">Afgewerkte To Do’s</button>
         </div>
         <div class="meld-row">
           <button type="button" class="meld-button meld-small" id="management-refresh">Vernieuw</button>
@@ -43,9 +44,10 @@
         <label class="meld-field">Ingediend tot en met<input name="to" type="date"></label>
       </form>
       <div class="meld-stack" id="management-reports"></div>
+      <ul class="meld-stack meld-task-list" id="management-tasks" aria-label="Afgewerkte To Do’s" hidden></ul>
       <button type="button" class="meld-button" id="management-more" hidden>Meer meldingen laden</button>
     </section>
   </main>
-  <script type="module" src="management.mjs?v=1"></script>
+  <script type="module" src="management.mjs?v=2"></script>
 </body>
 </html>

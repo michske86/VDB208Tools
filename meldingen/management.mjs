@@ -1,10 +1,12 @@
 import { $, call, dateTime, formatAnswer, labelled, managementKey, node, readSession, saveSession, sessionGate } from "./ui.mjs";
+import { formatTaskDate } from "../todo/date.mjs";
 
 const gate = $("#management-gate");
 const status = $("#management-status");
 const board = $("#management-board");
 const filters = $("#management-filters");
 const list = $("#management-reports");
+const taskList = $("#management-tasks");
 const more = $("#management-more");
 const tabs = $("#management-tabs");
 let view = "open";
@@ -15,6 +17,7 @@ function showGate(message = "") {
   requestNumber++;
   saveSession(managementKey, null);
   list.replaceChildren();
+  taskList.replaceChildren();
   board.hidden = true;
   gate.hidden = false;
   status.textContent = message;
@@ -76,10 +79,26 @@ function renderReport(report) {
   return details;
 }
 
+function renderTask(task) {
+  const item = node("li", undefined, "meld-card");
+  const metadata = [task.assignee || "Onverdeeld"];
+  if (task.deadline) metadata.push("Deadline: " + formatTaskDate(task.deadline));
+  metadata.push(Number.isFinite(task.completedAt) ? "Afgevinkt op " + dateTime.format(task.completedAt) : "Afvinkdatum onbekend");
+  const details = node("div", undefined, "meld-report-title");
+  details.append(node("strong", task.title), node("small", metadata.join(" · ")));
+  item.append(details);
+  return item;
+}
+
 async function load(append = false) {
   const current = ++requestNumber;
   const start = append ? offset : 0;
-  const values = new FormData(filters);
+  const taskView = view === "tasks";
+  const targetList = taskView ? taskList : list;
+  filters.hidden = taskView;
+  list.hidden = taskView;
+  taskList.hidden = !taskView;
+  const values = taskView ? new FormData() : new FormData(filters);
   if (values.get("from") && values.get("to") && values.get("from") > values.get("to")) {
     status.textContent = "De begindatum moet voor of op de einddatum liggen.";
     list.replaceChildren();
@@ -87,27 +106,30 @@ async function load(append = false) {
     return;
   }
   const params = new URLSearchParams(values);
-  params.set("status", view);
+  if (!taskView) params.set("status", view);
   params.set("offset", start);
   more.disabled = true;
   if (!append) {
-    list.replaceChildren();
+    targetList.replaceChildren();
     more.hidden = true;
   }
-  status.textContent = "Meldingen laden…";
+  more.textContent = taskView ? "Meer taken laden" : "Meer meldingen laden";
+  status.textContent = taskView ? "Afgewerkte taken laden…" : "Meldingen laden…";
   try {
-    const { reports, types, more: hasMore } = await call("/management/meldingen?" + params, { token: readSession(managementKey) });
+    const route = taskView ? "/management/afgewerkte-taken?" : "/management/meldingen?";
+    const response = await call(route + params, { token: readSession(managementKey) });
     if (current !== requestNumber) return;
-    const select = filters.elements.type;
-    const chosen = select.value;
-    select.replaceChildren(new Option("Alle categorieën", ""), ...types.map(type => new Option(type.name, type.id)));
-    select.value = [...select.options].some(option => option.value === chosen) ? chosen : "";
-    const items = reports.map(renderReport);
-    if (!append && !items.length) items.push(node("p", "Geen meldingen voor deze selectie.", "meld-note"));
-    list.append(...items);
-    offset = start + reports.length;
-    more.hidden = !hasMore;
-    status.textContent = "";
+    if (!taskView) {
+      const select = filters.elements.type;
+      const chosen = select.value;
+      select.replaceChildren(new Option("Alle categorieën", ""), ...response.types.map(type => new Option(type.name, type.id)));
+      select.value = [...select.options].some(option => option.value === chosen) ? chosen : "";
+    }
+    const items = taskView ? response.tasks : response.reports;
+    targetList.append(...items.map(taskView ? renderTask : renderReport));
+    offset = start + items.length;
+    more.hidden = !response.more;
+    status.textContent = append || items.length ? "" : taskView ? "Er zijn nog geen afgewerkte taken." : "Geen meldingen voor deze selectie.";
   } catch (error) {
     if (current !== requestNumber) return;
     if (error.status === 401) showGate("Je managementsessie is verlopen.");

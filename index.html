@@ -353,6 +353,7 @@
               <form class="todo-form todo-editor" id="todo-form" hidden>
                 <label>Taak<input name="title" maxlength="180" required></label>
                 <label>Wie neemt dit op?<input name="assignee" maxlength="60" placeholder="Optioneel"></label>
+                <label>Deadline (optioneel)<input name="deadline" type="date"></label>
                 <div class="todo-editor-actions">
                   <button class="todo-primary" type="submit" id="todo-save">Taak toevoegen</button>
                   <button type="button" id="todo-cancel-edit">Annuleren</button>
@@ -405,7 +406,7 @@
   </dialog>
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
-  <script type="module" src="todo/client.js?v=6"></script>
+  <script type="module" src="todo/client.js?v=7"></script>
   <script type="module" src="meldingen/launch.mjs?v=3"></script>
 
 
