@@ -126,6 +126,38 @@
     .form-dialog button:hover { border-color: var(--red); }
     .form-dialog iframe { display: block; width: 100%; height: min(46rem, calc(100dvh - 9rem)); min-height: 12rem; border: 0; }
     .form-dialog-link { display: block; padding: .65rem .9rem; border-top: 1px solid var(--line); color: var(--red); font-size: .9rem; }
+    body:has(.sleep-dialog[open]) { overflow: hidden; }
+    .sleep-dialog {
+      width: min(28rem, calc(100% - 2rem));
+      padding: 1.5rem;
+      border: 0;
+      background: transparent;
+      color: var(--white);
+      text-align: center;
+    }
+    .sleep-dialog::backdrop { background: #17171b; }
+    @supports (backdrop-filter: blur(1px)) {
+      .sleep-dialog::backdrop { background: #17171bdb; backdrop-filter: blur(20px); }
+    }
+    .sleep-dialog img {
+      display: block;
+      width: clamp(7rem, 26vw, 11rem);
+      height: auto;
+      margin: 0 auto 1.5rem;
+      border-radius: 50%;
+    }
+    .sleep-dialog button {
+      max-width: 100%;
+      min-height: 3rem;
+      padding: .65rem 1rem;
+      border: 1px solid #ffffff50;
+      border-radius: .5rem;
+      background: var(--red);
+      color: var(--white);
+      font-weight: 700;
+    }
+    .sleep-dialog button:hover { background: var(--deep-red); }
+    .sleep-dialog button:focus-visible { outline-color: var(--white); }
     footer a { margin-left: .75rem; }
     footer { margin-block: 1.6rem; padding-block: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
@@ -283,10 +315,50 @@
     <a class="form-dialog-link" target="_blank" rel="noopener">Open in Microsoft Forms ↗</a>
   </dialog>
 
+  <dialog class="sleep-dialog" id="slaapstand" aria-label="Diestroyers Launchpad in slaapstand">
+    <img src="Diestroyers/assets/Logo_Diestroyers_Full.png" width="176" height="176" alt="Diestroyers">
+    <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
+  </dialog>
+
   <script type="module" src="todo/client.js?v=2"></script>
 
 
   <script>
+    (() => {
+      const idleTime = 5 * 60 * 1000;
+      const sleepDialog = document.querySelector("#slaapstand");
+      let sleepAt = Date.now() + idleTime;
+      let sleepTimer;
+
+      function checkSleep() {
+        clearTimeout(sleepTimer);
+        if (sleepDialog.open) return;
+        const remaining = sleepAt - Date.now();
+        if (remaining > 0) {
+          sleepTimer = setTimeout(checkSleep, remaining);
+          return;
+        }
+        sleepDialog.showModal();
+      }
+
+      function recordActivity(event) {
+        if (event.isTrusted && !sleepDialog.open) sleepAt = Date.now() + idleTime;
+      }
+
+      for (const event of ["pointerdown", "click", "scroll", "wheel", "keydown"]) {
+        window.addEventListener(event, recordActivity, { capture: true, passive: true });
+      }
+      window.addEventListener("pageshow", checkSleep);
+      document.addEventListener("visibilitychange", checkSleep);
+      sleepDialog.addEventListener("cancel", event => event.preventDefault());
+      sleepDialog.querySelector("button").addEventListener("click", () => {
+        const url = new URL(location.href);
+        url.searchParams.set("heractiveer", String(Date.now()));
+        location.replace(url.href);
+      });
+      checkSleep();
+    })();
+
     const searchForm = document.querySelector(".search");
     const searchInput = document.querySelector("#zoeken");
     const dumpingboxBanner = document.querySelector("#dumpingbox-banner");
