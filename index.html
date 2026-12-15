@@ -26,7 +26,7 @@
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--body); }
+    body { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--body); }
     a { color: inherit; }
     button, input { font: inherit; }
     button { cursor: pointer; }
@@ -53,8 +53,9 @@
       transform: translateY(-160%);
     }
     .skip:focus { transform: none; }
-    .topbar { background: #17171b; color: var(--white); border-bottom: 4px solid var(--red); }
-    .topbar :focus-visible { outline-color: var(--white); }
+    .topbar, .bottom-bar { background: #17171b; color: var(--white); }
+    .topbar { border-bottom: 4px solid var(--red); }
+    .topbar :focus-visible, .bottom-bar :focus-visible { outline-color: var(--white); }
     .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 4rem; }
     .brand { display: flex; align-items: center; gap: .7rem; margin: 0; }
     .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
@@ -210,8 +211,15 @@
     }
     .sleep-dialog button:hover { background: var(--deep-red); }
     .sleep-dialog button:focus-visible { outline-color: var(--white); }
-    footer a { margin-left: .75rem; }
-    footer { margin-block: 1.6rem; padding-block: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    .bottom-bar { margin-top: auto; border-top: 4px solid var(--red); }
+    .bottom-bar-inner { display: flex; align-items: center; justify-content: flex-end; min-height: 3.65rem; }
+    .back-to-top { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .35rem; text-decoration: none; }
+    .back-to-top:hover { background: #ffffff10; }
+    .back-to-top-icon { position: relative; width: 1.125rem; height: 1.125rem; }
+    .back-to-top-icon::before, .back-to-top-icon::after { content: ""; position: absolute; }
+    .back-to-top-icon::before { top: .19rem; left: .255rem; width: .62rem; height: .62rem; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
+    .back-to-top-icon::after { inset: .15rem 0 0 calc(50% - 1px); border-left: 2px solid currentColor; }
+    .launchpad-main { padding-bottom: 1.6rem; }
 
     @media (max-width: 720px) {
       .wrap { width: calc(100% - 1.5rem); }
@@ -240,7 +248,7 @@
 </head>
 <body>
   <a class="skip" href="#zoeken">Naar zoeken</a>
-  <header class="topbar">
+  <header class="topbar" id="boven" tabindex="-1">
     <div class="wrap masthead">
       <h1 class="brand">
         <img src="Diestroyers/assets/Logo_Diestroyers_Full.png" width="40" height="40" alt="">
@@ -261,7 +269,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap launchpad-main">
     <div class="launch">
       <form class="search" role="search" action="https://groupefnac-my.sharepoint.com/query" method="get" target="_blank" rel="noopener">
         <label for="zoeken" class="visually-hidden">Zoek tools en procedures of formulieren</label>
@@ -395,8 +403,14 @@
         </details>
       </aside>
     </div>
-    <footer>Diestroyers · Vanden Borre Diest <a href="Diestroyers/admin.html?sectie=index-links">Links beheren</a> <a href="meldingen/">Management Opvolging</a></footer>
   </main>
+  <footer class="bottom-bar">
+    <div class="wrap bottom-bar-inner">
+      <a class="back-to-top" href="#boven" aria-label="Naar boven" title="Naar boven">
+        <span class="back-to-top-icon" aria-hidden="true"></span>
+      </a>
+    </div>
+  </footer>
   <dialog class="form-dialog" id="teamformulier" aria-labelledby="teamformulier-kop">
     <div class="form-dialog-header">
       <h2 id="teamformulier-kop"></h2>
