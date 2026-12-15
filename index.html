@@ -60,8 +60,9 @@
     .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
     .brand-wordmark { font: italic 800 clamp(1.35rem, 4vw, 2rem)/1 var(--headline); letter-spacing: .045em; text-transform: uppercase; }
     .brand-product { border-left: 2px solid #e42d3c; padding-left: .7rem; font-size: .95rem; font-weight: 700; }
-    .site-link { color: #f0e9e9; font-size: .85rem; text-decoration: none; }
-    .site-link:hover { text-decoration: underline; }
+    .header-clock { flex: 0 0 auto; display: grid; gap: .12rem; text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .header-clock-date { color: #f0e9e9; font-size: .79rem; }
+    .header-clock-time { color: var(--white); font-size: 1rem; font-weight: 700; }
 
     .launch { padding-block: clamp(1.5rem, 4vw, 3rem) 1.65rem; }
     .search { display: flex; align-items: center; max-width: 53rem; margin-inline: auto; gap: .25rem; padding: .28rem; border: 1px solid #bdb4ad; border-radius: .75rem; background: var(--white); box-shadow: 0 .25rem .75rem #2020270a; }
@@ -172,9 +173,15 @@
       .brand { gap: .42rem; }
       .brand img { width: 1.9rem; height: 1.9rem; }
       .brand-product { padding-left: .43rem; font-size: .8rem; }
-      .site-link { font-size: .75rem; }
+      .header-clock-date { font-size: .72rem; }
+      .header-clock-time { font-size: .88rem; }
       .search button { flex-basis: 3rem; }
       .directory-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 380px) {
+      .brand { display: grid; grid-template-columns: auto 1fr; row-gap: .12rem; }
+      .brand img { grid-row: span 2; }
+      .brand-product { padding-left: 0; border-left: 0; line-height: 1.1; }
     }
   </style>
   <link rel="stylesheet" href="todo/todo.css?v=2">
@@ -188,7 +195,10 @@
         <span class="brand-wordmark">Diestroyers</span>
         <span class="brand-product">208Tools</span>
       </h1>
-      <a class="site-link" href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">SharePoint ↗</a>
+      <time class="header-clock" id="header-clock" hidden>
+        <span class="header-clock-date"></span>
+        <span class="header-clock-time"></span>
+      </time>
     </div>
   </header>
 
@@ -325,6 +335,31 @@
 
   <script>
     (() => {
+      const clock = document.querySelector("#header-clock");
+      const dateText = clock.querySelector(".header-clock-date");
+      const timeText = clock.querySelector(".header-clock-time");
+      const timeZone = "Europe/Brussels";
+      const dateFormat = new Intl.DateTimeFormat("nl-BE", {
+        timeZone, day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      const timeFormat = new Intl.DateTimeFormat("nl-BE", {
+        timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+      });
+
+      function updateClock() {
+        const now = new Date();
+        clock.dateTime = now.toISOString();
+        dateText.textContent = dateFormat.format(now);
+        timeText.textContent = timeFormat.format(now);
+      }
+
+      updateClock();
+      clock.hidden = false;
+      setInterval(updateClock, 1000);
+      window.addEventListener("pageshow", updateClock);
+    })();
+
+    (() => {
       const idleTime = 5 * 60 * 1000;
       const sleepDialog = document.querySelector("#slaapstand");
       let sleepAt = Date.now() + idleTime;
@@ -453,7 +488,7 @@
         linkStatus.hidden = true;
         updateSearch();
       } catch {
-        linkStatus.textContent = "De snelkoppelingen konden niet laden. Gebruik voorlopig de SharePoint-link bovenaan.";
+        linkStatus.textContent = "De snelkoppelingen konden niet laden. Vernieuw de pagina.";
       }
     }
 
