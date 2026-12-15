@@ -71,6 +71,7 @@
     .search input:focus-visible { outline-offset: -2px; }
     .search button { display: grid; place-items: center; flex: 0 0 3.9rem; min-height: 2.9rem; padding: .55rem; border: 0; border-radius: .45rem; background: var(--red); color: white; }
     .search button:hover { background: var(--deep-red); }
+    .search-help { max-width: 53rem; margin: .55rem auto 0; color: var(--muted); font-size: .88rem; }
     .glass { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid; border-radius: 50%; margin: -.17rem .18rem 0 0; }
     .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
     .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
@@ -136,11 +137,12 @@
     <div class="launch">
       <form class="search" role="search" action="https://groupefnac-my.sharepoint.com/query" method="get" target="_blank" rel="noopener">
         <label for="zoeken" class="visually-hidden">Zoek tools en procedures of formulieren</label>
-        <input id="zoeken" name="q" type="search" placeholder="Zoek tools en procedures" autocomplete="off" maxlength="160" required>
+        <input id="zoeken" name="q" type="search" placeholder="Zoek tools en procedures" aria-describedby="zoek-uitleg" autocomplete="off" maxlength="160" required>
         <input type="hidden" name="id" value="/personal/mgr_208_vandenborre_be/Documents/Procedures">
         <input type="hidden" name="searchScope" value="folder">
-        <button type="submit" aria-label="Zoeken"><span class="glass" aria-hidden="true"></span></button>
+        <button type="submit" aria-label="Zoek ook in procedures (nieuw tabblad)"><span class="glass" aria-hidden="true"></span></button>
       </form>
+      <p class="search-help" id="zoek-uitleg">Tools en links verschijnen hier. Met Enter of de zoekknop doorzoek je ook de documenttekst in OneDrive.</p>
 
       <nav class="quick" aria-label="Snelkoppelingen">
         <a href="https://intranet.vandenborre.be/svshp/app/svshp.vdb?CALL=START&amp;LOCATION=shp_208" target="_blank" rel="noopener">SIP</a>
@@ -162,11 +164,11 @@
       </nav>
 
       <div class="catalogue">
-        <p id="zoekstatus" class="search-status" role="status" tabindex="-1" hidden></p>
+        <p id="zoekstatus" class="search-status" role="status" hidden></p>
         <section id="procedure-zoekresultaten" class="procedure-search" aria-labelledby="procedure-zoekkop" hidden>
           <h2 id="procedure-zoekkop">Procedures</h2>
-          <p>Zoek in de gedeelde OneDrive-map met je FNAC-account.</p>
-          <a id="procedure-zoeklink" target="_blank" rel="noopener">Zoek in Procedures <span aria-hidden="true">↗</span></a>
+          <p>OneDrive zoekt in de documenttekst van de gedeelde map. Open de resultaten met je FNAC-account.</p>
+          <a id="procedure-zoeklink" target="_blank" rel="noopener">Bekijk procedureresultaten in OneDrive <span aria-hidden="true">↗</span></a>
         </section>
 
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
@@ -305,9 +307,11 @@
       searchStatus.hidden = !searching;
 
       if (searching) {
-        searchStatus.textContent = matches === 1 ? "1 tool of link gevonden" : matches + " tools of links gevonden";
+        searchStatus.textContent = matches === 1 ? "1 tool of link op 208Tools" : matches + " tools of links op 208Tools";
+        const searchParams = new URLSearchParams(new FormData(searchForm));
+        searchParams.set("q", query);
         const oneDriveSearch = new URL(searchForm.action);
-        oneDriveSearch.search = new URLSearchParams(new FormData(searchForm));
+        oneDriveSearch.search = searchParams;
         procedureSearchLink.href = oneDriveSearch.href;
       }
     }
@@ -321,9 +325,9 @@
       }
     });
     searchForm.addEventListener("submit", event => {
-      event.preventDefault();
+      searchInput.value = searchInput.value.trim();
+      if (!searchInput.value) event.preventDefault();
       updateSearch();
-      if (!searchStatus.hidden) searchStatus.focus();
     });
     window.addEventListener("pageshow", updateSearch);
     updateSearch();
