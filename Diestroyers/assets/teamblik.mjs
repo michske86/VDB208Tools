@@ -1,12 +1,13 @@
 const control = document.querySelector("#teamblik-knop");
 const panel = document.querySelector("#teamblik-paneel");
 const rows = document.querySelector("#teamblik-resultaten");
+const columns = document.querySelector("#teamblik-kolommen");
 const status = document.querySelector("#teamblik-status");
 const updated = document.querySelector("#teamblik-update");
 const updateLine = updated.parentElement;
 const assets = new URL("./", import.meta.url);
 const versionUrl = new URL("../dashboard-version.json", assets);
-const touchDuration = 6000;
+const touchDuration = 10000;
 const metrics = [
   ["LIFE", "Life", "count"],
   ["INS", "Insurance", "ratio"],
@@ -19,7 +20,9 @@ const metrics = [
 
 const counts = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 0 });
 const percentages = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 1 });
+const points = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 2 });
 let snapshot;
+let bundle;
 let loading;
 let lastCheck = 0;
 let trigger = 0;
@@ -32,7 +35,17 @@ function number(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function readStore(data, importStatus) {
+function monthProgress(period, salesExtra) {
+  const workingDays = number(salesExtra?.werkdagenMaand);
+  const elapsedDays = number(salesExtra?.werkdagenVoorbij);
+  if (workingDays > 0 && elapsedDays > 0) return Math.min(1, elapsedDays / workingDays);
+  const now = new Date();
+  const [year, month] = (period || "").split("-").map(Number);
+  if (year !== now.getFullYear() || month !== now.getMonth() + 1) return 1;
+  return Math.max(1, now.getDate() - 1) / new Date(year, month, 0).getDate();
+}
+
+function readStore(data, importStatus, salesExtra) {
   const clean = value => String(value ?? "").trim();
   const normalized = value => clean(value).toLowerCase();
   const period = data.map(row => clean(row.Periode)).filter(Boolean).sort().at(-1);
@@ -40,6 +53,7 @@ function readStore(data, importStatus) {
     (normalized(row.EntiteitType) === "winkel" || normalized(row.Naam) === "diest"));
 
   const ratio = window.Diestroyers.calculations.servicePercentage;
+  const progress = monthProgress(period, salesExtra);
   const values = metrics.map(([label, key, kind]) => {
     const units = number(store?.[kind === "count" ? key : key + "Stuks"]);
     const chances = number(store?.[key + "Kansen"]);
@@ -47,7 +61,18 @@ function readStore(data, importStatus) {
     if (kind === "count") result = units;
     if (kind === "percent") result = number(store?.[key + "Pct"]);
     if (kind === "ratio" && units !== null && chances !== null) result = ratio(units, chances);
-    return { label, kind, result, units, chances };
+    const target = number(store?.[kind === "count" ? "LifeTarget" : key + "TargetPct"]);
+    const expected = kind === "count" && target !== null ? target * progress : target;
+    let gap = null;
+    let tone = "unknown";
+    if (result !== null && expected > 0) {
+      const performance = result / expected * 100;
+      tone = performance >= 100 ? "good" : performance >= 90 ? "close" : "behind";
+      if (kind === "ratio") gap = Math.max(0, Math.ceil(expected / 100 * Math.max(1, chances) - units));
+      else if (kind === "count") gap = Math.max(0, Math.ceil(expected - result));
+      else gap = Math.max(0, expected - result);
+    }
+    return { label, kind, result, units, chances, tone, gap };
   });
   const checkedAt = importStatus?.valid === true
     ? clean(importStatus.checkedAt).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/)
@@ -59,9 +84,10 @@ function readStore(data, importStatus) {
   return { values, stamp };
 }
 
-function loadScript(url) {
+function loadScript(url, targetsOnly = false) {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
+    if (targetsOnly) script.setAttribute("data-targets-only", "");
     function finish(callback, value) {
       clearTimeout(timer);
       script.remove();
@@ -80,11 +106,17 @@ function getSnapshot() {
   if (snapshot && Date.now() - lastCheck < 15000) return Promise.resolve(snapshot);
 
   loading = (async () => {
-    const response = await fetch(versionUrl, { cache: "no-store", signal: AbortSignal.timeout(6000) });
-    if (!response.ok) throw new Error("Versiecontrole is mislukt.");
+    const configUrl = new URL("config-data.js", assets);
+    configUrl.searchParams.set("cfg", Date.now());
+    const [response, configResponse] = await Promise.all([versionUrl, configUrl].map(url =>
+      fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6000) })));
+    if (!response.ok || !configResponse.ok) throw new Error("Versiecontrole is mislukt.");
     const { format, dataRevision } = await response.json();
+    const configSource = (await configResponse.text()).match(/^\s*window\.DIESTROYERS_CONFIG_DATA\s*=\s*([\s\S]+);\s*$/)?.[1];
+    if (!configSource) throw new Error("Ongeldige targetconfiguratie.");
+    const config = JSON.parse(configSource);
     if (format !== 2 || !/^[a-f0-9]{64}$/.test(dataRevision)) throw new Error("Ongeldige exportversie.");
-    if (snapshot?.revision !== dataRevision) {
+    if (bundle?.revision !== dataRevision) {
       const dashboardUrl = new URL("dashboard-data.js", assets);
       dashboardUrl.searchParams.set("rev", dataRevision);
       const calculationsUrl = new URL("calculations.js?v=3", assets);
@@ -95,9 +127,22 @@ function getSnapshot() {
       if (window.DIESTROYERS_DATA_REVISION !== dataRevision || !Array.isArray(window.DIESTROYERS_RESULTATEN)) {
         throw new Error("De uitvoer hoort bij een andere revisie.");
       }
-      snapshot = {
+      bundle = {
         revision: dataRevision,
-        ...readStore(window.DIESTROYERS_RESULTATEN, window.DIESTROYERS_IMPORT_STATUS)
+        results: window.DIESTROYERS_RESULTATEN,
+        imported: window.DIESTROYERS_IMPORT_STATUS,
+        salesExtra: window.DIESTROYERS_SALES_EXTRA
+      };
+    }
+    const configVersion = config.version || configSource;
+    const day = new Date().toDateString();
+    if (snapshot?.revision !== dataRevision || snapshot.configVersion !== configVersion || snapshot.day !== day) {
+      window.DIESTROYERS_RESULTATEN = bundle.results;
+      window.DIESTROYERS_CONFIG_DATA = config;
+      await loadScript(new URL("data-bridge.js?v=tv-targets-2", assets), true);
+      snapshot = {
+        revision: dataRevision, configVersion, day,
+        ...readStore(window.DIESTROYERS_RESULTATEN, bundle.imported, bundle.salesExtra)
       };
     }
     lastCheck = Date.now();
@@ -112,23 +157,45 @@ function getSnapshot() {
 
 function draw({ values, stamp }) {
   rows.replaceChildren();
-  for (const { label, kind, result, units, chances } of values) {
+  for (const { label, kind, result, units, chances, tone, gap } of values) {
+    const row = document.createElement("div");
+    row.dataset.tone = tone;
     const term = document.createElement("dt");
     term.textContent = label;
+    const indication = document.createElement("span");
+    indication.className = "visually-hidden";
+    indication.textContent = { good: "Op koers", close: "Bijna op koers", behind: "Achter op schema", unknown: "Geen status beschikbaar" }[tone];
+    term.append(indication);
     const value = document.createElement("dd");
+    const resultGroup = document.createElement("div");
     const actual = document.createElement("strong");
     actual.textContent = result === null ? "—" : kind === "count" ? counts.format(result) + " stuks" : percentages.format(result) + "%";
-    const detail = document.createElement("span");
-    detail.textContent = [
+    resultGroup.append(actual);
+    const detail = [
       kind !== "count" && units !== null ? counts.format(units) + " stuks" : "",
       chances !== null ? counts.format(chances) + " kansen" : ""
     ].filter(Boolean).join(" / ");
-    value.append(actual, detail);
-    const row = document.createElement("div");
+    if (detail) {
+      const countsLine = document.createElement("small");
+      countsLine.textContent = detail;
+      resultGroup.append(countsLine);
+    }
+    const chase = document.createElement("span");
+    chase.className = "teamblik-gap";
+    if (gap === null) chase.textContent = "—";
+    else if (gap === 0) chase.textContent = "Op koers";
+    else if (kind === "percent") {
+      chase.textContent = "+" + points.format(gap) + " pp";
+      chase.setAttribute("aria-label", chase.textContent.replace(" pp", " procentpunt"));
+    } else {
+      chase.textContent = "+" + counts.format(gap) + (gap === 1 ? " stuk" : " stuks");
+    }
+    value.append(resultGroup, chase);
     row.append(term, value);
     rows.append(row);
   }
   status.hidden = true;
+  columns.hidden = false;
   rows.hidden = false;
   updateLine.hidden = false;
   if (stamp) updated.dateTime = stamp.datetime;
@@ -152,6 +219,7 @@ async function open(event) {
   const touch = event.pointerType === "touch" || event.pointerType === "pen" ||
     (!event.pointerType && event.detail > 0 && (pointer === "touch" || pointer === "pen" || matchMedia("(hover: none)").matches));
   control.setAttribute("aria-expanded", "true");
+  columns.hidden = true;
   rows.hidden = true;
   updateLine.hidden = true;
   status.hidden = false;

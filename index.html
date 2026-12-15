@@ -60,17 +60,26 @@
     .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
     .brand-wordmark { font: italic 800 clamp(1.35rem, 4vw, 2rem)/1 var(--headline); letter-spacing: .045em; text-transform: uppercase; }
     .masthead-actions { position: relative; display: flex; align-items: center; gap: .9rem; }
-    .teamblik-button { min-height: 2.4rem; padding: .3rem .6rem; border: 1px solid #ffffff50; border-radius: .35rem; background: transparent; color: var(--white); font-size: .82rem; font-weight: 700; }
-    .teamblik-button:hover, .teamblik-button[aria-expanded="true"] { background: #ffffff19; }
-    .teamblik-panel { position: absolute; z-index: 4; top: calc(100% + .8rem); right: 0; width: min(20rem, calc(100vw - 1.5rem)); padding: .65rem .8rem .55rem; border: 1px solid var(--line); border-top: 3px solid var(--red); border-radius: .5rem; background: var(--white); color: var(--ink); box-shadow: 0 .45rem 1.6rem #17171b30; }
-    .teamblik-panel h2 { margin: 0 0 .3rem; font: 800 1.3rem/1.1 var(--headline); }
-    .teamblik-panel dl { margin: 0; }
-    .teamblik-panel dl > div { display: grid; grid-template-columns: 2.45rem 1fr; align-items: baseline; gap: .45rem; padding: .25rem 0; border-top: 1px solid #efeae3; font-size: .85rem; }
-    .teamblik-panel dt { font-weight: 750; }
-    .teamblik-panel dd { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem; margin: 0; font-variant-numeric: tabular-nums; }
-    .teamblik-panel dd strong { white-space: nowrap; }
-    .teamblik-panel dd span { color: var(--muted); font-size: .74rem; text-align: right; }
-    .teamblik-update, .teamblik-status { margin: .4rem 0 0; color: var(--muted); font-size: .76rem; }
+    .teamblik-button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.4rem; padding: .3rem .7rem; border: 1px solid #ffffff36; border-radius: .45rem; background: #ffffff08; color: var(--white); font: 800 1.15rem/1 var(--headline); letter-spacing: .07em; }
+    .teamblik-button::before { content: ""; width: .15rem; height: .85rem; border-radius: 2px; background: #ed5161; }
+    .teamblik-button:hover, .teamblik-button[aria-expanded="true"] { background: #ffffff19; border-color: #ed516180; }
+    .teamblik-panel { position: absolute; z-index: 4; top: calc(100% + .8rem); right: 0; width: min(23rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 5rem); overflow: auto; padding: .7rem .75rem .6rem; border: 1px solid #39333a; border-top: 3px solid #d54150; border-radius: .75rem; background: linear-gradient(150deg,#292529 0%,#1a191e 48%); color: #fffaf5; box-shadow: 0 .7rem 1.8rem #17171b55; }
+    .teamblik-panel h2 { margin: 0 0 .5rem; font: 800 1.65rem/1 var(--headline); }
+    .teamblik-columns { display: grid; grid-template-columns: 2.9rem 1fr auto; gap: .45rem; align-items: end; padding: 0 .45rem .25rem; color: #d3c7c7; font-size: .68rem; }
+    .teamblik-columns span:first-child { grid-column: 2; }
+    .teamblik-panel dl { display: grid; gap: .2rem; margin: 0; }
+    .teamblik-panel dl > div { --kpi-tone: #c4b8c2; --kpi-bg: #ffffff12; display: grid; grid-template-columns: 2.75rem minmax(0,1fr); align-items: center; gap: .45rem; min-height: 2.5rem; padding: .25rem .4rem; border: 1px solid #ffffff12; border-radius: .4rem; background: #ffffff08; }
+    .teamblik-panel [data-tone="good"] { --kpi-tone: #8ce2b0; --kpi-bg: #2760476b; }
+    .teamblik-panel [data-tone="close"] { --kpi-tone: #ffd889; --kpi-bg: #72521775; }
+    .teamblik-panel [data-tone="behind"] { --kpi-tone: #ffaaaa; --kpi-bg: #853b4680; }
+    .teamblik-panel dt { display: flex; align-items: center; gap: .3rem; font: 800 .98rem/1 var(--headline); letter-spacing: .035em; }
+    .teamblik-panel dt::before { content: ""; flex: 0 0 auto; width: .42rem; height: .42rem; border-radius: 50%; background: var(--kpi-tone); box-shadow: 0 0 0 2px var(--kpi-bg); }
+    .teamblik-panel dd { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .3rem; margin: 0; font-variant-numeric: tabular-nums; line-height: 1.18; }
+    .teamblik-panel dd strong { display: block; font-size: .94rem; white-space: nowrap; }
+    .teamblik-panel dd small { display: block; margin-top: .13rem; color: #d1c6ca; font-size: .66rem; }
+    .teamblik-gap { padding: .22rem .35rem; border-radius: .3rem; background: var(--kpi-bg); color: var(--kpi-tone); font-size: .73rem; font-weight: 750; white-space: nowrap; }
+    .teamblik-update, .teamblik-status { margin: .4rem 0 0; color: #d1c6ca; font-size: .72rem; }
+    .teamblik-update { padding-top: .4rem; border-top: 1px solid #ffffff17; }
     .header-clock { flex: 0 0 auto; display: grid; gap: .12rem; text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .header-clock-date { color: #f0e9e9; font-size: .79rem; }
     .header-clock-time { color: var(--white); font-size: 1rem; font-weight: 700; }
@@ -188,7 +197,7 @@
     @media (max-width: 450px) {
       .masthead { min-height: 3.65rem; gap: .35rem; }
       .masthead-actions { gap: .4rem; }
-      .teamblik-button { min-height: 2.3rem; padding-inline: .4rem; font-size: .75rem; }
+      .teamblik-button { min-height: 2.3rem; padding-inline: .5rem; font-size: 1rem; }
       .brand { gap: .42rem; }
       .brand img { width: 1.9rem; height: 1.9rem; }
       .header-clock-date { font-size: .72rem; }
@@ -213,7 +222,7 @@
         <span class="brand-wordmark">Diestroyers</span>
       </h1>
       <div class="masthead-actions">
-        <button type="button" class="teamblik-button" id="teamblik-knop" aria-controls="teamblik-paneel" aria-expanded="false">Teamblik</button>
+        <button type="button" class="teamblik-button" id="teamblik-knop" aria-controls="teamblik-paneel" aria-expanded="false">BIG7</button>
         <time class="header-clock" id="header-clock" hidden>
           <span class="header-clock-date"></span>
           <span class="header-clock-time"></span>
@@ -221,6 +230,9 @@
         <section class="teamblik-panel" id="teamblik-paneel" aria-labelledby="teamblik-titel" hidden>
           <h2 id="teamblik-titel">Winkelstand</h2>
           <p class="teamblik-status" id="teamblik-status" role="status" hidden></p>
+          <div class="teamblik-columns" id="teamblik-kolommen" aria-hidden="true" hidden>
+            <span>Resultaat</span><span>In te halen</span>
+          </div>
           <dl id="teamblik-resultaten" hidden></dl>
           <p class="teamblik-update" hidden>Laatste update: <time id="teamblik-update"></time></p>
         </section>
@@ -386,7 +398,7 @@
     <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
   </dialog>
 
-  <script type="module" src="Diestroyers/assets/teamblik.mjs?v=1"></script>
+  <script type="module" src="Diestroyers/assets/teamblik.mjs?v=2"></script>
   <script type="module" src="todo/client.js?v=5"></script>
   <script type="module" src="meldingen/launch.mjs?v=3"></script>
 
