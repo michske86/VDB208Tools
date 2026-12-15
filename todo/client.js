@@ -12,6 +12,7 @@ const openCount = panel.querySelector("#todo-open-count");
 const add = panel.querySelector("#todo-add");
 const compactLayout = window.matchMedia("(max-width: 62rem)");
 const apiBase = panel.dataset.api;
+const compareText = new Intl.Collator("nl-BE", { sensitivity: "base" }).compare;
 
 let tasks = [];
 let editing = null;
@@ -61,7 +62,9 @@ function render() {
   if ([...assigneeFilter.options].some(option => option.value === previous)) assigneeFilter.value = previous;
   const selected = assigneeFilter.value;
   const shown = tasks.filter(task => (completed.checked || !task.done) &&
-    (selected === "all" || (selected === "none" ? !task.assignee : selected === "person:" + task.assignee)));
+    (selected === "all" || (selected === "none" ? !task.assignee : selected === "person:" + task.assignee)))
+    .sort((a, b) => Number(!a.assignee) - Number(!b.assignee) ||
+      compareText(a.assignee, b.assignee) || compareText(a.title, b.title));
   if (!shown.length) {
     const row = document.createElement("li");
     row.className = "todo-empty";
