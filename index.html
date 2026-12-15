@@ -142,6 +142,7 @@
       .directory-list { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="todo/todo.css">
 </head>
 <body>
   <a class="skip" href="#zoeken">Naar zoeken</a>
@@ -245,6 +246,36 @@
     <iframe title="Microsoft Forms"></iframe>
     <a class="form-dialog-link" target="_blank" rel="noopener">Open in Microsoft Forms ↗</a>
   </dialog>
+
+  <dialog class="form-dialog" id="diestroyers-todo" aria-labelledby="todo-title" data-api="https://diestroyers-208-todo.michske86.workers.dev">
+    <div class="form-dialog-header">
+      <h2 id="todo-title">Diestroyers To Do</h2>
+      <form method="dialog"><button type="submit" autofocus>Sluiten</button></form>
+    </div>
+    <div class="todo-body">
+      <form class="todo-form" id="todo-access" hidden>
+        <label>Teamcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
+        <button class="todo-primary" type="submit">Taken openen</button>
+      </form>
+      <p class="todo-status" id="todo-status" role="status"></p>
+      <div id="todo-board" hidden>
+        <form class="todo-form" id="todo-form">
+          <label>Taak<input name="title" maxlength="180" required></label>
+          <label>Wie neemt dit op?<input name="assignee" maxlength="60" placeholder="Optioneel"></label>
+          <button class="todo-primary" type="submit" id="todo-save">Taak toevoegen</button>
+          <button type="button" id="todo-cancel-edit" hidden>Annuleren</button>
+        </form>
+        <div class="todo-options">
+          <label><input id="todo-completed" type="checkbox"> Toon afgewerkte taken</label>
+          <button type="button" id="todo-refresh">Vernieuw</button>
+          <button type="button" id="todo-lock">Vergrendel</button>
+        </div>
+        <ul class="todo-list" id="todo-tasks"></ul>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="todo/client.js"></script>
+
 
   <script>
     const searchForm = document.querySelector(".search");

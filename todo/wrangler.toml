@@ -1,0 +1,16 @@
+name = "diestroyers-208-todo"
+main = "api.js"
+compatibility_date = "2026-12-15"
+workers_dev = true
+preview_urls = false
+
+[vars]
+APP_ORIGIN = "https://michske86.github.io"
+
+[[durable_objects.bindings]]
+name = "TASKS"
+class_name = "StoreTasks"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StoreTasks"]

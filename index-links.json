@@ -490,9 +490,9 @@
   {
     "group": "winkelwerking",
     "label": "Diestroyers To Do",
-    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/Lists/Diestroyers%20To%20Do/AllItems.aspx",
+    "href": "#diestroyers-todo",
     "keywords": "taken takenlijst to do todo actiepunten lijst opvolging",
-    "newTab": true,
+    "newTab": false,
     "shortcut": 5
   },
   {
