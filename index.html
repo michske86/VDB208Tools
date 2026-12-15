@@ -1,266 +1,332 @@
-
-<!DOCTYPE html>
-<html lang="nl">
+<!doctype html>
+<html lang="nl-BE">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#c6ff00">
-
-  <title>Diestroyers Tools</title>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="referrer" content="no-referrer">
+  <title>208Tools · Diestroyers</title>
+  <link rel="icon" href="Diestroyers/assets/Logo_Diestroyers_Full.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --acid: #c6ff00;
-      --black: #080808;
-      --white: #f4f4ec;
-      --grey: #191919;
+      color-scheme: light;
+      --paper: #faf8f3;
+      --white: #fffdf9;
+      --ink: #202027;
+      --muted: #605b60;
+      --line: #ded8d1;
+      --red: #a91623;
+      --deep-red: #88111b;
+      --soft-red: #fbebeb;
+      --headline: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+      --body: "DM Sans", system-ui, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--body); }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+    :focus:not(:focus-visible) { outline: none; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
       padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
-
-    body {
-      min-height: 100vh;
-      background: var(--black);
-      color: var(--white);
-      font-family: Arial, Helvetica, sans-serif;
+    .skip {
+      position: absolute;
+      z-index: 1;
+      top: .5rem;
+      left: .5rem;
+      padding: .5rem .85rem;
+      background: var(--white);
+      transform: translateY(-160%);
     }
+    .skip:focus { transform: none; }
+    .topbar { background: #17171b; color: var(--white); border-bottom: 4px solid var(--red); }
+    .topbar :focus-visible { outline-color: var(--white); }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 4rem; }
+    .brand { display: flex; align-items: center; gap: .7rem; margin: 0; }
+    .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
+    .brand-wordmark { font: italic 800 clamp(1.35rem, 4vw, 2rem)/1 var(--headline); letter-spacing: .045em; text-transform: uppercase; }
+    .brand-product { border-left: 2px solid #e42d3c; padding-left: .7rem; font-size: .95rem; font-weight: 700; }
+    .site-link { color: #f0e9e9; font-size: .85rem; text-decoration: none; }
+    .site-link:hover { text-decoration: underline; }
 
-    header {
-      padding: 32px 20px;
-      text-align: center;
-      background: var(--acid);
-      color: var(--black);
-      border-bottom: 6px solid var(--white);
+    .launch { padding-block: clamp(1.5rem, 4vw, 3rem) 1.65rem; }
+    .search { display: flex; align-items: center; max-width: 53rem; margin-inline: auto; gap: .25rem; padding: .28rem; border: 1px solid #bdb4ad; border-radius: .75rem; background: var(--white); box-shadow: 0 .25rem .75rem #2020270a; }
+    .search:focus-within { border-color: var(--red); }
+    .search input { flex: 1; min-width: 0; border: 0; border-radius: .4rem; color: var(--ink); background: transparent; padding: .65rem .7rem; font-size: clamp(1rem, 2vw, 1.23rem); }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .search input:focus-visible { outline-offset: -2px; }
+    .search button { display: grid; place-items: center; flex: 0 0 3.9rem; min-height: 2.9rem; padding: .55rem; border: 0; border-radius: .45rem; background: var(--red); color: white; }
+    .search button:hover { background: var(--deep-red); }
+    .glass { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid; border-radius: 50%; margin: -.17rem .18rem 0 0; }
+    .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
+    .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
+    .quick a { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .45rem 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--white); color: var(--ink); font-weight: 700; text-decoration: none; font-size: .93rem; }
+    .quick a:last-child { color: var(--red); }
+    .quick a:hover { border-color: var(--red); background: var(--soft-red); }
+    .quick a::after, .directory-list a::after, .procedure-link::after { content: "↗"; color: var(--red); font-size: .9rem; }
+
+    .directory { display: grid; grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr); align-items: start; gap: 1.15rem; }
+    .sections { position: sticky; top: .75rem; padding: .45rem; border: 1px solid #e9e2db; border-radius: .65rem; background: #f2eee8; }
+    .sections a { display: block; min-height: 2.65rem; padding: .57rem .7rem; border-radius: .35rem; font-weight: 700; font-size: .94rem; text-decoration: none; }
+    .sections a:hover { background: var(--white); color: var(--red); }
+    .sections a[href="#procedures"] { color: var(--red); }
+    .catalogue { display: grid; gap: 1rem; min-width: 0; }
+    .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
+    .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
+    .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
+    .directory-list a, .procedure-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
+    .directory-list a:hover, .procedure-link:hover { border-color: var(--red); background: var(--soft-red); }
+    .procedure-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; padding: .65rem; }
+    .procedure-content p { margin: 0 .15rem; color: var(--muted); font-size: .9rem; }
+    .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
+    .procedure-search h2 { margin: 0; font: 700 1.5rem/1.1 var(--headline); }
+    .procedure-search p { margin: .25rem 0 .65rem; font-size: .9rem; }
+    .procedure-search a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
+    .procedure-search a:hover { background: var(--deep-red); }
+    .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
+    footer { margin-block: 1.6rem; padding-block: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .directory { grid-template-columns: 1fr; gap: .8rem; }
+      .sections { position: static; display: flex; flex-wrap: wrap; gap: .12rem; }
+      .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
+      .quick a { padding-inline: .65rem; font-size: .85rem; }
     }
-
-    header h1 {
-      font-size: clamp(38px, 8vw, 76px);
-      font-weight: 1000;
-      font-style: italic;
-      letter-spacing: -3px;
-      text-transform: uppercase;
-      line-height: 1;
-    }
-
-    header p {
-      margin-top: 12px;
-      font-size: 12px;
-      font-weight: bold;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-    }
-
-    main {
-      width: min(100% - 36px, 760px);
-      margin: 65px auto;
-    }
-
-    .tools {
-      display: grid;
-      gap: 18px;
-    }
-
-    .tool {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      min-height: 120px;
-      padding: 22px;
-      color: var(--white);
-      text-decoration: none;
-      background: var(--grey);
-      border: 2px solid #353535;
-      border-left: 7px solid var(--acid);
-      transition: background .2s, color .2s, transform .2s;
-    }
-
-    .tool:hover,
-    .tool:focus-visible {
-      color: var(--black);
-      background: var(--acid);
-      border-color: var(--acid);
-      transform: translateX(6px);
-      outline: none;
-    }
-
-    .icon {
-      flex: 0 0 66px;
-      width: 66px;
-      height: 66px;
-      display: grid;
-      place-items: center;
-      background: var(--acid);
-      color: var(--black);
-      border: 2px solid var(--black);
-      border-radius: 12px;
-      font-size: 34px;
-      font-weight: 900;
-    }
-
-    .tool:hover .icon,
-    .tool:focus-visible .icon {
-      background: var(--black);
-      color: var(--acid);
-      border-color: var(--black);
-    }
-
-    .tool-content {
-      flex: 1;
-    }
-
-    .tool-content h2 {
-      font-size: clamp(20px, 4vw, 28px);
-      font-weight: 900;
-      text-transform: uppercase;
-      line-height: 1.15;
-    }
-
-    .tool-content p {
-      margin-top: 8px;
-      color: #aaa;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .tool:hover .tool-content p,
-    .tool:focus-visible .tool-content p {
-      color: #303600;
-    }
-
-    .arrow {
-      font-size: 30px;
-      font-weight: bold;
-    }
-
-    footer {
-      padding: 25px 20px;
-      color: #777;
-      text-align: center;
-      font-size: 10px;
-      font-weight: bold;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-    }
-
-    @media (max-width: 480px) {
-      header {
-        padding: 28px 12px;
-      }
-
-      header p {
-        font-size: 10px;
-        letter-spacing: 3px;
-      }
-
-      main {
-        margin: 35px auto;
-      }
-
-      .tool {
-        gap: 14px;
-        padding: 16px 12px;
-        min-height: 100px;
-      }
-
-      .icon {
-        flex-basis: 52px;
-        width: 52px;
-        height: 52px;
-        font-size: 27px;
-      }
-
-      .tool-content p {
-        font-size: 11px;
-      }
-
-      .arrow {
-        font-size: 23px;
-      }
+    @media (max-width: 450px) {
+      .masthead { min-height: 3.65rem; }
+      .brand { gap: .42rem; }
+      .brand img { width: 1.9rem; height: 1.9rem; }
+      .brand-product { padding-left: .43rem; font-size: .8rem; }
+      .site-link { font-size: .75rem; }
+      .search button { flex-basis: 3rem; }
+      .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .directory-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-
 <body>
-
-  <header>
-    <h1>DIESTROYERS</h1>
-    <p>Tools // No nonsense</p>
+  <a class="skip" href="#zoeken">Naar zoeken</a>
+  <header class="topbar">
+    <div class="wrap masthead">
+      <h1 class="brand">
+        <img src="Diestroyers/assets/Logo_Diestroyers_Full.png" width="40" height="40" alt="">
+        <span class="brand-wordmark">Diestroyers</span>
+        <span class="brand-product">208Tools</span>
+      </h1>
+      <a class="site-link" href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">SharePoint ↗</a>
+    </div>
   </header>
 
-  <main>
-    <div class="tools">
+  <main class="wrap">
+    <div class="launch">
+      <form class="search" role="search" action="https://groupefnac-my.sharepoint.com/query" method="get" target="_blank" rel="noopener">
+        <label for="zoeken" class="visually-hidden">Zoek tools en procedures of formulieren</label>
+        <input id="zoeken" name="q" type="search" placeholder="Zoek tools en procedures" autocomplete="off" maxlength="160" required>
+        <input type="hidden" name="id" value="/personal/mgr_208_vandenborre_be/Documents/Procedures">
+        <input type="hidden" name="searchScope" value="folder">
+        <button type="submit" aria-label="Zoeken"><span class="glass" aria-hidden="true"></span></button>
+      </form>
 
-      <a class="tool"
-         href="/VDB208Tools/diestroyers-verlofplanner-2027/index.html">
-        <div class="icon" aria-hidden="true">📅</div>
-        <div class="tool-content">
-          <h2>Verlofplanning 2027</h2>
-          <p>Bekijk en beheer de verlofplanning voor 2027.</p>
-        </div>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-
-      <a class="tool" href="/VDB208Tools/Vandenborre-Life-Tool.html">
-        <div class="icon" aria-hidden="true">♥</div>
-        <div class="tool-content">
-          <h2>Vanden Borre Life Tool</h2>
-          <p>Open de Vanden Borre Life-tool.</p>
-        </div>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-
-      <a class="tool" href="/VDB208Tools/telecom-vergelijker.html">
-        <div class="icon" aria-hidden="true">📶</div>
-        <div class="tool-content">
-          <h2>Abo Tool</h2>
-          <p>Vergelijk telecomabonnementen.</p>
-        </div>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-
-      <a class="tool" href="https://actielabel-lab.michske86.workers.dev/">
-        <div class="icon" aria-hidden="true">📶</div>
-        <div class="tool-content">
-          <h2>Actie Etiketten</h2>
-          <p>Download en print etiketten met de lopende speciale acties.</p>
-        </div>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-
-      <a class="tool"
-         href="/VDB208Tools/Diestroyers/home.html">
-        <div class="icon" aria-hidden="true">📅</div>
-        <div class="tool-content">
-          <h2>Diestroyers Dashboard</h2>
-          <p>Dashboard TV interface en backoffice voor de Diestroyers mercure.</p>
-        </div>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-
-      <a class="tool" href="/VDB208Tools/Expeditie-Retrovolt/">
-        <div class="icon" aria-hidden="true">⚡</div>
-        <div class="tool-content">
-          <h2>Expeditie Retrovolt</h2>
-          <p>Speel het offline Diestroyers-avontuur op iPhone of Android.</p>
-        </div>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-      
+      <nav class="quick" aria-label="Snelkoppelingen">
+        <a href="https://intranet.vandenborre.be/svshp/app/svshp.vdb?CALL=START&amp;LOCATION=shp_208" target="_blank" rel="noopener">SIP</a>
+        <a href="telecom-vergelijker.html">Abo Tool</a>
+        <a href="https://actielabel-lab.michske86.workers.dev/">Actie Etiketten</a>
+        <a href="https://forms.cloud.microsoft/e/26Vg91pfK9" target="_blank" rel="noopener">Laagste prijsgarantie</a>
+      </nav>
     </div>
+
+    <div class="directory">
+      <nav class="sections" aria-label="Rubrieken">
+        <a href="#procedures">Procedures</a>
+        <a href="#verkoop">Verkoop &amp; services</a>
+        <a href="#kassa">Kassa</a>
+        <a href="#winkelwerking">Winkelwerking</a>
+        <a href="#management">Planning &amp; management</a>
+        <a href="#portaal">Portaal &amp; support</a>
+        <a href="#team">Team &amp; incentives</a>
+      </nav>
+
+      <div class="catalogue">
+        <p id="zoekstatus" class="search-status" role="status" tabindex="-1" hidden></p>
+        <section id="procedure-zoekresultaten" class="procedure-search" aria-labelledby="procedure-zoekkop" hidden>
+          <h2 id="procedure-zoekkop">Procedures</h2>
+          <p>Zoek in de gedeelde OneDrive-map met je FNAC-account.</p>
+          <a id="procedure-zoeklink" target="_blank" rel="noopener">Zoek in Procedures <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section class="group" id="procedures" aria-labelledby="procedures-kop">
+          <h2 id="procedures-kop">Procedures</h2>
+          <div class="procedure-content">
+            <p>De gedeelde proceduremap van Diest.</p>
+            <a class="procedure-link" href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Alle procedures bekijken</a>
+          </div>
+        </section>
+
+        <section class="group" id="verkoop" aria-labelledby="verkoop-kop">
+          <h2 id="verkoop-kop">Verkoop &amp; services</h2>
+          <ul class="directory-list">
+            <li data-keywords="telecom abonnement abo gsm vergelijken"><a href="telecom-vergelijker.html">Abo Tool</a></li>
+            <li data-keywords="verzekering garantie onderhoud"><a href="Vandenborre-Life-Tool.html">Vanden Borre Life Tool</a></li>
+            <li data-keywords="actiekaartjes print promotie prijskaartje labels"><a href="https://actielabel-lab.michske86.workers.dev/">Actie Etiketten</a></li>
+            <li data-keywords="laagste prijs garantie qr formulier lpg"><a href="https://forms.cloud.microsoft/e/26Vg91pfK9" target="_blank" rel="noopener">Laagste prijsgarantie</a></li>
+            <li><a href="https://www.vandenborre.be/actievoorwaarden" target="_blank" rel="noopener">Vanden Borre Cashbacks</a></li>
+            <li data-keywords="verzekering registreren ingeven"><a href="https://aptosepa.com/aptosepa8/user/login" target="_blank" rel="noopener">Insurance invoeren</a></li>
+            <li data-keywords="verzekering handtekening"><a href="https://aptosepa.com/aptosepa8/cust/digitalsign/VDBsign.action" target="_blank" rel="noopener">Insurance tekenen</a></li>
+            <li data-keywords="telecom gsm"><a href="https://www.proximus.be/login/en/?ru=https://www.proximus.be/PPT/PUB/pws_intranet/index.jsp?language%3Dnl" target="_blank" rel="noopener">Proximus</a></li>
+            <li data-keywords="telecom gsm"><a href="https://obe.my.site.com/" target="_blank" rel="noopener">Orange</a></li>
+            <li data-keywords="onderdelen vervanging"><a href="https://www.sparepartservice.nl/vandenborre/nl/" target="_blank" rel="noopener">Spaceshop</a></li>
+            <li data-keywords="financiering krediet"><a href="https://services.buyway.be/retailsolution/" target="_blank" rel="noopener">Buyway</a></li>
+          </ul>
+        </section>
+
+        <section class="group" id="kassa" aria-labelledby="kassa-kop">
+          <h2 id="kassa-kop">Kassa</h2>
+          <ul class="directory-list">
+            <li data-keywords="afstorten geld storten cash formulier"><a href="https://intranet.vandenborre.be/Tools/stortingsborderel_digitaal.html" target="_blank" rel="noopener">Stortingsborderel</a></li>
+            <li data-keywords="afstorten geld storten cash"><a href="https://myloomis.loomis.be/login" target="_blank" rel="noopener">Loomis Afstortingen</a></li>
+            <li data-keywords="tax free btw"><a href="https://ic2.globalblue.com/login" target="_blank" rel="noopener">Global Blue</a></li>
+            <li data-keywords="trade-in overname inruil"><a href="https://retail.northladder.com/" target="_blank" rel="noopener">Northladder</a></li>
+            <li data-keywords="trade-in overname inruil loop os"><a href="https://hubvdb.asset.loop-os.com/" target="_blank" rel="noopener">LoopOS</a></li>
+            <li data-keywords="kortingsbon energie"><a href="https://mijn.fluvius.be/diensten/kortingsbonovereenkomst/b9049f36dee11eefa2bf00a7759c8a7c" target="_blank" rel="noopener">Fluvius</a></li>
+          </ul>
+        </section>
+
+        <section class="group" id="winkelwerking" aria-labelledby="winkel-kop">
+          <h2 id="winkel-kop">Winkelwerking</h2>
+          <ul class="directory-list">
+            <li data-keywords="taken to do todo merchandising bibliotheek marketingmateriaal gdrive smartphone demos"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Taken &amp; merchandising op SharePoint</a></li>
+            <li data-keywords="audit week 1 week 2 week 3 flashscan formulieren"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Audits &amp; Flash Scan op SharePoint</a></li>
+            <li data-keywords="energie label eprel"><a href="https://eprel.ec.europa.eu/screen/home" target="_blank" rel="noopener">Ecolabels</a></li>
+            <li><a href="https://progenda.be/users/sign_in" target="_blank" rel="noopener">Progenda</a></li>
+          </ul>
+        </section>
+
+        <section class="group" id="management" aria-labelledby="management-kop">
+          <h2 id="management-kop">Planning &amp; management</h2>
+          <ul class="directory-list">
+            <li data-keywords="verlof vakantie 2027"><a href="diestroyers-verlofplanner-2027/index.html">Verlofplanning 2027</a></li>
+            <li data-keywords="personeelsplanning shift rooster"><a href="https://fnacvandenborre.beejobs.be/" target="_blank" rel="noopener">Beeple</a></li>
+            <li data-keywords="bestellen economaat moonen"><a href="https://smartbuy.sso.fnacdarty.com/" target="_blank" rel="noopener">SmartBuy</a></li>
+            <li><a href="https://fnacvandenborre-prod.planoncloud.com/" target="_blank" rel="noopener">PlanOn</a></li>
+            <li data-keywords="onderdelen garantie"><a href="https://www.sparepartservice.nl/vdb-garantie/nl/" target="_blank" rel="noopener">Specialshop</a></li>
+            <li data-keywords="klantbeleving enquête"><a href="https://fnacdartygroupe.qualtrics.com/" target="_blank" rel="noopener">Qualtrics NPS</a></li>
+            <li><a href="https://etp-online.nl/vandenborre/nl-nl/" target="_blank" rel="noopener">Hemden bestellen</a></li>
+            <li data-keywords="overuren diest regio mgr ass rapport opvolging nieuwe medewerkers mw werkgroep life formulier"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Interne managementlinks op SharePoint</a></li>
+          </ul>
+        </section>
+
+        <section class="group" id="portaal" aria-labelledby="portaal-kop">
+          <h2 id="portaal-kop">Portaal &amp; support</h2>
+          <ul class="directory-list">
+            <li><a href="https://intranet.vandenborre.be/svshp/app/svshp.vdb?CALL=START&amp;LOCATION=shp_208" target="_blank" rel="noopener">SIP</a></li>
+            <li data-keywords="intranet"><a href="https://intranet.vandenborre.be/" target="_blank" rel="noopener">Portaal</a></li>
+            <li><a href="https://www.vandenborre.be/" target="_blank" rel="noopener">Vanden Borre</a></li>
+            <li><a href="https://www.vandenborre.be/tqshop" target="_blank" rel="noopener">Vanden Borre Outlet</a></li>
+            <li data-keywords="opleiding training leren"><a href="https://weelearn.fnacvandenborre.be/accueil/login.aspx" target="_blank" rel="noopener">WeeLearn</a></li>
+            <li data-keywords="helpdesk it storing ticket"><a href="https://fnacvandenborre.topdesk.net/tas/public/ssp/" target="_blank" rel="noopener">Topdesk IT Support</a></li>
+          </ul>
+        </section>
+
+        <section class="group" id="team" aria-labelledby="team-kop">
+          <h2 id="team-kop">Team &amp; incentives</h2>
+          <ul class="directory-list">
+            <li data-keywords="dagstart dashboard tv score mercure big 7"><a href="Diestroyers/home.html">Diestroyers Dashboard</a></li>
+            <li data-keywords="tommy logboek formulier"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Tommy’s Logboek op SharePoint</a></li>
+            <li data-keywords="spel game januari"><a href="Expeditie-Retrovolt/">Expeditie Retrovolt</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <footer>Diestroyers · Vanden Borre Diest</footer>
   </main>
 
-  <footer>
-    © <span id="year"></span> DIESTROYERS
-  </footer>
-
   <script>
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-  </script>
+    const searchForm = document.querySelector(".search");
+    const searchInput = document.querySelector("#zoeken");
+    const quickLinks = document.querySelector(".quick");
+    const searchStatus = document.querySelector("#zoekstatus");
+    const procedureSearch = document.querySelector("#procedure-zoekresultaten");
+    const procedureSearchLink = document.querySelector("#procedure-zoeklink");
+    const procedureDirectory = document.querySelector("#procedures");
+    const procedureNav = document.querySelector('.sections a[href="#procedures"]');
+    const groups = Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => {
+      const title = section.querySelector("h2").textContent;
+      return {
+        section,
+        nav: document.querySelector('.sections a[href="#' + section.id + '"]'),
+        entries: Array.from(section.querySelectorAll("li"), row => ({
+          row,
+          searchText: normalize(row.textContent + " " + (row.dataset.keywords || "") + " " + title)
+        }))
+      };
+    });
 
+    function normalize(value) {
+      return value.toLocaleLowerCase("nl-BE").normalize("NFD").replace(/\p{M}/gu, "");
+    }
+
+    function updateSearch() {
+      const query = searchInput.value.trim();
+      const terms = normalize(query).split(/\s+/).filter(Boolean);
+      const searching = terms.length > 0;
+      let matches = 0;
+
+      for (const { section, nav, entries } of groups) {
+        let groupMatches = 0;
+        for (const { row, searchText } of entries) {
+          const match = terms.every(term => searchText.includes(term));
+          row.hidden = !match;
+          groupMatches += Number(match);
+        }
+        section.hidden = groupMatches === 0;
+        nav.hidden = section.hidden;
+        matches += groupMatches;
+      }
+
+      quickLinks.hidden = searching;
+      procedureDirectory.hidden = searching;
+      procedureNav.href = searching ? "#procedure-zoekresultaten" : "#procedures";
+      procedureSearch.hidden = !searching;
+      searchStatus.hidden = !searching;
+
+      if (searching) {
+        searchStatus.textContent = matches === 1 ? "1 tool of link gevonden" : matches + " tools of links gevonden";
+        const oneDriveSearch = new URL(searchForm.action);
+        oneDriveSearch.search = new URLSearchParams(new FormData(searchForm));
+        procedureSearchLink.href = oneDriveSearch.href;
+      }
+    }
+
+    searchInput.addEventListener("input", updateSearch);
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Escape" && searchInput.value) {
+        event.preventDefault();
+        searchInput.value = "";
+        updateSearch();
+      }
+    });
+    searchForm.addEventListener("submit", event => {
+      event.preventDefault();
+      updateSearch();
+      if (!searchStatus.hidden) searchStatus.focus();
+    });
+    window.addEventListener("pageshow", updateSearch);
+    updateSearch();
+  </script>
 </body>
 </html>
