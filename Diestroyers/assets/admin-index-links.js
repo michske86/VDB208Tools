@@ -17,13 +17,18 @@
     const editor = document.getElementById("indexLinksEditor");
     const list = document.getElementById("indexLinksRows");
     const message = document.getElementById("indexLinksStatus");
-    const groupFilter = document.getElementById("indexLinksGroup");
+    const search = document.getElementById("indexLinksSearch");
+    const groupFilters = document.getElementById("indexLinksGroups");
+    const countStatus = document.getElementById("indexLinksCount");
     const addButton = document.getElementById("indexLinksAdd");
     const restoreButton = document.getElementById("indexLinksRestore");
     const rowTemplate = document.getElementById("indexLinksRow");
     let published;
     let draft;
     let loading = false;
+    let selectedGroup = groups.keys().next().value;
+    let groupBeforeSearch;
+    const groupButtons = new Map();
 
     function fillGroupOptions(select) {
       for (const [id, label] of groups) select.add(new Option(label, id));
@@ -44,13 +49,45 @@
       restoreButton.disabled = !changed;
     }
 
+    function normalize(text) {
+      return text.toLocaleLowerCase("nl-BE").normalize("NFD").replace(/\p{M}/gu, "");
+    }
+
+    function updateGroupButtons() {
+      for (const [id, button] of groupButtons) {
+        const count = id ? draft.filter(link => link.group === id).length : draft.length;
+        button.textContent = (groups.get(id) || "Alle rubrieken") + " (" + count + ")";
+        button.setAttribute("aria-pressed", String(id === selectedGroup));
+      }
+    }
+
     function render(openLink) {
-      const rows = [...groups.keys()].flatMap(id => draft.filter(link => link.group === id));
+      const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+      const matching = draft.filter(link => {
+        if (selectedGroup && link.group !== selectedGroup) return false;
+        const text = normalize([link.label, link.href, link.keywords, groups.get(link.group)].join(" "));
+        return terms.every(term => text.includes(term));
+      });
+      updateGroupButtons();
+      countStatus.textContent = matching.length === 1 ? "1 link" : matching.length + " links";
       list.replaceChildren();
+      const targets = new Map();
+      if (!selectedGroup) {
+        for (const [id, name] of groups) {
+          if (!matching.some(link => link.group === id)) continue;
+          const section = document.createElement("section");
+          const heading = document.createElement("h3");
+          heading.textContent = name;
+          section.append(heading);
+          list.append(section);
+          targets.set(id, section);
+        }
+      }
+      const rows = matching.sort((a, b) => a.label.localeCompare(b.label, "nl-BE"));
       for (const link of rows) {
-        if (groupFilter.value && link.group !== groupFilter.value) continue;
         const row = rowTemplate.content.firstElementChild.cloneNode(true);
-        const summary = row.querySelector("summary");
+        const title = row.querySelector("[data-link-name]");
+        const focusBadge = row.querySelector(".index-link-focus");
         const group = row.querySelector('[name="group"]');
         const label = row.querySelector('[name="label"]');
         const href = row.querySelector('[name="href"]');
@@ -65,7 +102,8 @@
         newTab.checked = link.newTab;
         focus.checked = link.focus ?? (link.shortcut > 0);
         function updateSummary() {
-          summary.textContent = (link.label || "Nieuwe link") + " · " + groups.get(link.group);
+          title.textContent = link.label || "Nieuwe link";
+          focusBadge.hidden = !focus.checked;
         }
         updateSummary();
 
@@ -73,6 +111,12 @@
           field.addEventListener("input", () => {
             link[field.name] = field.type === "checkbox" ? field.checked : field.value;
             updateSummary();
+            if (field === group) {
+              selectedGroup = group.value;
+              search.value = "";
+              groupBeforeSearch = undefined;
+              render(link);
+            }
             showDraftStatus();
           });
         }
@@ -82,13 +126,19 @@
           showDraftStatus();
           addButton.focus();
         });
-        list.append(row);
+        row.addEventListener("toggle", () => {
+          if (!row.open) return;
+          for (const other of list.querySelectorAll("details[open]")) {
+            if (other !== row) other.open = false;
+          }
+        });
+        (targets.get(link.group) || list).append(row);
         if (link === openLink) {
           row.open = true;
           label.focus();
         }
       }
-      if (!list.childElementCount) list.textContent = "Deze rubriek heeft geen links.";
+      if (!matching.length) list.textContent = terms.length ? "Geen links gevonden." : "Deze rubriek heeft geen links.";
     }
 
     async function show() {
@@ -160,10 +210,33 @@
       showDraftStatus();
     }
 
-    fillGroupOptions(groupFilter);
-    groupFilter.addEventListener("change", () => render());
+    for (const id of ["", ...groups.keys()]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "score-button";
+      button.addEventListener("click", () => {
+        selectedGroup = id;
+        render();
+      });
+      groupFilters.append(button);
+      groupButtons.set(id, button);
+    }
+    search.addEventListener("input", () => {
+      if (search.value.trim() && groupBeforeSearch === undefined) {
+        groupBeforeSearch = selectedGroup;
+        selectedGroup = "";
+      } else if (!search.value.trim() && groupBeforeSearch !== undefined) {
+        selectedGroup = groupBeforeSearch;
+        groupBeforeSearch = undefined;
+      }
+      render();
+    });
     addButton.addEventListener("click", () => {
-      const link = { group: groupFilter.value || "verkoop", label: "", href: "", keywords: "", newTab: true, focus: false };
+      const group = selectedGroup || groupBeforeSearch || groups.keys().next().value;
+      const link = { group, label: "", href: "", keywords: "", newTab: true, focus: false };
+      selectedGroup = group;
+      search.value = "";
+      groupBeforeSearch = undefined;
       draft.push(link);
       render(link);
       showDraftStatus();

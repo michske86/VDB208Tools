@@ -74,7 +74,7 @@
     .search-help { max-width: 53rem; margin: .55rem auto 0; color: var(--muted); font-size: .88rem; }
     .glass { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid; border-radius: 50%; margin: -.17rem .18rem 0 0; }
     .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
-    .directory-list a::after, .procedure-link::after { content: "↗"; color: var(--red); font-size: .9rem; }
+    .directory-list a::after { content: "↗"; color: var(--red); font-size: .9rem; }
 
     .directory { display: grid; grid-template: "sidebar catalogue work" / minmax(11rem, 13rem) minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; gap: 1rem; }
     .directory > .sidebar { grid-area: sidebar; }
@@ -92,22 +92,21 @@
     .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
     .directory-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
-    .directory-list a, .procedure-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
-    .directory-list a:hover, .procedure-link:hover { border-color: var(--red); background: var(--soft-red); }
+    .directory-list a { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
+    .directory-list a:hover { border-color: var(--red); background: var(--soft-red); }
     .directory-list a.link-focus { border-color: var(--red); background: var(--red); color: var(--white); font-weight: 700; }
     .directory-list a.link-focus::after { color: currentColor; }
     .directory-list a.link-focus:is(:hover, :focus-visible) { background: var(--white); color: var(--red); }
-    .procedure-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; padding: .65rem; }
-    .procedure-content p { margin: 0 .15rem; color: var(--muted); font-size: .9rem; }
+    .procedure-heading { display: flex; align-items: center; justify-content: space-between; gap: .55rem; padding-right: .55rem; border-radius: .6rem .6rem 0 0; background: var(--ink); }
+    .procedure-heading h2 { min-width: 0; }
+    .procedure-heading a { flex: 0 0 auto; padding: .3rem .46rem; border: 1px solid #ffffff52; border-radius: .3rem; color: var(--white); font-size: .79rem; font-weight: 650; text-decoration: none; }
+    .procedure-heading a:hover, .procedure-heading a:focus-visible { background: var(--white); color: var(--ink); outline-color: var(--white); }
     .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
     .procedure-search h2 { margin: 0; font: 700 1.5rem/1.1 var(--headline); }
     .procedure-search p { margin: .25rem 0 .65rem; font-size: .9rem; }
     .procedure-search > a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
     .procedure-search > a:hover { background: var(--deep-red); }
     .procedure-search .directory-list { padding: .65rem 0; }
-    .procedure-directory { padding: 0 .65rem .65rem; }
-    .procedure-directory summary { width: fit-content; padding: .35rem .25rem; cursor: pointer; color: var(--red); font-weight: 700; }
-    .procedure-directory .directory-list { padding-inline: 0; }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
     .directory-list a.form-trigger::after { content: "+"; }
     .form-dialog {
@@ -223,14 +222,11 @@
         </section>
 
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
-          <h2 id="procedures-kop">Procedures</h2>
-          <div class="procedure-content">
-            <a class="procedure-link" href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Open in OneDrive</a>
+          <div class="procedure-heading">
+            <h2 id="procedures-kop">Procedures</h2>
+            <a href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Open in OneDrive <span aria-hidden="true">↗</span></a>
           </div>
-          <details class="procedure-directory" id="procedure-overzicht" hidden>
-            <summary>Blader door procedurelinks</summary>
-            <ul class="directory-list" id="procedure-links"></ul>
-          </details>
+          <ul class="directory-list" id="procedure-links"></ul>
         </section>
       </div>
 
@@ -294,7 +290,6 @@
     const procedureSearch = document.querySelector("#procedure-zoekresultaten");
     const procedureSearchLink = document.querySelector("#procedure-zoeklink");
     const procedureDirectory = document.querySelector("#procedures");
-    const procedureOverview = document.querySelector("#procedure-overzicht");
     const procedureLinks = document.querySelector("#procedure-links");
     const procedureResults = document.querySelector("#procedure-resultaten");
     const procedureEmpty = document.querySelector("#procedure-geen-resultaten");
@@ -412,8 +407,7 @@
       }
 
       procedureDirectory.hidden = searching;
-      procedureOverview.hidden = !groups.get("procedures").entries.length;
-      const procedureContainer = searching ? procedureResults : procedureOverview;
+      const procedureContainer = searching ? procedureResults : procedureDirectory;
       if (procedureLinks.parentElement !== procedureContainer) procedureContainer.append(procedureLinks);
       procedureLinks.hidden = procedureMatches === 0;
       procedureEmpty.hidden = procedureMatches > 0 || !linkStatus.hidden;

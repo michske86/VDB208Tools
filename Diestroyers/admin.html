@@ -11,6 +11,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/scoreblad.css?v=19">
+  <style>
+    .index-link-rubrics { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .index-link-rubrics .score-button { min-height: 2.45rem; justify-content: flex-start; }
+    .index-link-rubrics [aria-pressed="true"] { border-color: var(--red); background: var(--red); color: #fff; }
+    .index-link-rubrics [aria-pressed="true"]:hover { background: var(--red); color: #fff; }
+    #indexLinksEditor { padding: 0; }
+    #indexLinksRows h3 { margin: .55rem 0 .4rem; }
+    #indexLinksRows .admin-record + .admin-record { margin-top: .35rem; }
+    #indexLinksRows summary { min-height: 2.65rem; padding-block: .48rem; overflow-wrap: anywhere; }
+    .index-link-focus { margin-left: .55rem; color: var(--red); font-size: .78rem; font-weight: 700; }
+  </style>
 </head>
 <body class="scoreblad">
   <div id="adminApp" inert>
@@ -155,9 +166,8 @@
         <p class="score-muted">De labels en trefwoorden zijn openbaar. Voor procedures gebruik je algemene zoekwoorden en een beveiligde OneDrive-link. Publiceren gebruikt je GitHub-token voor VDB208Tools.</p>
         <p id="indexLinksStatus" role="status"></p>
         <div id="indexLinksEditor" class="admin-editor" hidden>
-          <div class="admin-grid">
-            <label class="score-field">Rubriek<select id="indexLinksGroup"><option value="">Alle rubrieken</option></select></label>
-          </div>
+          <label class="score-field">Zoek links<input id="indexLinksSearch" type="search" placeholder="Zoek op naam, adres of zoekwoord" autocomplete="off"></label>
+          <div class="index-link-rubrics" id="indexLinksGroups" role="group" aria-label="Rubrieken filteren"></div>
           <div class="admin-actions">
             <button type="button" class="score-button primary" id="indexLinksPublish">Links publiceren</button>
             <button type="button" class="score-button" id="indexLinksAdd">Link toevoegen</button>
@@ -165,11 +175,12 @@
             <a class="score-button" href="../" target="_blank" rel="noopener">Open 208Tools</a>
           </div>
           <div id="indexLinksSaveStatus" role="status"></div>
-          <div class="admin-records" id="indexLinksRows"></div>
+          <p class="score-muted" id="indexLinksCount" role="status"></p>
+          <div id="indexLinksRows"></div>
         </div>
         <template id="indexLinksRow">
           <details class="admin-record">
-            <summary></summary>
+            <summary><span data-link-name></span><span class="index-link-focus" hidden>Focus</span></summary>
             <div class="admin-editor">
               <div class="admin-grid">
                 <label class="score-field">Naam<input name="label" maxlength="120"></label>
@@ -233,7 +244,7 @@
   <script src="assets/december-incentive.js?v=4"></script>
   <script src="assets/carousel-data.js"></script>
   <script src="assets/admin-carousel.js?v=2"></script>
-  <script src="assets/admin-index-links.js?v=4"></script>
+  <script src="assets/admin-index-links.js?v=5"></script>
   <script src="assets/admin.js?v=24"></script>
 </body>
 </html>
