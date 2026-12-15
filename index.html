@@ -84,7 +84,7 @@
     .sections { padding: .45rem; border: 1px solid #e9e2db; border-radius: .65rem; background: #f2eee8; }
     .sections a { display: block; min-height: 2.65rem; padding: .57rem .7rem; border-radius: .35rem; font-weight: 700; font-size: .94rem; text-decoration: none; }
     .sections a:hover { background: var(--white); color: var(--red); }
-    .sections a[href="#procedures"] { color: var(--red); }
+    .sections a[href="#procedure-zoekresultaten"] { color: var(--red); }
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
@@ -174,13 +174,12 @@
     <div class="directory">
       <aside class="sidebar" aria-label="Rubrieken en procedures">
         <nav class="sections" aria-label="Rubrieken">
-          <a href="#procedures">Procedures</a>
-          <a href="#verkoop">Verkoop &amp; services</a>
+          <a href="#portaal">Portaal</a>
+          <a href="#verkoop">Services</a>
           <a href="#kassa">Kassa</a>
           <a href="#winkelwerking">Winkelwerking</a>
-          <a href="#management">Planning &amp; management</a>
-          <a href="#portaal">Portaal &amp; support</a>
-          <a href="#team">Team &amp; incentives</a>
+          <a href="#management">Management</a>
+          <a href="#procedure-zoekresultaten" hidden>Procedures</a>
         </nav>
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
           <h2 id="procedures-kop">Procedures</h2>
@@ -205,8 +204,13 @@
           <a id="procedure-zoeklink" target="_blank" rel="noopener">Zoek verder in OneDrive <span aria-hidden="true">↗</span></a>
         </section>
 
-        <section class="group" id="verkoop" aria-labelledby="verkoop-kop">
-          <h2 id="verkoop-kop">Verkoop &amp; services</h2>
+        <section class="group" id="portaal" aria-labelledby="portaal-kop" data-keywords="support">
+          <h2 id="portaal-kop">Portaal</h2>
+          <ul class="directory-list"></ul>
+        </section>
+
+        <section class="group" id="verkoop" aria-labelledby="verkoop-kop" data-keywords="verkoop">
+          <h2 id="verkoop-kop">Services</h2>
           <ul class="directory-list"></ul>
         </section>
 
@@ -215,23 +219,13 @@
           <ul class="directory-list"></ul>
         </section>
 
-        <section class="group" id="winkelwerking" aria-labelledby="winkel-kop">
-          <h2 id="winkel-kop">Winkelwerking</h2>
+        <section class="group" id="winkelwerking" aria-labelledby="winkelwerking-kop">
+          <h2 id="winkelwerking-kop">Winkelwerking</h2>
           <ul class="directory-list"></ul>
         </section>
 
-        <section class="group" id="management" aria-labelledby="management-kop">
-          <h2 id="management-kop">Planning &amp; management</h2>
-          <ul class="directory-list"></ul>
-        </section>
-
-        <section class="group" id="portaal" aria-labelledby="portaal-kop">
-          <h2 id="portaal-kop">Portaal &amp; support</h2>
-          <ul class="directory-list"></ul>
-        </section>
-
-        <section class="group" id="team" aria-labelledby="team-kop">
-          <h2 id="team-kop">Team &amp; incentives</h2>
+        <section class="group" id="management" aria-labelledby="management-kop" data-keywords="planning">
+          <h2 id="management-kop">Management</h2>
           <ul class="directory-list"></ul>
         </section>
       </div>
@@ -290,13 +284,14 @@
     const procedureLinks = document.querySelector("#procedure-links");
     const procedureResults = document.querySelector("#procedure-resultaten");
     const procedureEmpty = document.querySelector("#procedure-geen-resultaten");
-    const procedureNav = document.querySelector('.sections a[href="#procedures"]');
+    const procedureNav = document.querySelector('.sections a[href="#procedure-zoekresultaten"]');
     const groups = new Map(Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => [
       section.id,
       {
         section,
         title: section.querySelector("h2").textContent,
         list: section.querySelector(".directory-list"),
+        keywords: section.dataset.keywords || "",
         nav: document.querySelector('.sections a[href="#' + section.id + '"]'),
         entries: []
       }
@@ -361,7 +356,7 @@
           const row = document.createElement("li");
           row.append(createLink(link, url.href));
           group.list.append(row);
-          group.entries.push({ row, searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title) });
+          group.entries.push({ row, searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title + " " + group.keywords) });
           if (link.shortcut > 0) shortcuts.push({ link, href: url.href });
         }
         shortcuts.sort((a, b) => a.link.shortcut - b.link.shortcut);
@@ -407,7 +402,7 @@
       if (procedureLinks.parentElement !== procedureContainer) procedureContainer.append(procedureLinks);
       procedureLinks.hidden = procedureMatches === 0;
       procedureEmpty.hidden = procedureMatches > 0 || !linkStatus.hidden;
-      procedureNav.href = searching ? "#procedure-zoekresultaten" : "#procedures";
+      procedureNav.hidden = !searching;
       procedureSearch.hidden = !searching;
       searchStatus.hidden = !searching || !linkStatus.hidden;
 
