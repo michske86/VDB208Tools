@@ -181,7 +181,8 @@
     "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVvpjZKVbxu5OkyYZzq30xJtUOFpBOTQyUjdDUlhENkJINTFFRVpTS0xHSC4u",
     "keywords": "formulier melding communicatie feedback suggestie bericht doorgeven management dumpbox dumping box",
     "newTab": true,
-    "shortcut": 6
+    "shortcut": 6,
+    "embed": "microsoft-forms"
   },
   {
     "group": "management",

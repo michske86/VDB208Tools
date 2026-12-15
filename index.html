@@ -98,6 +98,24 @@
     .procedure-search a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
     .procedure-search a:hover { background: var(--deep-red); }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
+    .quick a.form-trigger::after, .directory-list a.form-trigger::after { content: "+"; }
+    .form-dialog {
+      width: min(45rem, calc(100% - 1.5rem));
+      max-height: calc(100dvh - 1.5rem);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      background: var(--white);
+      color: var(--ink);
+      overflow: auto;
+    }
+    .form-dialog::backdrop { background: #202027a8; }
+    .form-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .9rem; border-bottom: 3px solid var(--red); }
+    .form-dialog h2 { margin: 0; font: 700 1.5rem/1.1 var(--headline); }
+    .form-dialog button { min-height: 2.75rem; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--white); color: var(--ink); }
+    .form-dialog button:hover { border-color: var(--red); }
+    .form-dialog iframe { display: block; width: 100%; height: min(46rem, calc(100dvh - 9rem)); min-height: 12rem; border: 0; }
+    .form-dialog-link { display: block; padding: .65rem .9rem; border-top: 1px solid var(--line); color: var(--red); font-size: .9rem; }
     footer a { margin-left: .75rem; }
     footer { margin-block: 1.6rem; padding-block: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
@@ -209,6 +227,14 @@
     </div>
     <footer>Diestroyers · Vanden Borre Diest <a href="Diestroyers/admin.html?sectie=index-links">Links beheren</a></footer>
   </main>
+  <dialog class="form-dialog" id="teamformulier" aria-labelledby="teamformulier-kop">
+    <div class="form-dialog-header">
+      <h2 id="teamformulier-kop"></h2>
+      <form method="dialog"><button type="submit" autofocus>Sluiten</button></form>
+    </div>
+    <iframe title="Microsoft Forms"></iframe>
+    <a class="form-dialog-link" target="_blank" rel="noopener">Open in Microsoft Forms ↗</a>
+  </dialog>
 
   <script>
     const searchForm = document.querySelector(".search");
@@ -231,6 +257,20 @@
       }
     ]));
 
+    const formDialog = document.querySelector("#teamformulier");
+    const formDialogTitle = formDialog.querySelector("h2");
+    const formFrame = formDialog.querySelector("iframe");
+    const formFallback = formDialog.querySelector("a");
+
+    function embeddedFormUrl(link, href) {
+      if (link.embed !== "microsoft-forms" || typeof formDialog.showModal !== "function") return null;
+      const url = new URL(href);
+      if (url.protocol !== "https:" || url.port || !["forms.cloud.microsoft", "forms.office.com"].includes(url.hostname)) return null;
+      if (url.pathname !== "/Pages/ResponsePage.aspx" || !url.searchParams.get("id")) return null;
+      url.searchParams.set("embed", "true");
+      return url.href;
+    }
+
     function createLink(link, href) {
       const anchor = document.createElement("a");
       anchor.textContent = link.label;
@@ -238,6 +278,20 @@
       if (link.newTab) {
         anchor.target = "_blank";
         anchor.rel = "noopener";
+      }
+      const embedUrl = embeddedFormUrl(link, href);
+      if (embedUrl) {
+        anchor.classList.add("form-trigger");
+        anchor.setAttribute("aria-haspopup", "dialog");
+        anchor.addEventListener("click", event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || formDialog.open) return;
+          event.preventDefault();
+          formDialogTitle.textContent = link.label;
+          formFrame.title = link.label;
+          formFallback.href = href;
+          if (formFrame.getAttribute("src") !== embedUrl) formFrame.src = embedUrl;
+          formDialog.showModal();
+        });
       }
       return anchor;
     }
