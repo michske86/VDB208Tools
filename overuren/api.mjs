@@ -66,7 +66,7 @@ export default {
     if (origin && origin !== env.APP_ORIGIN) return error("Deze herkomst is niet toegestaan.", 403);
     const cors = {
       "Access-Control-Allow-Origin": env.APP_ORIGIN,
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "X-Admin-Session, Content-Type",
       "Vary": "Origin"
     };
@@ -172,6 +172,18 @@ export class OvertimeLedger extends DurableObject {
     return changed.length ? json({ id: input.id }, 201) : error(missing, 404);
   }
 
+  deleteArchivedPerson(id) {
+    return this.ctx.storage.transactionSync(() => {
+      const person = this.sql.exec("SELECT archived_at FROM people WHERE id = ?", id).toArray()[0];
+      if (person?.archived_at === null) return error("Archiveer dit personeelslid eerst.", 409);
+      if (person) {
+        this.sql.exec("DELETE FROM movements WHERE person = ?", id);
+        this.sql.exec("DELETE FROM people WHERE id = ?", id);
+      }
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    });
+  }
+
   async fetch(request) {
     const path = new URL(request.url).pathname;
     const method = request.method;
@@ -186,6 +198,7 @@ export class OvertimeLedger extends DurableObject {
     if (!match || !uuid.test(match[2])) return error(missing, 404);
     const [, admin, id, action] = match;
     if (method === "GET" && !action) return this.card(id, Boolean(admin));
+    if (admin && method === "DELETE" && !action) return this.deleteArchivedPerson(id);
     if (!admin && method === "POST" && action === "movements") return this.addMovement(request, id);
     if (admin && method === "POST" && action === "archive") {
       const person = this.sql.exec("UPDATE people SET archived_at = COALESCE(archived_at, ?) WHERE id = ? RETURNING id", Date.now(), id).toArray()[0];

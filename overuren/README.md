@@ -2,7 +2,7 @@
 
 De startpagina linkt naar Overuren onder **Management**. De Cloudflare Worker bewaart de personeelskaarten en boekingen centraal in één SQLite Durable Object.
 
-Het overzicht, de actieve kaarten, boekingen en PDF-export zijn rechtstreeks toegankelijk. Het adminwachtwoord geeft toegang tot het toevoegen en archiveren van personeel en het raadplegen en exporteren van gearchiveerde kaarten. Nieuwe kaarten starten op nul. Boek een bestaand saldo als eerste wijziging met de reden **Beginsaldo**. Een correctie gebeurt met een nieuwe boeking.
+Het overzicht, de actieve kaarten, boekingen en PDF-export zijn rechtstreeks toegankelijk. Het adminwachtwoord geeft toegang tot het toevoegen en archiveren van personeel en het raadplegen en exporteren van gearchiveerde kaarten. Onder **Gearchiveerd** kan een beheerder na bevestiging een personeelskaart definitief verwijderen, samen met alle boekingen. Nieuwe kaarten starten op nul. Boek een bestaand saldo als eerste wijziging met de reden **Beginsaldo**. Een correctie gebeurt met een nieuwe boeking.
 
 ## Publiceren
 

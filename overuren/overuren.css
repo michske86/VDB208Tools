@@ -47,6 +47,8 @@ a { color: var(--red-dark); text-underline-offset: .17em; }
 .person-link { text-decoration: none; color: var(--ink); }
 .person-link:hover { background: var(--blush); }
 .person-link:hover .person-name { text-decoration: underline; }
+.archive-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem; }
+.delete-person { justify-self: end; color: var(--red-dark); }
 .person-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
 .initials { flex: 0 0 2.05rem; width: 2.05rem; height: 2.05rem; border-radius: .35rem; display: inline-grid; place-items: center; background: var(--blush); color: var(--red-dark); font-size: .75rem; font-weight: 760; }
 .arrow { color: var(--red-dark); font-size: 1.2rem; line-height: 1; }
@@ -87,8 +89,11 @@ td:last-child { white-space: pre-wrap; overflow-wrap: anywhere; }
 dialog { max-width: min(28rem, calc(100vw - 2rem)); padding: 1.4rem; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: .65rem; }
 dialog::backdrop { background: #241d1c80; }
 dialog p { margin-block: .7rem 1rem; overflow-wrap: anywhere; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 .print-brand { display: none; }
+@media (max-width: 53rem) {
+  .archive-row { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: .45rem; }
+}
 @media (max-width: 36rem) {
   .summary, .admin-lists { grid-template-columns: minmax(0, 1fr); }
   .balance-block { border-left: 0; border-top: 1px solid var(--line); padding: .75rem 0 0; }

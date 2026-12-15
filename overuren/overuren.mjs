@@ -11,6 +11,7 @@ let activePeople = [];
 let archivedPeople = [];
 let openCard = null;
 let loadNumber = 0;
+let archiveLoadNumber = 0;
 const pendingIds = new WeakMap();
 
 function message(value = "", isError = false) {
@@ -27,7 +28,7 @@ function lockAdmin() {
   $("admin-login").reset();
 }
 
-async function request(path, { data, admin = false } = {}) {
+async function request(path, { data, admin = false, method = data ? "POST" : "GET" } = {}) {
   const headers = {};
   const token = admin ? adminToken : null;
   if (token) headers["X-Admin-Session"] = "Bearer " + token;
@@ -35,7 +36,7 @@ async function request(path, { data, admin = false } = {}) {
   let response;
   try {
     response = await fetch(api + path, {
-      method: data ? "POST" : "GET",
+      method,
       headers,
       body: data ? JSON.stringify(data) : undefined,
       signal: AbortSignal.timeout(12000)
@@ -43,6 +44,7 @@ async function request(path, { data, admin = false } = {}) {
   } catch {
     throw new Error("Verbinding met Overuren mislukt. Probeer opnieuw.");
   }
+  if (response.status === 204) return;
   const payload = await response.json().catch(() => ({}));
   if (response.status === 403 && admin && token === adminToken) lockAdmin();
   if (!response.ok) {
@@ -104,7 +106,17 @@ function personList(container, people, mode = "active") {
       const balance = node("span", "amount");
       amount(balance, person.balance);
       link.append(icon, name, balance, arrow);
-      item.append(link);
+      if (mode === "archive") {
+        const row = node("div", "archive-row");
+        const button = node("button", "delete-person", "Definitief verwijderen");
+        button.type = "button";
+        button.setAttribute("aria-label", person.name + " definitief verwijderen");
+        button.addEventListener("click", () => confirmDelete(person));
+        row.append(link, button);
+        item.append(row);
+      } else {
+        item.append(link);
+      }
     }
     list.append(item);
   }
@@ -149,8 +161,9 @@ function renderCard(data, archived) {
 
 async function loadArchive() {
   const token = adminToken;
+  const load = ++archiveLoadNumber;
   const { people } = await request("/admin/people", { admin: true });
-  if (!token || token !== adminToken) return;
+  if (!token || token !== adminToken || load !== archiveLoadNumber) return;
   archivedPeople = sorted(people);
   personList($("archived-team"), archivedPeople, "archive");
 }
@@ -272,22 +285,47 @@ submission($("add-movement"), async data => {
   await loadPage({ preserveMessage: true });
 });
 
-function confirmArchive(person) {
-  $("archive-message").textContent = person.name + " verdwijnt uit het overzicht en telt niet meer mee voor het winkelsaldo. De kaart blijft beschikbaar in de adminmodule.";
-  const dialog = $("archive-dialog");
+function confirmPersonAction({ title, description, label }, confirmed) {
+  const dialog = $("person-dialog");
+  $("person-dialog-title").textContent = title;
+  $("person-dialog-message").textContent = description;
+  $("confirm-person-action").textContent = label;
   dialog.returnValue = "";
   dialog.addEventListener("close", async () => {
-    if (dialog.returnValue !== "archive") return;
+    if (dialog.returnValue !== "confirm") return;
     try {
-      await request("/admin/people/" + person.id + "/archive", { data: {}, admin: true });
-      message(person.name + " is gearchiveerd.");
-      await loadPage({ preserveMessage: true });
-      await loadArchive();
+      await confirmed();
     } catch (issue) {
       message(issue.message, true);
     }
   }, { once: true });
   dialog.showModal();
+}
+
+function confirmArchive(person) {
+  confirmPersonAction({
+    title: "Personeelslid archiveren?",
+    description: person.name + " verdwijnt uit het overzicht en telt niet meer mee voor het winkelsaldo. De kaart blijft beschikbaar in de adminmodule.",
+    label: "Archiveren"
+  }, async () => {
+    await request("/admin/people/" + person.id + "/archive", { data: {}, admin: true });
+    message(person.name + " is gearchiveerd.");
+    await loadPage({ preserveMessage: true });
+    await loadArchive();
+  });
+}
+
+function confirmDelete(person) {
+  confirmPersonAction({
+    title: "Personeelslid definitief verwijderen?",
+    description: "De overurenkaart van " + person.name + " en alle bijbehorende boekingen worden gewist. Je kunt dit niet ongedaan maken.",
+    label: "Definitief verwijderen"
+  }, async () => {
+    await request("/admin/people/" + person.id, { method: "DELETE", admin: true });
+    await loadArchive();
+    message(person.name + " is definitief verwijderd.");
+    if ($("admin").open && adminToken && !$("overview").hidden) $("archived-title").focus();
+  });
 }
 
 $("export").addEventListener("click", () => {

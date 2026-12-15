@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#faf8f3">
   <meta name="robots" content="noindex">
   <title>Overuren | VDB208Tools</title>
-  <link rel="stylesheet" href="overuren.css?v=2">
-  <script type="module" src="overuren.mjs?v=2"></script>
+  <link rel="stylesheet" href="overuren.css?v=3">
+  <script type="module" src="overuren.mjs?v=3"></script>
 </head>
 <body>
   <header class="masthead">
@@ -51,7 +51,7 @@
           </form>
           <div class="admin-lists">
             <section aria-labelledby="active-title"><h3 id="active-title">Actieve personeelsleden</h3><div id="manage-team"></div></section>
-            <section aria-labelledby="archived-title"><h3 id="archived-title">Gearchiveerd</h3><div id="archived-team"></div></section>
+            <section aria-labelledby="archived-title"><h3 id="archived-title" tabindex="-1">Gearchiveerd</h3><div id="archived-team"></div></section>
           </div>
         </div>
       </details>
@@ -89,13 +89,13 @@
       </section>
     </section>
   </main>
-  <dialog id="archive-dialog" aria-labelledby="archive-title">
+  <dialog id="person-dialog" aria-labelledby="person-dialog-title" aria-describedby="person-dialog-message">
     <form method="dialog">
-      <h2 id="archive-title">Personeelslid archiveren?</h2>
-      <p id="archive-message"></p>
+      <h2 id="person-dialog-title"></h2>
+      <p id="person-dialog-message"></p>
       <div class="dialog-actions">
         <button value="cancel" autofocus>Annuleren</button>
-        <button class="primary" value="archive">Archiveren</button>
+        <button id="confirm-person-action" class="primary" value="confirm"></button>
       </div>
     </form>
   </dialog>
