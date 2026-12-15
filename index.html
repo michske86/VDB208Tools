@@ -89,6 +89,7 @@
     .sections a[href="#procedure-zoekresultaten"] { color: var(--red); }
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
+    .group-empty { margin: 0; padding: .55rem .85rem; }
     .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
     .directory-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list a { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
@@ -179,7 +180,8 @@
           <a href="#kassa">Kassa</a>
           <a href="#winkelwerking">Winkelwerking</a>
           <a href="#management">Management</a>
-          <a href="#procedure-zoekresultaten" hidden>Procedures</a>
+          <a href="#varia">Varia</a>
+          <a id="procedure-nav" href="#procedures">Procedures</a>
         </nav>
       </aside>
 
@@ -217,6 +219,12 @@
         <section class="group" id="management" aria-labelledby="management-kop" data-keywords="planning">
           <h2 id="management-kop">Management</h2>
           <ul class="directory-list"></ul>
+        </section>
+
+        <section class="group" id="varia" aria-labelledby="varia-kop">
+          <h2 id="varia-kop">Varia</h2>
+          <p id="varia-empty" class="search-status group-empty">Nog geen links in deze rubriek.</p>
+          <ul class="directory-list" hidden></ul>
         </section>
 
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
@@ -291,7 +299,8 @@
     const procedureLinks = document.querySelector("#procedure-links");
     const procedureResults = document.querySelector("#procedure-resultaten");
     const procedureEmpty = document.querySelector("#procedure-geen-resultaten");
-    const procedureNav = document.querySelector('.sections a[href="#procedure-zoekresultaten"]');
+    const procedureNav = document.querySelector("#procedure-nav");
+    const variaEmpty = document.querySelector("#varia-empty");
     const groups = new Map(Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => [
       section.id,
       {
@@ -388,7 +397,7 @@
       let matches = 0;
       let procedureMatches = 0;
 
-      for (const [id, { section, nav, entries }] of groups) {
+      for (const [id, { section, list, nav, entries }] of groups) {
         let groupMatches = 0;
         for (const { row, searchText } of entries) {
           const match = terms.every(term => searchText.includes(term));
@@ -398,7 +407,11 @@
         if (id === "procedures") {
           procedureMatches = groupMatches;
         } else {
-          section.hidden = groupMatches === 0;
+          section.hidden = groupMatches === 0 && (searching || id !== "varia");
+          if (id === "varia") {
+            list.hidden = groupMatches === 0;
+            variaEmpty.hidden = groupMatches > 0;
+          }
           nav.hidden = section.hidden;
           matches += groupMatches;
         }
@@ -409,7 +422,7 @@
       if (procedureLinks.parentElement !== procedureContainer) procedureContainer.append(procedureLinks);
       procedureLinks.hidden = procedureMatches === 0;
       procedureEmpty.hidden = procedureMatches > 0 || !linkStatus.hidden;
-      procedureNav.hidden = !searching;
+      procedureNav.href = searching ? "#procedure-zoekresultaten" : "#procedures";
       procedureSearch.hidden = !searching;
       searchStatus.hidden = !searching || !linkStatus.hidden;
 

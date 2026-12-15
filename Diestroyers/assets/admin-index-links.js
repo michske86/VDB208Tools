@@ -9,6 +9,7 @@
     ["kassa", "Kassa"],
     ["winkelwerking", "Winkelwerking"],
     ["management", "Management"],
+    ["varia", "Varia"],
     ["procedures", "Procedures"]
   ]);
 
