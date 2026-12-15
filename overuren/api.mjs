@@ -1,0 +1,206 @@
+import { DurableObject } from "cloudflare:workers";
+
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+const validId = value => typeof value === "string" && uuid.test(value);
+const encoder = new TextEncoder();
+const durations = { staff: 12 * 60 * 60, admin: 30 * 60 };
+const invalid = "Controleer de ingevulde gegevens.";
+const missing = "Deze personeelskaart is niet beschikbaar.";
+const signIn = "Meld je opnieuw aan.";
+
+function json(data, status = 200) {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+function error(message, status) {
+  return json({ message }, status);
+}
+
+async function readInput(request) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder();
+  let size = 0;
+  let value = "";
+  try {
+    while (true) {
+      const { done, value: chunk } = await reader.read();
+      if (done) return JSON.parse(value + decoder.decode());
+      size += chunk.length;
+      if (size > 4096) {
+        await reader.cancel();
+        return null;
+      }
+      value += decoder.decode(chunk, { stream: true });
+    }
+  } catch {
+    return null;
+  }
+}
+
+const digest = value => crypto.subtle.digest("SHA-256", encoder.encode(value));
+const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, "0")).join("");
+const unhex = value => Uint8Array.from(value.match(/../g), byte => parseInt(byte, 16));
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+function signingKey(env, role) {
+  return crypto.subtle.importKey("raw", encoder.encode(env.SESSION_SECRET + ":" + role + ":" + password(env, role)), {
+    name: "HMAC", hash: "SHA-256"
+  }, false, ["sign", "verify"]);
+}
+
+function password(env, role) {
+  return role === "admin" ? env.ADMIN_PASSWORD : env.MANAGEMENT_CODE;
+}
+
+async function session(env, role) {
+  const message = (nowSeconds() + durations[role]) + "." + crypto.randomUUID();
+  const signature = await crypto.subtle.sign("HMAC", await signingKey(env, role), encoder.encode(message));
+  return message + "." + hex(signature);
+}
+
+async function permitted(env, role, header) {
+  const match = header?.match(/^Bearer (\d{10})\.([a-f0-9-]{36})\.([a-f0-9]{64})$/);
+  if (!match || !uuid.test(match[2]) || Number(match[1]) <= nowSeconds()) return false;
+  return crypto.subtle.verify("HMAC", await signingKey(env, role), unhex(match[3]), encoder.encode(match[1] + "." + match[2]));
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== env.APP_ORIGIN) return error("Deze herkomst is niet toegestaan.", 403);
+    const cors = {
+      "Access-Control-Allow-Origin": env.APP_ORIGIN,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Authorization, X-Admin-Session, Content-Type",
+      "Vary": "Origin"
+    };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    let response;
+    try {
+      if (!env.SESSION_SECRET || !env.MANAGEMENT_CODE || !env.ADMIN_PASSWORD) {
+        response = error("Overuren is tijdelijk niet beschikbaar.", 503);
+      } else {
+        const path = new URL(request.url).pathname;
+        const publicLogin = path === "/session" && request.method === "POST";
+        const adminPath = path.startsWith("/admin/") && path !== "/admin/session";
+        if (!publicLogin && !await permitted(env, "staff", request.headers.get("Authorization"))) {
+          response = error(signIn, 401);
+        } else if (adminPath && !await permitted(env, "admin", request.headers.get("X-Admin-Session"))) {
+          response = error("Open de adminmodule opnieuw.", 403);
+        } else {
+          const ledger = env.OVERTIME.get(env.OVERTIME.idFromName("diest-208"));
+          response = await ledger.fetch(request);
+        }
+      }
+    } catch (issue) {
+      console.error("Overuren API:", issue.name);
+      response = error("Overuren is tijdelijk niet beschikbaar. Probeer opnieuw.", 503);
+    }
+    const result = new Response(response.body, response);
+    for (const [header, value] of Object.entries(cors)) result.headers.set(header, value);
+    return result;
+  }
+};
+
+const overview = `SELECT p.id, p.name, p.archived_at, COALESCE(SUM(m.minutes), 0) AS balance
+  FROM people AS p LEFT JOIN movements AS m ON m.person = p.id`;
+
+export class OvertimeLedger extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.env = env;
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS people (id TEXT PRIMARY KEY, name TEXT NOT NULL, archived_at INTEGER);
+      CREATE TABLE IF NOT EXISTS movements (
+        sequence INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, person TEXT NOT NULL REFERENCES people(id),
+        minutes INTEGER NOT NULL CHECK (minutes <> 0), reason TEXT NOT NULL, recorded_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS movements_person ON movements (person, sequence DESC);
+      CREATE TABLE IF NOT EXISTS attempts (
+        key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL
+      );
+    `);
+  }
+
+  async login(request, role) {
+    const input = await readInput(request);
+    if (typeof input?.code !== "string" || !input.code || input.code.length > 200) return error(invalid, 400);
+    const key = role + ":" + (request.headers.get("CF-Connecting-IP") || "local");
+    const time = nowSeconds();
+    this.sql.exec("DELETE FROM attempts WHERE expires <= ?", time);
+    const attempt = this.sql.exec(`INSERT INTO attempts VALUES (?, 1, ?)
+      ON CONFLICT(key) DO UPDATE SET count = MIN(count + 1, 9) RETURNING count`, key, time + 900).one();
+    if (attempt.count > 8) return error("Te veel aanmeldpogingen. Probeer over een kwartier opnieuw.", 429);
+    const [received, expected] = await Promise.all([digest(input.code), digest(password(this.env, role))]);
+    if (!crypto.subtle.timingSafeEqual(received, expected)) return error("Deze code klopt niet.", 400);
+    this.sql.exec("DELETE FROM attempts WHERE key = ?", key);
+    return json({ token: await session(this.env, role) });
+  }
+
+  people(archived) {
+    const filter = archived ? "IS NOT NULL" : "IS NULL";
+    return this.sql.exec(overview + ` WHERE p.archived_at ${filter} GROUP BY p.id`).toArray();
+  }
+
+  card(id, archived) {
+    const filter = archived ? "IS NOT NULL" : "IS NULL";
+    const person = this.sql.exec(overview + ` WHERE p.id = ? AND p.archived_at ${filter} GROUP BY p.id`, id).toArray()[0];
+    if (!person) return error(missing, 404);
+    const movements = this.sql.exec(
+      "SELECT minutes, reason, recorded_at FROM movements WHERE person = ? ORDER BY sequence DESC", id
+    ).toArray();
+    return json({ person, movements });
+  }
+
+  async addPerson(request) {
+    const input = await readInput(request);
+    const name = typeof input?.name === "string" ? input.name.trim().replace(/\s+/gu, " ") : "";
+    if (!name || name.length > 100 || !validId(input?.id)) return error(invalid, 400);
+    const person = this.sql.exec("SELECT name FROM people WHERE id = ?", input.id).toArray()[0];
+    if (person) return person.name === name ? json({ id: input.id }) : error("Er is een conflict. Probeer opnieuw.", 409);
+    this.sql.exec("INSERT INTO people (id, name) VALUES (?, ?)", input.id, name);
+    return json({ id: input.id }, 201);
+  }
+
+  async addMovement(request, id) {
+    const input = await readInput(request);
+    const reason = typeof input?.reason === "string" ? input.reason.trim() : "";
+    const minutes = input?.minutes;
+    if (!validId(input?.id) || !Number.isInteger(minutes) || minutes === 0 ||
+        Math.abs(minutes) > 999 * 60 + 59 || !reason || reason.length > 500) return error(invalid, 400);
+    const previous = this.sql.exec("SELECT person, minutes, reason FROM movements WHERE id = ?", input.id).toArray()[0];
+    if (previous) {
+      if (previous.person === id && previous.minutes === minutes && previous.reason === reason) return json({ id: input.id });
+      return error("Er is een conflict. Probeer opnieuw.", 409);
+    }
+    const changed = this.sql.exec(`INSERT INTO movements (id, person, minutes, reason, recorded_at)
+      SELECT ?, id, ?, ?, ? FROM people WHERE id = ? AND archived_at IS NULL RETURNING id`,
+      input.id, minutes, reason, Date.now(), id).toArray();
+    return changed.length ? json({ id: input.id }, 201) : error(missing, 404);
+  }
+
+  async fetch(request) {
+    const path = new URL(request.url).pathname;
+    const method = request.method;
+    if (path === "/session" && method === "POST") return this.login(request, "staff");
+    if (path === "/admin/session" && method === "POST") return this.login(request, "admin");
+    if (path === "/people" && method === "GET") {
+      const people = this.people(false);
+      return json({ people, balance: people.reduce((sum, person) => sum + person.balance, 0) });
+    }
+    if (path === "/admin/people" && method === "POST") return this.addPerson(request);
+    if (path === "/admin/people" && method === "GET") return json({ people: this.people(true) });
+    const match = path.match(/^(\/admin)?\/people\/([a-f0-9-]+)(?:\/(movements|archive))?$/);
+    if (!match || !uuid.test(match[2])) return error(missing, 404);
+    const [, admin, id, action] = match;
+    if (method === "GET" && !action) return this.card(id, Boolean(admin));
+    if (!admin && method === "POST" && action === "movements") return this.addMovement(request, id);
+    if (admin && method === "POST" && action === "archive") {
+      const person = this.sql.exec("UPDATE people SET archived_at = COALESCE(archived_at, ?) WHERE id = ? RETURNING id", Date.now(), id).toArray()[0];
+      return person ? json(person) : error(missing, 404);
+    }
+    return error(missing, 404);
+  }
+}

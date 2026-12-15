@@ -521,6 +521,14 @@
   },
   {
     "group": "management",
+    "label": "Overuren",
+    "href": "overuren/",
+    "keywords": "overuren plusuren minuren recuperatie personeel winkelsaldo urenstaat",
+    "newTab": false,
+    "focus": false
+  },
+  {
+    "group": "management",
     "label": "Specialshop",
     "href": "https://www.sparepartservice.nl/vdb-garantie/nl/",
     "keywords": "onderdelen garantie",
