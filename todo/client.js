@@ -15,6 +15,7 @@ const add = panel.querySelector("#todo-add");
 const compactLayout = window.matchMedia("(max-width: 62rem)");
 const apiBase = panel.dataset.api;
 const compareText = new Intl.Collator("nl-BE", { sensitivity: "base" }).compare;
+const dateInBelgium = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Brussels", dateStyle: "short" });
 
 let tasks = [];
 let editing = null;
@@ -53,6 +54,13 @@ function edit(task) {
   taskForm.elements.title.focus();
 }
 
+function highlightOverdue() {
+  const today = dateInBelgium.format(new Date());
+  for (const deadline of list.querySelectorAll(".todo-task:not(.todo-done) time")) {
+    deadline.classList.toggle("todo-overdue", deadline.dateTime < today);
+  }
+}
+
 function render() {
   list.replaceChildren();
   openCount.textContent = tasks.filter(task => !task.done).length + " open";
@@ -66,7 +74,9 @@ function render() {
   const selected = assigneeFilter.value;
   const shown = tasks.filter(task => (completed.checked || !task.done) &&
     (selected === "all" || (selected === "none" ? !task.assignee : selected === "person:" + task.assignee)))
-    .sort((a, b) => Number(!a.assignee) - Number(!b.assignee) ||
+    .sort((a, b) => Number(!a.deadline) - Number(!b.deadline) ||
+      compareText(a.deadline || "", b.deadline || "") ||
+      Number(!a.assignee) - Number(!b.assignee) ||
       compareText(a.assignee, b.assignee) || compareText(a.title, b.title));
   if (!shown.length) {
     const row = document.createElement("li");
@@ -113,6 +123,7 @@ function render() {
     row.append(entry, editButton);
     list.append(row);
   }
+  highlightOverdue();
 }
 
 async function loadTasks() {
@@ -228,3 +239,5 @@ window.addEventListener("hashchange", () => {
 });
 updateLayout();
 if (panel.open) reload();
+window.addEventListener("pageshow", highlightOverdue);
+setInterval(highlightOverdue, 60_000);
