@@ -3,6 +3,7 @@ import { matches, optionsFor } from "./schema.mjs";
 export const apiBase = "https://diestroyers-208-todo.michske86.workers.dev";
 export const teamKey = "diestroyers.todo.session";
 export const managementKey = "diestroyers.meldingen.management";
+export const adminKey = "diestroyers.admin.session";
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const dateTime = new Intl.DateTimeFormat("nl-BE", { timeZone: "Europe/Brussels", dateStyle: "medium", timeStyle: "short" });
 

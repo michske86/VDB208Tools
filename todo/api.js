@@ -50,14 +50,29 @@ async function validSession(request, secret) {
   if (!parts) return false;
   const [, expiry, nonce, hex] = parts;
   if (!uuid.test(nonce) || Number(expiry) <= Math.floor(Date.now() / 1000)) return false;
-  const signature = Uint8Array.from(hex.match(/../g), byte => parseInt(byte, 16));
+  const signature = fromHex(hex);
   return crypto.subtle.verify("HMAC", await signingKey(secret, "verify"), signature, encoder.encode(expiry + "." + nonce));
 }
 
+function fromHex(hex) {
+  return Uint8Array.from(hex.match(/../g), byte => parseInt(byte, 16));
+}
+
+const hash = value => crypto.subtle.digest("SHA-256", encoder.encode(value));
+
 async function sameCode(attempt, secret) {
-  const createHash = value => crypto.subtle.digest("SHA-256", encoder.encode(value));
-  const [presented, expected] = await Promise.all([createHash(attempt), createHash(secret)]);
+  const [presented, expected] = await Promise.all([hash(attempt), hash(secret)]);
   return crypto.subtle.timingSafeEqual(presented, expected);
+}
+
+async function adminLogin(request, digest, secret) {
+  if (!secret) return json({ message: "Admin-aanmelding is tijdelijk niet beschikbaar." }, 503);
+  const input = await body(request);
+  if (typeof input?.code !== "string" || input.code.length > 128 ||
+      !crypto.subtle.timingSafeEqual(await hash(input.code), fromHex(digest))) {
+    return json({ message: "Dat wachtwoord klopt niet." }, 401);
+  }
+  return json(await createSession(secret));
 }
 
 export default {
@@ -77,6 +92,10 @@ export default {
     let response;
     try {
       const management = path.startsWith("/management/");
+      const adminDigest = env.ADMIN_PASSWORD_SHA256;
+      const adminSecret = env.SESSION_SECRET && /^[a-f0-9]{64}$/.test(adminDigest || "")
+        ? env.SESSION_SECRET + ":admin:" + adminDigest : null;
+      const schemaRequest = path === "/management/meldingstypes" && ["GET", "POST"].includes(request.method);
       const publicReportRequest = (request.method === "GET" &&
         (path === "/meldingen/types" || /^\/meldingen\/types\/[a-z0-9][a-z0-9-]{0,63}$/.test(path))) ||
         (path === "/meldingen" && request.method === "POST");
@@ -84,7 +103,9 @@ export default {
         (request.method === "PATCH" && path.startsWith("/tasks/") && uuid.test(path.slice("/tasks/".length)));
       const code = management ? env.MANAGEMENT_CODE : env.TEAM_CODE;
       const secret = management ? env.SESSION_SECRET + ":management:" + code : env.SESSION_SECRET;
-      if (taskRequest || publicReportRequest) {
+      if (path === "/admin/session" && request.method === "POST") {
+        response = await adminLogin(request, adminDigest, adminSecret);
+      } else if (taskRequest || publicReportRequest || (schemaRequest && adminSecret && await validSession(request, adminSecret))) {
         const storage = env.TASKS.get(env.TASKS.idFromName("diest-208"));
         response = await storage.fetch(request);
       } else if (!env.SESSION_SECRET || !code) {

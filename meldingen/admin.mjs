@@ -1,7 +1,6 @@
-import { $, button, call, labelled, managementKey, node, readSession, renderQuestions, saveSession, sessionGate } from "./ui.mjs";
+import { $, adminKey, button, call, labelled, node, readSession, renderQuestions, saveSession } from "./ui.mjs?v=2";
 import { fieldTypes, optionsFor } from "./schema.mjs";
 
-const gate = $("#meld-admin-gate");
 const status = $("#meld-admin-status");
 const editor = $("#meld-admin-editor");
 const typeSelect = $("#meld-admin-types");
@@ -213,11 +212,10 @@ function render() {
   renderType();
 }
 
-function showGate(message = "") {
-  saveSession(managementKey, null);
-  gate.hidden = false;
+function renewAdminSession() {
+  saveSession(adminKey, null);
   editor.hidden = true;
-  status.textContent = message;
+  window.dispatchEvent(new Event("diestroyers:admin-session-expired"));
 }
 async function load() {
   if (loading || publishing) return;
@@ -225,17 +223,16 @@ async function load() {
   reload.disabled = true;
   status.textContent = "Meldingstypes laden…";
   try {
-    const result = await call("/management/meldingstypes", { token: readSession(managementKey) });
+    const result = await call("/management/meldingstypes", { token: readSession(adminKey) });
     version = result.version;
     types = result.types;
     if (!types.some(type => type.id === selected)) selected = types[0]?.id || "";
     baseline = JSON.stringify(types);
     editor.hidden = false;
-    gate.hidden = true;
     render();
     markDraft();
   } catch (error) {
-    if (error.status === 401) showGate("Je managementsessie is verlopen.");
+    if (error.status === 401) renewAdminSession();
     else status.textContent = error.message;
   } finally {
     loading = false;
@@ -263,7 +260,7 @@ publish.onclick = async () => {
   status.textContent = "Meldingstypes publiceren…";
   try {
     const result = await call("/management/meldingstypes", {
-      token: readSession(managementKey), method: "POST", data: {
+      token: readSession(adminKey), method: "POST", data: {
         version, types: types.map(type => ({ ...type, name: type.name.trim(),
           fields: type.fields.map(field => ({ ...field, label: field.label.trim() })) }))
       }
@@ -275,7 +272,7 @@ publish.onclick = async () => {
     render();
     status.textContent = "Meldingstypes gepubliceerd.";
   } catch (error) {
-    if (error.status === 401) showGate("Je managementsessie is verlopen. Je concept staat hier nog klaar.");
+    if (error.status === 401) renewAdminSession();
     else status.textContent = error.message;
   } finally {
     publishing = false;
@@ -283,18 +280,16 @@ publish.onclick = async () => {
     publish.disabled = !dirty;
   }
 };
-sessionGate(gate, status, { role: "management", onLogin: async () => {
-  gate.hidden = true;
-  editor.hidden = false;
-  if (dirty) markDraft();
-  else await load();
-} });
 function show() {
-  if (readSession(managementKey)) {
-    gate.hidden = true;
-    if (version === undefined) load();
-    else editor.hidden = false;
-  } else showGate(dirty ? "Je managementsessie is verlopen. Je concept staat hier nog klaar." : "");
+  if (!readSession(adminKey)) {
+    renewAdminSession();
+    return;
+  }
+  if (version === undefined) load();
+  else {
+    editor.hidden = false;
+    if (dirty) markDraft();
+  }
 }
 const panel = $("#meldingbeheer");
 const observer = new MutationObserver(() => { if (!panel.hidden && !$("#adminApp").inert) show(); });

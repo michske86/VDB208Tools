@@ -212,10 +212,6 @@
         <h2 id="meld-admin-title">Meldingenbeheer</h2>
         <div class="meld-row"><a href="../meldingen/" class="meld-button">Management Opvolging</a></div>
         <p id="meld-admin-status" class="meld-status" role="status"></p>
-        <form id="meld-admin-gate" class="meld-stack meld-card" hidden>
-          <label class="meld-field">Managementcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
-          <button class="meld-button meld-primary">Open Meldingenbeheer</button>
-        </form>
         <div id="meld-admin-editor" class="meld-stack" hidden>
           <div class="meld-row">
             <button type="button" class="meld-button meld-primary" id="meld-admin-publish" disabled>Publiceer meldingstypes</button>
@@ -268,7 +264,7 @@
   <dialog id="adminEntry" aria-labelledby="adminEntryTitle" class="score-dialog">
     <form id="adminEntryForm">
       <h2 id="adminEntryTitle">Admin openen</h2>
-      <label class="score-field">Wachtwoord<input id="adminPassword" type="password" autocomplete="current-password" required autofocus></label>
+      <label class="score-field">Wachtwoord<input id="adminPassword" type="password" maxlength="128" autocomplete="current-password" required autofocus></label>
       <p id="adminEntryMessage" role="status"></p>
       <button type="submit" class="score-button primary">Open Admin</button>
       <a href="home.html">Terug naar Home</a>
@@ -286,7 +282,7 @@
   <script src="assets/carousel-data.js"></script>
   <script src="assets/admin-carousel.js?v=2"></script>
   <script src="assets/admin-index-links.js?v=7"></script>
-  <script src="assets/admin.js?v=25"></script>
-  <script type="module" src="../meldingen/admin.mjs?v=1"></script>
+  <script type="module" src="assets/admin.js?v=26"></script>
+  <script type="module" src="../meldingen/admin.mjs?v=2"></script>
 </body>
 </html>

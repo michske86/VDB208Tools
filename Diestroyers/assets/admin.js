@@ -1,4 +1,5 @@
 /* Scoreblad-configuratiebeheer. Publiceert het bestaande config-data.js-formaat. */
+import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs?v=2";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -14,8 +15,6 @@
   let storedArchive = archiveReady && window.DIESTROYERS_ARCHIEF || {format:1,versie:"",maanden:{}};
   const configEndpoint = "https://api.github.com/repos/michske86/VDB208Tools/contents/Diestroyers/assets/config-data.js";
   const tokenKey = "diestroyers.admin.github-token";
-  const adminCookie = "diestroyers_admin_open";
-  const adminDigest = "cfc296e3e9d28185380f4a1ecbb6531be86f830f3f224785e6f23f7653fdfd91";
   const months = ["Januari","Februari","Maart","April","Mei","Juni","Juli","Augustus","September","Oktober","November","December"];
   const shortMonths = ["Jan","Feb","Mrt","Apr","Mei","Jun","Jul","Aug","Sep","Okt","Nov","Dec"];
   const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -52,10 +51,6 @@
       if (section.value === "carousel") carouselAdmin.show();
       if (section.value === "index-links") indexLinksAdmin.show();
     };
-    if (document.cookie.split(";").some(item=>item.trim()===adminCookie+"=1")) {
-      unlock();
-      return;
-    }
     const form = $("adminEntryForm"), input = $("adminPassword"), message = $("adminEntryMessage");
     const submit = form.querySelector("button");
     dialog.addEventListener("cancel",event=>event.preventDefault());
@@ -64,24 +59,26 @@
       if (submit.disabled) return;
       submit.disabled = true;
       try {
-        const bytes = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(input.value));
-        const hash = Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,"0")).join("");
-        if (hash !== adminDigest) {
-          message.textContent = "Dat wachtwoord klopt niet.";
-          input.select();
-          return;
-        }
-        const path = location.pathname.slice(0,location.pathname.lastIndexOf("/")+1);
-        document.cookie = adminCookie+"=1; Path="+path+"; Max-Age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");
+        const session = await call("/admin/session", { method:"POST", data:{ code:input.value } });
+        saveSession(adminKey, session);
         input.value = "";
+        message.textContent = "";
         unlock();
-      } catch {
-        message.textContent = "Het wachtwoord kon niet worden gecontroleerd.";
+      } catch (error) {
+        message.textContent = error.message || "Het wachtwoord kon niet worden gecontroleerd.";
+        if (error.status === 401) input.select();
       } finally {
         submit.disabled = false;
       }
     });
-    dialog.showModal();
+    function lock(messageText = "") {
+      app.inert = true;
+      message.textContent = messageText;
+      if (!dialog.open) dialog.showModal();
+    }
+    window.addEventListener("diestroyers:admin-session-expired", () => lock("Je Admin-sessie is verlopen. Meld je opnieuw aan."));
+    if (readSession(adminKey)) unlock();
+    else lock();
   }
 
   function updateShop() {
