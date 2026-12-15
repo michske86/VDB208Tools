@@ -30,12 +30,14 @@
 .todo-options { margin-top: .65rem; }
 .todo-options label { display: flex; align-items: center; gap: .3rem; min-height: 2.5rem; font-size: .82rem; }
 .todo-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.todo-deadline-group + .todo-deadline-group { margin-top: .35rem; }
+.todo-deadline-heading { margin: 0 0 .3rem; color: var(--muted); font-size: .82rem; font-weight: 700; }
 .todo-task { display: flex; align-items: center; gap: .45rem; padding: .3rem .45rem; border: 1px solid var(--line); border-radius: .35rem; }
 .todo-task label { display: flex; align-items: center; flex: 1; min-width: 0; gap: .4rem; min-height: 2.55rem; cursor: pointer; }
 .todo-task input, .todo-options input { flex: none; width: 1.05rem; height: 1.05rem; accent-color: var(--red); }
 .todo-task strong { display: block; overflow-wrap: anywhere; font-size: .92rem; }
 .todo-task small { display: block; color: var(--muted); overflow-wrap: anywhere; }
-.todo-task .todo-overdue { color: var(--red); font-weight: 750; }
+.todo-deadline-heading .todo-overdue { color: var(--red); font-weight: 750; }
 .todo-done strong { color: var(--muted); text-decoration: line-through; }
 .todo-empty, .todo-status { margin: 0; color: var(--muted); font-size: .88rem; }
 .todo-status:empty { display: none; }

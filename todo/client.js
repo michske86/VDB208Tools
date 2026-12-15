@@ -54,10 +54,33 @@ function edit(task) {
   taskForm.elements.title.focus();
 }
 
+function appendDeadlineGroup(deadline) {
+  const group = document.createElement("li");
+  group.className = "todo-deadline-group";
+  const heading = document.createElement("h3");
+  heading.className = "todo-deadline-heading";
+  heading.id = "todo-deadline-" + (deadline || "none");
+  if (deadline) {
+    const date = document.createElement("time");
+    date.dateTime = deadline;
+    date.textContent = formatTaskDate(deadline);
+    heading.append(date);
+  } else {
+    heading.textContent = "Geen specifieke deadline, maar hoe sneller hoe liever";
+  }
+  const groupList = document.createElement("ul");
+  groupList.className = "todo-list";
+  groupList.setAttribute("aria-labelledby", heading.id);
+  group.append(heading, groupList);
+  list.append(group);
+  return groupList;
+}
+
 function highlightOverdue() {
   const today = dateInBelgium.format(new Date());
-  for (const deadline of list.querySelectorAll(".todo-task:not(.todo-done) time")) {
-    deadline.classList.toggle("todo-overdue", deadline.dateTime < today);
+  for (const deadline of list.querySelectorAll(".todo-deadline-heading time")) {
+    const group = deadline.closest(".todo-deadline-group");
+    deadline.classList.toggle("todo-overdue", deadline.dateTime < today && Boolean(group.querySelector(".todo-task:not(.todo-done)")));
   }
 }
 
@@ -85,7 +108,14 @@ function render() {
     list.append(row);
     return;
   }
+  let groupDeadline;
+  let groupList;
   for (const task of shown) {
+    const deadline = task.deadline || "";
+    if (deadline !== groupDeadline) {
+      groupDeadline = deadline;
+      groupList = appendDeadlineGroup(deadline);
+    }
     const row = document.createElement("li");
     row.className = "todo-task";
     if (task.done) row.classList.add("todo-done");
@@ -103,14 +133,6 @@ function render() {
       owner.textContent = task.assignee;
       description.append(owner);
     }
-    if (task.deadline) {
-      const date = document.createElement("time");
-      date.dateTime = task.deadline;
-      date.textContent = "Deadline: " + formatTaskDate(task.deadline);
-      const deadline = document.createElement("small");
-      deadline.append(date);
-      description.append(deadline);
-    }
     entry.append(toggle, description);
     const editButton = editButtonTemplate.content.firstElementChild.cloneNode(true);
     editButton.setAttribute("aria-label", "Bewerk: " + task.title);
@@ -121,7 +143,7 @@ function render() {
       await changeTask(task, { title: task.title, assignee: task.assignee, done });
     });
     row.append(entry, editButton);
-    list.append(row);
+    groupList.append(row);
   }
   highlightOverdue();
 }
