@@ -545,24 +545,24 @@
   },
   {
     "group": "management",
-    "label": "PlanOn",
-    "href": "https://fnacvandenborre-prod.planoncloud.com/",
+    "label": "Overuren Regio",
+    "href": "https://groupefnac.sharepoint.com/sites/BE-Sales-Rmi/Shared%20Documents/General/Overuren.xlsx?web=1",
     "keywords": "",
     "newTab": true,
     "focus": false
   },
   {
     "group": "management",
-    "label": "SmartBuy",
-    "href": "https://smartbuy.sso.fnacdarty.com/",
-    "keywords": "bestellen economaat moonen",
+    "label": "MGR Rapport",
+    "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlUMU5EM1BDT0ZNVU84SE1GVTVFNUYxRlhaVy4u",
+    "keywords": "",
     "newTab": true,
     "focus": false
   },
   {
     "group": "management",
-    "label": "Hemden bestellen",
-    "href": "https://etp-online.nl/vandenborre/nl-nl/",
+    "label": "ASM Rapport",
+    "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlUN0ROT1gxRFUwR0ZMNkVZNEpLN040Q1M4Si4u",
     "keywords": "",
     "newTab": true,
     "focus": false
@@ -617,10 +617,50 @@
   },
   {
     "group": "management",
-    "label": "Diestroyers Dashboard",
-    "href": "Diestroyers/home.html",
-    "keywords": "dagstart dashboard tv score mercure big 7",
-    "newTab": false,
+    "label": "Werkgroep Life",
+    "href": "https://groupefnac.sharepoint.com/:x:/r/sites/BE-Sales-Rmi/Shared%20Documents/General/Tijdelijke%20files/Werkgroep%20VDB%20Life.xlsx?d=w37767e216fd94bb3ab2901433fa1bb9c&csf=1&web=1&e=dBCEo7",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Audit - Week 1",
+    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlURU4xMU9CRlRBNUNJNjE0RkVHQVBEWVdDSC4u",
+    "keywords": "Audit",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "Opvolging Nieuwe MW",
+    "href": "https://groupefnac.sharepoint.com/sites/BE-Sales-Rmi/Shared%20Documents/General/Opvolging%20nieuwe%20medewerkers1.xlsx?web=1",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Audit - Week 2",
+    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlUMkFaQzdWSEgwNjhBVDExNU0zTTJZQjZURS4u",
+    "keywords": "Audit",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Audit - Week 3",
+    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlURUhXT1VNTUxZWVZJUlZGSDZFWFhCSlYyWS4u",
+    "keywords": "Audit",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Audit - Flash Scan",
+    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlUQkFZVVJITldEME9RTUJHMktLUlhPME1LQy4u",
+    "keywords": "Audit flash scan",
+    "newTab": true,
     "focus": false
   },
   {
@@ -628,6 +668,46 @@
     "label": "Expeditie Retrovolt",
     "href": "Expeditie-Retrovolt/",
     "keywords": "spel game januari",
+    "newTab": false,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Tommy's Logboek",
+    "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVhFskMX1frhMg1QsQpx3TvdUNkVYTTBBM0ZIWEpZUzZWOUZVNjJGWEhRMy4u",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "SmartBuy",
+    "href": "https://smartbuy.sso.fnacdarty.com/",
+    "keywords": "bestellen economaat moonen",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "PlanOn",
+    "href": "https://fnacvandenborre-prod.planoncloud.com/",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "Hemden bestellen",
+    "href": "https://etp-online.nl/vandenborre/nl-nl/",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "Diestroyers Dashboard",
+    "href": "Diestroyers/home.html",
+    "keywords": "dagstart dashboard tv score mercure big 7",
     "newTab": false,
     "focus": false
   },
