@@ -62,7 +62,7 @@
     .masthead-actions { position: relative; display: flex; align-items: center; gap: .9rem; }
     .teamblik-button { min-height: 2.45rem; padding: .25rem .45rem; border: 0; border-radius: .3rem; background: transparent; color: #d8d1d1; font: 700 .88rem/1 var(--headline); letter-spacing: .06em; }
     .teamblik-button:hover, .teamblik-button[aria-expanded="true"] { background: #ffffff10; color: var(--white); }
-    .teamblik-panel { --score-columns: 1; --score-rows: 7; --score-label: 2.45rem; --score-values: minmax(3.35rem,.8fr) minmax(4.05rem,1.25fr) minmax(4.25rem,.9fr); position: absolute; z-index: 4; top: calc(100% + .65rem); right: 0; width: min(37rem, calc(100vw - 1.5rem)); padding: .45rem .5rem .35rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--white); color: var(--ink); box-shadow: 0 .35rem 1rem #211a1b22; }
+    .teamblik-panel { --score-columns: 1; --score-rows: 8; --score-label: 2.45rem; --score-values: minmax(3.35rem,.8fr) minmax(4.05rem,1.25fr) minmax(4.25rem,.9fr); position: absolute; z-index: 4; top: calc(100% + .65rem); right: 0; width: min(37rem, calc(100vw - 1.5rem)); padding: .45rem .5rem .35rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--white); color: var(--ink); box-shadow: 0 .35rem 1rem #211a1b22; }
     .teamblik-columns, .teamblik-panel dl { display: grid; grid-template-columns: repeat(var(--score-columns), minmax(0,1fr)); gap: .12rem .45rem; }
     .teamblik-columns > div, .teamblik-panel dl > div { display: grid; align-items: center; gap: .25rem; padding-inline: .3rem; }
     .teamblik-columns > div { grid-template-columns: var(--score-label) var(--score-values); margin-bottom: .14rem; color: var(--muted); font-size: .64rem; white-space: nowrap; }
@@ -78,6 +78,9 @@
     .teamblik-panel dt::before { content: ""; flex: 0 0 auto; width: .37rem; height: .37rem; border-radius: 50%; background: var(--kpi-tone); }
     .teamblik-panel dd { display: grid; grid-template-columns: var(--score-values); align-items: center; gap: .25rem; margin: 0; font-variant-numeric: tabular-nums; line-height: 1.12; }
     .teamblik-panel dd strong { font-size: .83rem; white-space: nowrap; }
+    .teamblik-panel .teamblik-revenue { grid-template-columns: 4.25rem minmax(0,1fr); background: #f0ede6; }
+    .teamblik-revenue dt { font-size: .79rem; white-space: nowrap; }
+    .teamblik-revenue dd { grid-template-columns: minmax(0,1fr) auto; }
     .teamblik-counts { color: var(--muted); font-size: .69rem; }
     .teamblik-gap { justify-self: end; padding: .13rem .28rem; border-radius: .25rem; background: var(--kpi-bg); color: var(--kpi-tone); font-size: .66rem; font-weight: 750; white-space: nowrap; }
     .teamblik-update, .teamblik-status { margin: .25rem 0 0; color: var(--muted); font-size: .67rem; }
@@ -411,7 +414,7 @@
     <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
   </dialog>
 
-  <script type="module" src="Diestroyers/assets/teamblik.mjs?v=3"></script>
+  <script type="module" src="Diestroyers/assets/teamblik.mjs?v=4"></script>
   <script type="module" src="todo/client.js?v=5"></script>
   <script type="module" src="meldingen/launch.mjs?v=3"></script>
 

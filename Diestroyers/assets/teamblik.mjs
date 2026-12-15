@@ -21,6 +21,12 @@ const metrics = [
 const counts = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 0 });
 const percentages = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 1 });
 const points = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 2 });
+const euros = new Intl.NumberFormat("nl-BE", {
+  style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 0
+});
+const yearChange = new Intl.NumberFormat("nl-BE", {
+  minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero"
+});
 let snapshot;
 let bundle;
 let loading;
@@ -81,7 +87,14 @@ function readStore(data, importStatus, salesExtra) {
     datetime: checkedAt[1] + "-" + checkedAt[2] + "-" + checkedAt[3] + "T" + checkedAt[4] + ":" + checkedAt[5] + ":" + checkedAt[6],
     label: checkedAt[3] + "/" + checkedAt[2] + "/" + checkedAt[1] + " · " + checkedAt[4] + ":" + checkedAt[5]
   } : null;
-  return { values, stamp };
+  const matchingSalesPeriod = Boolean(period && clean(salesExtra?.periode) === period);
+  const current = matchingSalesPeriod ? number(salesExtra.omzetMtdActueel) : null;
+  const previous = matchingSalesPeriod ? number(salesExtra.omzetMtdLy) : null;
+  const revenue = {
+    total: current ?? number(store?.Omzet) ?? (matchingSalesPeriod ? number(salesExtra.omzetMaand) : null),
+    change: current !== null && previous > 0 ? (current / previous - 1) * 100 : null
+  };
+  return { values, revenue, stamp };
 }
 
 function loadScript(url, targetsOnly = false) {
@@ -155,8 +168,27 @@ function getSnapshot() {
   return loading;
 }
 
-function draw({ values, stamp }) {
-  rows.replaceChildren();
+function revenueRow({ total, change }) {
+  const row = document.createElement("div");
+  row.className = "teamblik-revenue";
+  row.dataset.tone = change > 0 ? "good" : change < 0 ? "behind" : "unknown";
+  const term = document.createElement("dt");
+  term.textContent = "OMZET MTD";
+  const value = document.createElement("dd");
+  const actual = document.createElement("strong");
+  actual.textContent = total === null ? "—" : euros.format(total);
+  const comparison = document.createElement("span");
+  comparison.className = "teamblik-gap";
+  comparison.textContent = (change === null ? "—" : yearChange.format(change) + "%") + " · Y-1";
+  comparison.setAttribute("aria-label", change === null ? "Vergelijking met vorig jaar niet beschikbaar"
+    : yearChange.format(change) + " procent tegenover dezelfde periode vorig jaar");
+  value.append(actual, comparison);
+  row.append(term, value);
+  return row;
+}
+
+function draw({ values, revenue, stamp }) {
+  rows.replaceChildren(revenueRow(revenue));
   for (const { label, kind, result, units, chances, tone, gap } of values) {
     const row = document.createElement("div");
     row.dataset.tone = tone;
