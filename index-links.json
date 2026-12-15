@@ -609,9 +609,9 @@
   },
   {
     "group": "varia",
-    "label": "Topdesk IT Support",
-    "href": "https://fnacvandenborre.topdesk.net/tas/public/ssp/",
-    "keywords": "helpdesk it storing ticket",
+    "label": "Audit - Week 1",
+    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlURU4xMU9CRlRBNUNJNjE0RkVHQVBEWVdDSC4u",
+    "keywords": "Audit",
     "newTab": true,
     "focus": false
   },
@@ -625,8 +625,8 @@
   },
   {
     "group": "varia",
-    "label": "Audit - Week 1",
-    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlURU4xMU9CRlRBNUNJNjE0RkVHQVBEWVdDSC4u",
+    "label": "Audit - Week 2",
+    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlUMkFaQzdWSEgwNjhBVDExNU0zTTJZQjZURS4u",
     "keywords": "Audit",
     "newTab": true,
     "focus": false
@@ -636,14 +636,6 @@
     "label": "SmartBuy",
     "href": "https://smartbuy.sso.fnacdarty.com/",
     "keywords": "bestellen economaat moonen",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "varia",
-    "label": "Audit - Week 2",
-    "href": "https://forms.office.com/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVsNP16zS05RHgODYA8nt6nlUMkFaQzdWSEgwNjhBVDExNU0zTTJZQjZURS4u",
-    "keywords": "Audit",
     "newTab": true,
     "focus": false
   },
@@ -665,18 +657,26 @@
   },
   {
     "group": "varia",
-    "label": "Expeditie Retrovolt",
-    "href": "Expeditie-Retrovolt/",
-    "keywords": "spel game januari",
-    "newTab": false,
-    "focus": false
-  },
-  {
-    "group": "varia",
     "label": "Tommy's Logboek",
     "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVhFskMX1frhMg1QsQpx3TvdUNkVYTTBBM0ZIWEpZUzZWOUZVNjJGWEhRMy4u",
     "keywords": "",
     "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Topdesk IT Support",
+    "href": "https://fnacvandenborre.topdesk.net/tas/public/ssp/",
+    "keywords": "helpdesk it storing ticket",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "varia",
+    "label": "Expeditie Retrovolt",
+    "href": "Expeditie-Retrovolt/",
+    "keywords": "spel game januari",
+    "newTab": false,
     "focus": false
   },
   {
