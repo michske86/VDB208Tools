@@ -172,18 +172,14 @@ function revenueRow({ total, change }) {
   row.className = "teamblik-revenue";
   row.dataset.tone = change > 0 ? "good" : change < 0 ? "behind" : "unknown";
   const term = document.createElement("dt");
-  const label = document.createElement("span");
-  label.textContent = "OMZET ";
-  const period = document.createElement("small");
-  period.textContent = "MTD";
-  label.append(period);
-  term.append(label);
+  term.textContent = "OMZET";
+  term.setAttribute("aria-label", "Omzet van de maand tot nu toe");
   const value = document.createElement("dd");
   const actual = document.createElement("strong");
   actual.textContent = total === null ? "—" : euros.format(total);
   const comparison = document.createElement("span");
   comparison.className = "teamblik-gap";
-  comparison.textContent = (change === null ? "—" : yearChange.format(change) + "%") + " · Y-1";
+  comparison.textContent = change === null ? "—" : yearChange.format(change) + "%";
   comparison.setAttribute("aria-label", change === null ? "Vergelijking met vorig jaar niet beschikbaar"
     : yearChange.format(change) + " procent tegenover dezelfde periode vorig jaar");
   value.append(actual, comparison);
