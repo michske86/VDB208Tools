@@ -78,9 +78,14 @@ export default {
     try {
       const management = path.startsWith("/management/");
       const openTypes = path === "/meldingen/types" && request.method === "GET";
+      const taskRequest = (path === "/tasks" && (request.method === "GET" || request.method === "POST")) ||
+        (request.method === "PATCH" && path.startsWith("/tasks/") && uuid.test(path.slice("/tasks/".length)));
       const code = management ? env.MANAGEMENT_CODE : env.TEAM_CODE;
       const secret = management ? env.SESSION_SECRET + ":management:" + code : env.SESSION_SECRET;
-      if (!env.SESSION_SECRET || (!code && !openTypes)) {
+      if (taskRequest || openTypes) {
+        const storage = env.TASKS.get(env.TASKS.idFromName("diest-208"));
+        response = await storage.fetch(request);
+      } else if (!env.SESSION_SECRET || !code) {
         response = json({ error: "configuration" }, 503);
       } else if (path === (management ? "/management/session" : "/session") && request.method === "POST") {
         const input = await body(request);
@@ -89,7 +94,7 @@ export default {
         } else {
           response = json(await createSession(secret));
         }
-      } else if (!openTypes && !await validSession(request, secret)) {
+      } else if (!await validSession(request, secret)) {
         response = json({ error: "session" }, 401);
       } else {
         const storage = env.TASKS.get(env.TASKS.idFromName("diest-208"));

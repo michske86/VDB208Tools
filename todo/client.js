@@ -1,6 +1,4 @@
 const panel = document.querySelector("#diestroyers-todo");
-const gate = panel.querySelector("#todo-access");
-const board = panel.querySelector("#todo-board");
 const taskForm = panel.querySelector("#todo-form");
 const list = panel.querySelector("#todo-tasks");
 const status = panel.querySelector("#todo-status");
@@ -13,47 +11,16 @@ const assigneeFilter = panel.querySelector("#todo-assignee");
 const openCount = panel.querySelector("#todo-open-count");
 const add = panel.querySelector("#todo-add");
 const compactLayout = window.matchMedia("(max-width: 62rem)");
-const sessionKey = "diestroyers.todo.session";
 const apiBase = panel.dataset.api;
 
 let tasks = [];
 let editing = null;
 let newId = null;
 let busy = false;
-let session;
-
-try {
-  session = JSON.parse(sessionStorage.getItem(sessionKey));
-} catch {
-  session = null;
-}
-
-function setSession(next) {
-  session = next;
-  try {
-    if (next) sessionStorage.setItem(sessionKey, JSON.stringify(next));
-    else sessionStorage.removeItem(sessionKey);
-  } catch {
-    // De lijst blijft werken zolang dit tabblad openstaat.
-  }
-}
-
-function showAccess(message) {
-  setSession(null);
-  tasks = [];
-  list.replaceChildren();
-  resetEditor();
-  gate.reset();
-  gate.hidden = false;
-  board.hidden = true;
-  status.textContent = message;
-  openCount.hidden = true;
-}
 
 async function api(path, options = {}) {
   const headers = {};
   if (options.body) headers["Content-Type"] = "application/json";
-  if (session?.token) headers.Authorization = "Bearer " + session.token;
   const response = await fetch(apiBase + path, { ...options, headers, cache: "no-store" });
   if (!response.ok) {
     const error = new Error("To Do is tijdelijk niet bereikbaar.");
@@ -164,8 +131,7 @@ async function changeTask(task, fields, clearEditor = false) {
     render();
     status.textContent = task ? "Taak bijgewerkt." : "Taak toegevoegd.";
   } catch (error) {
-    if (error.status === 401) showAccess("Je sessie is verlopen. Open de takenlijst opnieuw met de teamcode.");
-    else if (error.status === 409) {
+    if (error.status === 409) {
       status.textContent = "Een collega heeft deze taak intussen bijgewerkt. Vernieuw de lijst en controleer je wijziging.";
     } else {
       status.textContent = "Opslaan kon niet worden bevestigd. Probeer opnieuw of vernieuw de lijst.";
@@ -174,17 +140,6 @@ async function changeTask(task, fields, clearEditor = false) {
     setBusy(false);
     if (focusAdd) add.focus();
   }
-}
-
-async function openBoard() {
-  if (!panel.open) return;
-  if (!session?.token || session.expiry * 1000 <= Date.now()) {
-    showAccess("");
-    return;
-  }
-  board.hidden = false;
-  gate.hidden = true;
-  await reload();
 }
 
 async function reload() {
@@ -203,32 +158,13 @@ async function reload() {
       }
     }
     status.textContent = "";
-  } catch (error) {
-    if (error.status === 401) showAccess("Je sessie is verlopen.");
-    else status.textContent = "De taken konden niet worden geladen. Probeer opnieuw.";
+  } catch {
+    status.textContent = "De taken konden niet worden geladen. Probeer opnieuw.";
   } finally {
     setBusy(false);
   }
 }
 
-gate.addEventListener("submit", async event => {
-  event.preventDefault();
-  const submit = gate.querySelector('button[type="submit"]');
-  if (submit.disabled) return;
-  submit.disabled = true;
-  try {
-    setSession(await api("/session", { method: "POST", body: JSON.stringify({ code: gate.elements.code.value }) }));
-    gate.reset();
-    gate.hidden = true;
-    board.hidden = false;
-    await reload();
-    if (!board.hidden) add.focus();
-  } catch (error) {
-    status.textContent = error.status === 401 ? "Die teamcode klopt niet." : "De takenlijst is tijdelijk niet bereikbaar.";
-  } finally {
-    submit.disabled = false;
-  }
-});
 taskForm.addEventListener("submit", event => {
   event.preventDefault();
   if (!taskForm.elements.title.value.trim()) {
@@ -268,13 +204,12 @@ function updateLayout() {
   panel.open = !compactLayout.matches || location.hash === "#diestroyers-todo";
 }
 
-window.addEventListener("diestroyers:team-session", event => {
-  session = event.detail;
-  openBoard();
+panel.addEventListener("toggle", () => {
+  if (panel.open) reload();
 });
-panel.addEventListener("toggle", openBoard);
 compactLayout.addEventListener("change", updateLayout);
 window.addEventListener("hashchange", () => {
   if (location.hash === "#diestroyers-todo") revealPanel();
 });
 updateLayout();
+if (panel.open) reload();

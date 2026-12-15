@@ -56,8 +56,7 @@ function openForm(type) {
   showForm();
 }
 
-sessionGate(gate, status, { role: "team", onLogin: async session => {
-  window.dispatchEvent(new CustomEvent("diestroyers:team-session", { detail: session }));
+sessionGate(gate, status, { role: "team", onLogin: async () => {
   if (reauthenticate && dialog.open) {
     reauthenticate = false;
     gate.hidden = true;

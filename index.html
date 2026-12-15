@@ -184,7 +184,7 @@
       .brand-product { padding-left: 0; border-left: 0; line-height: 1.1; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=3">
+  <link rel="stylesheet" href="todo/todo.css?v=4">
   <link rel="stylesheet" href="meldingen/meldingen.css?v=1">
 </head>
 <body>
@@ -295,12 +295,8 @@
             </svg>
           </button>
           <div class="todo-body">
-            <form class="todo-form" id="todo-access" hidden>
-              <label>Teamcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
-              <button class="todo-primary" type="submit">Taken openen</button>
-            </form>
             <p class="todo-status" id="todo-status" role="status"></p>
-            <div id="todo-board" hidden>
+            <div id="todo-board">
               <div class="todo-toolbar">
                 <label class="todo-filter"><span class="visually-hidden">Toegewezen aan</span><select id="todo-assignee"></select></label>
                 <button type="button" class="todo-primary todo-icon-button" id="todo-add" aria-label="Taak toevoegen" title="Taak toevoegen">
@@ -367,8 +363,8 @@
     <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
   </dialog>
 
-  <script type="module" src="todo/client.js?v=4"></script>
-  <script type="module" src="meldingen/launch.mjs?v=1"></script>
+  <script type="module" src="todo/client.js?v=5"></script>
+  <script type="module" src="meldingen/launch.mjs?v=2"></script>
 
 
   <script>
