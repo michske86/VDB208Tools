@@ -496,14 +496,6 @@
     "focus": false
   },
   {
-    "group": "varia",
-    "label": "Progenda",
-    "href": "https://progenda.be/users/sign_in",
-    "keywords": "",
-    "newTab": true,
-    "focus": false
-  },
-  {
     "group": "management",
     "label": "Beeple",
     "href": "https://fnacvandenborre.beejobs.be/",
@@ -568,6 +560,14 @@
     "focus": false
   },
   {
+    "group": "management",
+    "label": "Werkgroep Life",
+    "href": "https://groupefnac.sharepoint.com/:x:/r/sites/BE-Sales-Rmi/Shared%20Documents/General/Tijdelijke%20files/Werkgroep%20VDB%20Life.xlsx?d=w37767e216fd94bb3ab2901433fa1bb9c&csf=1&web=1&e=dBCEo7",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
     "group": "portaal",
     "label": "Vanden Borre",
     "href": "https://www.vandenborre.be/",
@@ -617,8 +617,8 @@
   },
   {
     "group": "management",
-    "label": "Werkgroep Life",
-    "href": "https://groupefnac.sharepoint.com/:x:/r/sites/BE-Sales-Rmi/Shared%20Documents/General/Tijdelijke%20files/Werkgroep%20VDB%20Life.xlsx?d=w37767e216fd94bb3ab2901433fa1bb9c&csf=1&web=1&e=dBCEo7",
+    "label": "Opvolging Nieuwe MW",
+    "href": "https://groupefnac.sharepoint.com/sites/BE-Sales-Rmi/Shared%20Documents/General/Opvolging%20nieuwe%20medewerkers1.xlsx?web=1",
     "keywords": "",
     "newTab": true,
     "focus": false
@@ -633,9 +633,9 @@
   },
   {
     "group": "management",
-    "label": "Opvolging Nieuwe MW",
-    "href": "https://groupefnac.sharepoint.com/sites/BE-Sales-Rmi/Shared%20Documents/General/Opvolging%20nieuwe%20medewerkers1.xlsx?web=1",
-    "keywords": "",
+    "label": "SmartBuy",
+    "href": "https://smartbuy.sso.fnacdarty.com/",
+    "keywords": "bestellen economaat moonen",
     "newTab": true,
     "focus": false
   },
@@ -681,14 +681,6 @@
   },
   {
     "group": "management",
-    "label": "SmartBuy",
-    "href": "https://smartbuy.sso.fnacdarty.com/",
-    "keywords": "bestellen economaat moonen",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "management",
     "label": "PlanOn",
     "href": "https://fnacvandenborre-prod.planoncloud.com/",
     "keywords": "",
@@ -699,6 +691,14 @@
     "group": "management",
     "label": "Hemden bestellen",
     "href": "https://etp-online.nl/vandenborre/nl-nl/",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "Progenda",
+    "href": "https://progenda.be/users/sign_in",
     "keywords": "",
     "newTab": true,
     "focus": false
