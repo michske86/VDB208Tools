@@ -19,7 +19,7 @@
 body { margin: 0; }
 .wrap { width: min(60rem, calc(100% - 2rem)); margin-inline: auto; }
 .masthead { background: var(--white); border-bottom: 1px solid var(--line); }
-.masthead-inner { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.masthead-inner { min-height: 4.25rem; display: flex; align-items: center; }
 .brand { display: inline-flex; gap: .68rem; align-items: center; color: var(--ink); text-decoration: none; font-weight: 760; }
 .brand-mark { display: inline-grid; place-items: center; width: 2.4rem; height: 2.2rem; background: var(--red); color: white; border-radius: .26rem; font: 800 1rem/1 var(--display); }
 main.wrap { padding-block: clamp(1.3rem, 3.5vw, 2.7rem) 4rem; }
@@ -59,7 +59,6 @@ a { color: var(--red-dark); text-underline-offset: .17em; }
 .inline-form { display: flex; align-items: end; gap: .7rem; margin-top: .9rem; }
 .inline-form .field { width: min(100%, 24rem); }
 .login-form { max-width: 24rem; display: grid; gap: .6rem; }
-.login-form h2 { margin-bottom: .25rem; }
 .login-form button, .movement-form button { justify-self: start; }
 .field { min-width: 0; }
 .field label { display: block; margin-bottom: .3rem; }
@@ -71,7 +70,6 @@ button { min-height: 2.55rem; padding: .45rem .8rem; color: var(--ink); backgrou
 button:hover { background: var(--blush); }
 button.primary { color: white; background: var(--red); border-color: var(--red); }
 button.primary:hover { background: var(--red-dark); }
-button.quiet { background: transparent; border-color: transparent; color: var(--red-dark); }
 button:disabled { opacity: .6; cursor: wait; }
 :focus-visible { outline: 2px solid var(--red-dark); outline-offset: 3px; }
 .movement-form { display: grid; gap: .85rem; }
@@ -103,7 +101,7 @@ dialog p { margin-block: .7rem 1rem; overflow-wrap: anywhere; }
 @page { size: A4 portrait; margin: 14mm; }
 @media print {
   :root { background: white; font-size: 10.5pt; }
-  .masthead, #login, #overview, #status, .card-actions, .movement-form { display: none !important; }
+  .masthead, #overview, #status, .card-actions, .movement-form { display: none !important; }
   main.wrap { width: 100%; padding: 0; }
   .print-brand { display: block; color: var(--muted); font-size: 9pt; margin-block: 0 .45rem; }
   #print-date { margin-block: .55rem 0; }

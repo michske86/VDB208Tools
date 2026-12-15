@@ -3,10 +3,9 @@ import { DurableObject } from "cloudflare:workers";
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const validId = value => typeof value === "string" && uuid.test(value);
 const encoder = new TextEncoder();
-const durations = { staff: 12 * 60 * 60, admin: 30 * 60 };
+const adminDuration = 30 * 60;
 const invalid = "Controleer de ingevulde gegevens.";
 const missing = "Deze personeelskaart is niet beschikbaar.";
-const signIn = "Meld je opnieuw aan.";
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -43,26 +42,22 @@ const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(1
 const unhex = value => Uint8Array.from(value.match(/../g), byte => parseInt(byte, 16));
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-function signingKey(env, role) {
-  return crypto.subtle.importKey("raw", encoder.encode(env.SESSION_SECRET + ":" + role + ":" + password(env, role)), {
+function signingKey(env) {
+  return crypto.subtle.importKey("raw", encoder.encode(env.SESSION_SECRET + ":admin:" + env.ADMIN_PASSWORD), {
     name: "HMAC", hash: "SHA-256"
   }, false, ["sign", "verify"]);
 }
 
-function password(env, role) {
-  return role === "admin" ? env.ADMIN_PASSWORD : env.MANAGEMENT_CODE;
-}
-
-async function session(env, role) {
-  const message = (nowSeconds() + durations[role]) + "." + crypto.randomUUID();
-  const signature = await crypto.subtle.sign("HMAC", await signingKey(env, role), encoder.encode(message));
+async function adminSession(env) {
+  const message = (nowSeconds() + adminDuration) + "." + crypto.randomUUID();
+  const signature = await crypto.subtle.sign("HMAC", await signingKey(env), encoder.encode(message));
   return message + "." + hex(signature);
 }
 
-async function permitted(env, role, header) {
+async function permitted(env, header) {
   const match = header?.match(/^Bearer (\d{10})\.([a-f0-9-]{36})\.([a-f0-9]{64})$/);
   if (!match || !uuid.test(match[2]) || Number(match[1]) <= nowSeconds()) return false;
-  return crypto.subtle.verify("HMAC", await signingKey(env, role), unhex(match[3]), encoder.encode(match[1] + "." + match[2]));
+  return crypto.subtle.verify("HMAC", await signingKey(env), unhex(match[3]), encoder.encode(match[1] + "." + match[2]));
 }
 
 export default {
@@ -72,26 +67,22 @@ export default {
     const cors = {
       "Access-Control-Allow-Origin": env.APP_ORIGIN,
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Authorization, X-Admin-Session, Content-Type",
+      "Access-Control-Allow-Headers": "X-Admin-Session, Content-Type",
       "Vary": "Origin"
     };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     let response;
     try {
-      if (!env.SESSION_SECRET || !env.MANAGEMENT_CODE || !env.ADMIN_PASSWORD) {
-        response = error("Overuren is tijdelijk niet beschikbaar.", 503);
+      const path = new URL(request.url).pathname;
+      const adminPath = path.startsWith("/admin/");
+      const adminLogin = path === "/admin/session" && request.method === "POST";
+      if (adminPath && (!env.SESSION_SECRET || !env.ADMIN_PASSWORD)) {
+        response = error("De adminmodule is tijdelijk niet beschikbaar.", 503);
+      } else if (adminPath && !adminLogin && !await permitted(env, request.headers.get("X-Admin-Session"))) {
+        response = error("Open de adminmodule opnieuw.", 403);
       } else {
-        const path = new URL(request.url).pathname;
-        const publicLogin = path === "/session" && request.method === "POST";
-        const adminPath = path.startsWith("/admin/") && path !== "/admin/session";
-        if (!publicLogin && !await permitted(env, "staff", request.headers.get("Authorization"))) {
-          response = error(signIn, 401);
-        } else if (adminPath && !await permitted(env, "admin", request.headers.get("X-Admin-Session"))) {
-          response = error("Open de adminmodule opnieuw.", 403);
-        } else {
-          const ledger = env.OVERTIME.get(env.OVERTIME.idFromName("diest-208"));
-          response = await ledger.fetch(request);
-        }
+        const ledger = env.OVERTIME.get(env.OVERTIME.idFromName("diest-208"));
+        response = await ledger.fetch(request);
       }
     } catch (issue) {
       console.error("Overuren API:", issue.name);
@@ -124,19 +115,19 @@ export class OvertimeLedger extends DurableObject {
     `);
   }
 
-  async login(request, role) {
+  async login(request) {
     const input = await readInput(request);
     if (typeof input?.code !== "string" || !input.code || input.code.length > 200) return error(invalid, 400);
-    const key = role + ":" + (request.headers.get("CF-Connecting-IP") || "local");
+    const key = "admin:" + (request.headers.get("CF-Connecting-IP") || "local");
     const time = nowSeconds();
     this.sql.exec("DELETE FROM attempts WHERE expires <= ?", time);
     const attempt = this.sql.exec(`INSERT INTO attempts VALUES (?, 1, ?)
       ON CONFLICT(key) DO UPDATE SET count = MIN(count + 1, 9) RETURNING count`, key, time + 900).one();
     if (attempt.count > 8) return error("Te veel aanmeldpogingen. Probeer over een kwartier opnieuw.", 429);
-    const [received, expected] = await Promise.all([digest(input.code), digest(password(this.env, role))]);
+    const [received, expected] = await Promise.all([digest(input.code), digest(this.env.ADMIN_PASSWORD)]);
     if (!crypto.subtle.timingSafeEqual(received, expected)) return error("Deze code klopt niet.", 400);
     this.sql.exec("DELETE FROM attempts WHERE key = ?", key);
-    return json({ token: await session(this.env, role) });
+    return json({ token: await adminSession(this.env) });
   }
 
   people(archived) {
@@ -184,8 +175,7 @@ export class OvertimeLedger extends DurableObject {
   async fetch(request) {
     const path = new URL(request.url).pathname;
     const method = request.method;
-    if (path === "/session" && method === "POST") return this.login(request, "staff");
-    if (path === "/admin/session" && method === "POST") return this.login(request, "admin");
+    if (path === "/admin/session" && method === "POST") return this.login(request);
     if (path === "/people" && method === "GET") {
       const people = this.people(false);
       return json({ people, balance: people.reduce((sum, person) => sum + person.balance, 0) });

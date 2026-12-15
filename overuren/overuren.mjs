@@ -5,9 +5,7 @@ const clock = new Intl.DateTimeFormat("nl-BE", {
   dateStyle: "short", timeStyle: "short", timeZone: "Europe/Brussels"
 });
 const names = new Intl.Collator("nl-BE", { sensitivity: "base" });
-const storageKey = "vdb208-overuren-session";
 const routes = /^#(kaart|archief)\/([a-f0-9-]{36})$/;
-let staffToken = sessionStorage.getItem(storageKey);
 let adminToken = null;
 let activePeople = [];
 let archivedPeople = [];
@@ -29,34 +27,10 @@ function lockAdmin() {
   $("admin-login").reset();
 }
 
-function signOut(clearLocation = true) {
-  ++loadNumber;
-  staffToken = null;
-  activePeople = [];
-  openCard = null;
-  sessionStorage.removeItem(storageKey);
-  lockAdmin();
-  $("team").replaceChildren();
-  $("manage-team").replaceChildren();
-  $("history").replaceChildren();
-  $("card-name").textContent = "";
-  $("person-balance").textContent = "";
-  $("store-balance").textContent = "";
-  $("add-movement").reset();
-  $("add-person").reset();
-  $("admin").open = false;
-  $("overview").hidden = true;
-  $("card").hidden = true;
-  $("sign-out").hidden = true;
-  $("login").hidden = false;
-  if (clearLocation) replaceHash("");
-}
-
 async function request(path, { data, admin = false } = {}) {
   const headers = {};
-  const auth = staffToken;
-  if (auth) headers.Authorization = "Bearer " + auth;
-  if (admin && adminToken) headers["X-Admin-Session"] = "Bearer " + adminToken;
+  const token = admin ? adminToken : null;
+  if (token) headers["X-Admin-Session"] = "Bearer " + token;
   if (data) headers["Content-Type"] = "application/json";
   let response;
   try {
@@ -70,8 +44,7 @@ async function request(path, { data, admin = false } = {}) {
     throw new Error("Verbinding met Overuren mislukt. Probeer opnieuw.");
   }
   const payload = await response.json().catch(() => ({}));
-  if (response.status === 401 && auth === staffToken) signOut(false);
-  if (response.status === 403 && admin && auth === staffToken) lockAdmin();
+  if (response.status === 403 && admin && token === adminToken) lockAdmin();
   if (!response.ok) {
     const issue = new Error(payload.message || "Overuren is tijdelijk niet beschikbaar. Probeer opnieuw.");
     issue.status = response.status;
@@ -187,12 +160,9 @@ function replaceHash(hash) {
 }
 
 async function loadPage({ focus = false, preserveMessage = false } = {}) {
-  if (!staffToken) return;
   const load = ++loadNumber;
   const hash = location.hash;
   const route = hash.match(routes);
-  $("login").hidden = true;
-  $("sign-out").hidden = false;
   if (!preserveMessage) message();
   if (focus) {
     $("card").hidden = true;
@@ -229,13 +199,13 @@ async function loadPage({ focus = false, preserveMessage = false } = {}) {
       if (focus) (hash === "#beheer" ? $("admin").querySelector("summary") : $("overview-title")).focus();
     }
   } catch (issue) {
-    if (load !== loadNumber && issue.status !== 401) return;
+    if (load !== loadNumber) return;
     if (route && (issue.status === 404 || issue.status === 403)) {
       replaceHash(route[1] === "archief" ? "#beheer" : "");
       await loadPage({ focus: true });
     } else if (route) {
       $("card").hidden = true;
-      $("overview").hidden = !staffToken;
+      $("overview").hidden = false;
     }
     message(issue.message, true);
   }
@@ -265,17 +235,8 @@ function withRequestId(form, data, context = "") {
   return { ...data, id };
 }
 
-submission($("staff-login"), async data => {
-  const { token } = await request("/session", { data: { code: data.get("code").trim() } });
-  staffToken = token;
-  sessionStorage.setItem(storageKey, token);
-  $("staff-login").reset();
-  await loadPage({ focus: true });
-});
-
 submission($("admin-login"), async data => {
   const { token } = await request("/admin/session", { data: { code: data.get("code") } });
-  if (!staffToken) return;
   adminToken = token;
   $("admin-login").reset();
   $("admin-login").hidden = true;
@@ -337,11 +298,6 @@ $("export").addEventListener("click", () => {
   document.title = title;
 });
 
-$("sign-out").addEventListener("click", () => {
-  signOut();
-  message();
-  $("management-code").focus();
-});
 $("lock-admin").addEventListener("click", () => {
   lockAdmin();
   $("admin-password").focus();
@@ -354,9 +310,9 @@ window.addEventListener("pageshow", event => {
   if (event.persisted) loadPage();
 });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && staffToken) {
+  if (!document.hidden) {
     loadPage({ preserveMessage: true });
     if (adminToken && !$("overview").hidden && $("admin").open) loadArchive().catch(issue => message(issue.message, true));
   }
 });
-if (staffToken) loadPage({ focus: true });
+loadPage({ focus: Boolean(location.hash) });
