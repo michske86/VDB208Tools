@@ -634,7 +634,7 @@
   {
     "group": "management",
     "label": "Managementbox Meldingen",
-    "href": "VDB208Tools/meldingen/",
+    "href": "meldingen/",
     "keywords": "",
     "newTab": true,
     "focus": false
