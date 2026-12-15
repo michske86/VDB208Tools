@@ -91,7 +91,7 @@
     .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group-empty { margin: 0; padding: .55rem .85rem; }
     .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
-    .directory-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
+    .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list a { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
     .directory-list a:hover { border-color: var(--red); background: var(--soft-red); }
     .directory-list a.link-focus { border-color: var(--red); background: var(--red); color: var(--white); font-weight: 700; }
@@ -134,7 +134,6 @@
       .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
       .sections { display: flex; flex-wrap: wrap; gap: .12rem; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
-      .directory-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 450px) {
       .masthead { min-height: 3.65rem; }
