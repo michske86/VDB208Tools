@@ -167,19 +167,22 @@ function draw({ values, stamp }) {
     indication.textContent = { good: "Op koers", close: "Bijna op koers", behind: "Achter op schema", unknown: "Geen status beschikbaar" }[tone];
     term.append(indication);
     const value = document.createElement("dd");
-    const resultGroup = document.createElement("div");
     const actual = document.createElement("strong");
     actual.textContent = result === null ? "—" : kind === "count" ? counts.format(result) + " stuks" : percentages.format(result) + "%";
-    resultGroup.append(actual);
-    const detail = [
-      kind !== "count" && units !== null ? counts.format(units) + " stuks" : "",
-      chances !== null ? counts.format(chances) + " kansen" : ""
-    ].filter(Boolean).join(" / ");
-    if (detail) {
-      const countsLine = document.createElement("small");
-      countsLine.textContent = detail;
-      resultGroup.append(countsLine);
-    }
+    const detail = document.createElement("small");
+    detail.className = "teamblik-counts";
+    const showUnits = kind !== "count" && units !== null;
+    const showChances = chances !== null;
+    if (showUnits && showChances) {
+      const visible = document.createElement("span");
+      visible.setAttribute("aria-hidden", "true");
+      visible.textContent = counts.format(units) + " / " + counts.format(chances);
+      const accessible = document.createElement("span");
+      accessible.className = "visually-hidden";
+      accessible.textContent = counts.format(units) + " stuks / " + counts.format(chances) + " kansen";
+      detail.append(visible, accessible);
+    } else if (showUnits) detail.textContent = counts.format(units) + " stuks";
+    else if (showChances) detail.textContent = counts.format(chances) + " kansen";
     const chase = document.createElement("span");
     chase.className = "teamblik-gap";
     if (gap === null) chase.textContent = "—";
@@ -190,7 +193,7 @@ function draw({ values, stamp }) {
     } else {
       chase.textContent = "+" + counts.format(gap) + (gap === 1 ? " stuk" : " stuks");
     }
-    value.append(resultGroup, chase);
+    value.append(actual, detail, chase);
     row.append(term, value);
     rows.append(row);
   }
