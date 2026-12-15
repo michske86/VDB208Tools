@@ -10,8 +10,8 @@ De index toont de gedeelde takenlijst. Een Cloudflare Worker bewaart de taken in
 
 ## Management Dumpingbox
 
-Voor het insturen van meldingen is een teamsessie met de teamcode nodig. Management Opvolging en Admin → Meldingenbeheer gebruiken een aparte managementsessie. Stel daarvoor een eigen willekeurige `MANAGEMENT_CODE` in als Worker-geheim. De bestaande `TEAM_CODE` en `SESSION_SECRET` blijven nodig.
+Iedereen die 208Tools opent kan een nieuwe melding versturen. Management Opvolging en Admin → Meldingenbeheer gebruiken een managementsessie. Stel daarvoor `MANAGEMENT_CODE` en een afzonderlijk willekeurig `SESSION_SECRET` in als Worker-geheim. De oude `/session`-route blijft beschikbaar met `TEAM_CODE` voor eerder geladen versies van de site.
 
 De Worker maakt de tabellen voor meldingstypes en meldingen bij het eerste gebruik aan in hetzelfde SQLite Durable Object. Wijzigingen aan types worden bijgehouden via een versienummer. Ingediende meldingen bewaren de oorspronkelijke categorienaam, vraaglabels en antwoorden. Een afhandeling voegt een datum en optionele opmerking toe.
 
-Test lokaal met een aparte Wrangler-opslag en fictieve codes. Controleer bij publicatie dat een teamsessie kan melden, dat alleen een managementsessie meldingen kan lezen en afhandelen, en dat To Do blijft laden. Publiceer de Worker vóór de site.
+Test lokaal met een aparte Wrangler-opslag en fictieve codes. Controleer bij publicatie dat een bezoeker zonder sessie kan melden, dat alleen een managementsessie meldingen kan lezen en afhandelen, en dat To Do blijft laden. Publiceer de Worker vóór de site.

@@ -77,12 +77,14 @@ export default {
     let response;
     try {
       const management = path.startsWith("/management/");
-      const openTypes = path === "/meldingen/types" && request.method === "GET";
+      const publicReportRequest = (request.method === "GET" &&
+        (path === "/meldingen/types" || /^\/meldingen\/types\/[a-z0-9][a-z0-9-]{0,63}$/.test(path))) ||
+        (path === "/meldingen" && request.method === "POST");
       const taskRequest = (path === "/tasks" && (request.method === "GET" || request.method === "POST")) ||
         (request.method === "PATCH" && path.startsWith("/tasks/") && uuid.test(path.slice("/tasks/".length)));
       const code = management ? env.MANAGEMENT_CODE : env.TEAM_CODE;
       const secret = management ? env.SESSION_SECRET + ":management:" + code : env.SESSION_SECRET;
-      if (taskRequest || openTypes) {
+      if (taskRequest || publicReportRequest) {
         const storage = env.TASKS.get(env.TASKS.idFromName("diest-208"));
         response = await storage.fetch(request);
       } else if (!env.SESSION_SECRET || !code) {
