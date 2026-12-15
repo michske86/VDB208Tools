@@ -1,10 +1,9 @@
+import { api, formatAmount, personHash, sorted } from "./shared.mjs";
+
 const $ = id => document.getElementById(id);
-const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-const api = local ? "http://localhost:8791" : "https://diestroyers-208-overuren.michske86.workers.dev";
 const clock = new Intl.DateTimeFormat("nl-BE", {
   dateStyle: "short", timeStyle: "short", timeZone: "Europe/Brussels"
 });
-const names = new Intl.Collator("nl-BE", { sensitivity: "base" });
 const routes = /^#(kaart|archief)\/([a-f0-9-]{36})$/;
 let adminToken = null;
 let activePeople = [];
@@ -55,20 +54,10 @@ async function request(path, { data, admin = false, method = data ? "POST" : "GE
   return payload;
 }
 
-function formatAmount(value, showPlus = false) {
-  const absolute = Math.abs(value);
-  const sign = value < 0 ? "−" : value > 0 && showPlus ? "+" : "";
-  return sign + Math.floor(absolute / 60) + " u " + String(absolute % 60).padStart(2, "0");
-}
-
 function amount(element, value, showPlus = false) {
   element.textContent = formatAmount(value, showPlus);
   element.classList.toggle("positive", value > 0);
   element.classList.toggle("negative", value < 0);
-}
-
-function sorted(people) {
-  return people.sort((first, second) => names.compare(first.name, second.name));
 }
 
 function node(tag, className, value) {
@@ -97,7 +86,7 @@ function personList(container, people, mode = "active") {
       item.append(row);
     } else {
       const link = node("a", "person-link");
-      link.href = (mode === "archive" ? "#archief/" : "#kaart/") + person.id;
+      link.href = personHash(person.id, mode === "archive");
       const initials = person.name.split(" ").slice(0, 2).map(part => [...part][0]).join("").toLocaleUpperCase("nl-BE");
       const icon = node("span", "initials", initials);
       const arrow = node("span", "arrow", "›");

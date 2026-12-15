@@ -114,6 +114,21 @@
       .directory { grid-template: "sidebar work" "sidebar catalogue" 1fr / minmax(11rem, 13rem) minmax(0, 1fr); gap: .85rem; }
     }
     .sidebar { display: grid; align-content: start; gap: .75rem; }
+    .overtime-sidebar { min-width: 0; }
+    .overtime-sidebar summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.45rem; padding: .3rem .55rem; cursor: pointer; list-style: none; font: 800 1.25rem/1.1 var(--headline); }
+    .overtime-sidebar summary::-webkit-details-marker { display: none; }
+    .overtime-sidebar summary::after { content: ""; flex: 0 0 auto; width: .42rem; height: .42rem; margin-top: -.18rem; border: solid var(--red); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    .overtime-sidebar[open] summary::after { margin-top: .18rem; transform: rotate(225deg); }
+    .overtime-sidebar .overtime-status { margin: .25rem .55rem .35rem; font-size: .82rem; }
+    .overtime-sidebar .overtime-status:empty { display: none; }
+    .overtime-people { margin: 0; padding: 0; list-style: none; }
+    .overtime-people li + li { border-top: 1px solid var(--line); }
+    .overtime-people a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; align-items: center; min-height: 2.35rem; padding: .3rem .55rem; border-radius: .3rem; text-decoration: none; font-size: .84rem; }
+    .overtime-people a:hover { background: var(--soft-red); }
+    .overtime-person { overflow-wrap: anywhere; font-weight: 700; }
+    .overtime-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .overtime-amount.positive { color: #226046; }
+    .overtime-amount.negative { color: var(--red); }
     .sections { padding: .45rem; border: 1px solid #e9e2db; border-radius: .65rem; background: #f2eee8; }
     .sections a { display: block; min-height: 2.65rem; padding: .57rem .7rem; border-radius: .35rem; font-weight: 700; font-size: .94rem; text-decoration: none; }
     .sections a:hover { background: var(--white); color: var(--red); }
@@ -272,6 +287,11 @@
           <h2 id="meldingen-sidebar-heading">Meldingen doen</h2>
           <div id="meldingen-links" data-meldingen-links></div>
         </section>
+        <details class="meld-sidebar overtime-sidebar" id="overuren-sidebar">
+          <summary>Overuren</summary>
+          <p class="meld-note overtime-status" id="overuren-status" role="status"></p>
+          <ul class="overtime-people" id="overuren-personen" aria-label="Overurensaldi" hidden></ul>
+        </details>
       </aside>
 
       <div class="catalogue">
@@ -408,6 +428,7 @@
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
   <script type="module" src="todo/client.js?v=10"></script>
   <script type="module" src="meldingen/launch.mjs?v=3"></script>
+  <script type="module" src="overuren/sidebar.mjs?v=1"></script>
 
 
   <script>
