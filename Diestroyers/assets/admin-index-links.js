@@ -4,13 +4,12 @@
 
   const endpoint = "https://api.github.com/repos/michske86/VDB208Tools/contents/index-links.json";
   const groups = new Map([
-    ["procedures", "Procedures"],
-    ["verkoop", "Verkoop & services"],
+    ["portaal", "Portaal"],
+    ["verkoop", "Services"],
     ["kassa", "Kassa"],
     ["winkelwerking", "Winkelwerking"],
-    ["management", "Planning & management"],
-    ["portaal", "Portaal & support"],
-    ["team", "Team & incentives"]
+    ["management", "Management"],
+    ["procedures", "Procedures"]
   ]);
 
   window.createIndexLinksAdmin = ({ checkResponse, base64 }) => {

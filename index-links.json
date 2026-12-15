@@ -649,7 +649,7 @@
     "shortcut": 0
   },
   {
-    "group": "team",
+    "group": "management",
     "label": "Diestroyers Dashboard",
     "href": "Diestroyers/home.html",
     "keywords": "dagstart dashboard tv score mercure big 7",
@@ -657,7 +657,7 @@
     "shortcut": 0
   },
   {
-    "group": "team",
+    "group": "management",
     "label": "Tommy’s Logboek op SharePoint",
     "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
     "keywords": "tommy logboek formulier",
@@ -665,7 +665,7 @@
     "shortcut": 0
   },
   {
-    "group": "team",
+    "group": "management",
     "label": "Expeditie Retrovolt",
     "href": "Expeditie-Retrovolt/",
     "keywords": "spel game januari",
