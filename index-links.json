@@ -425,17 +425,17 @@
   },
   {
     "group": "verkoop",
-    "label": "Spaceshop",
-    "href": "https://www.sparepartservice.nl/vandenborre/nl/",
-    "keywords": "onderdelen vervanging",
+    "label": "Buyway",
+    "href": "https://services.buyway.be/retailsolution/",
+    "keywords": "financiering krediet",
     "newTab": true,
     "focus": false
   },
   {
     "group": "verkoop",
-    "label": "Buyway",
-    "href": "https://services.buyway.be/retailsolution/",
-    "keywords": "financiering krediet",
+    "label": "Spaceshop",
+    "href": "https://www.sparepartservice.nl/vandenborre/nl/",
+    "keywords": "onderdelen vervanging",
     "newTab": true,
     "focus": false
   },
@@ -457,14 +457,6 @@
   },
   {
     "group": "kassa",
-    "label": "Global Blue",
-    "href": "https://ic2.globalblue.com/login",
-    "keywords": "tax free btw",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "kassa",
     "label": "Northladder",
     "href": "https://retail.northladder.com/",
     "keywords": "trade-in overname inruil",
@@ -481,33 +473,17 @@
   },
   {
     "group": "kassa",
+    "label": "Global Blue",
+    "href": "https://ic2.globalblue.com/login",
+    "keywords": "tax free btw",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "kassa",
     "label": "Fluvius",
     "href": "https://mijn.fluvius.be/diensten/kortingsbonovereenkomst/b9049f36dee11eefa2bf00a7759c8a7c",
     "keywords": "kortingsbon energie",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "winkelwerking",
-    "label": "Diestroyers To Do",
-    "href": "#diestroyers-todo",
-    "keywords": "taken takenlijst to do todo actiepunten lijst opvolging",
-    "newTab": false,
-    "focus": false
-  },
-  {
-    "group": "winkelwerking",
-    "label": "Merchandisingbibliotheek op SharePoint",
-    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
-    "keywords": "merchandising bibliotheek marketingmateriaal gdrive smartphone demos",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "winkelwerking",
-    "label": "Audits & Flash Scan op SharePoint",
-    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
-    "keywords": "audit week 1 week 2 week 3 flashscan formulieren",
     "newTab": true,
     "focus": false
   },
@@ -520,28 +496,11 @@
     "focus": false
   },
   {
-    "group": "winkelwerking",
+    "group": "varia",
     "label": "Progenda",
     "href": "https://progenda.be/users/sign_in",
     "keywords": "",
     "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "management",
-    "label": "Management Dumpingbox",
-    "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVvpjZKVbxu5OkyYZzq30xJtUOFpBOTQyUjdDUlhENkJINTFFRVpTS0xHSC4u",
-    "keywords": "formulier melding communicatie feedback suggestie bericht doorgeven management dumpbox dumping box",
-    "newTab": true,
-    "embed": "microsoft-forms",
-    "focus": false
-  },
-  {
-    "group": "management",
-    "label": "Verlofplanning 2027",
-    "href": "diestroyers-verlofplanner-2027/index.html",
-    "keywords": "verlof vakantie 2027",
-    "newTab": false,
     "focus": false
   },
   {
@@ -554,9 +513,17 @@
   },
   {
     "group": "management",
-    "label": "SmartBuy",
-    "href": "https://smartbuy.sso.fnacdarty.com/",
-    "keywords": "bestellen economaat moonen",
+    "label": "Verlofplanning 2027",
+    "href": "diestroyers-verlofplanner-2027/index.html",
+    "keywords": "verlof vakantie 2027",
+    "newTab": false,
+    "focus": false
+  },
+  {
+    "group": "management",
+    "label": "Specialshop",
+    "href": "https://www.sparepartservice.nl/vdb-garantie/nl/",
+    "keywords": "onderdelen garantie",
     "newTab": true,
     "focus": false
   },
@@ -570,14 +537,6 @@
   },
   {
     "group": "management",
-    "label": "Specialshop",
-    "href": "https://www.sparepartservice.nl/vdb-garantie/nl/",
-    "keywords": "onderdelen garantie",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "management",
     "label": "Qualtrics NPS",
     "href": "https://fnacdartygroupe.qualtrics.com/",
     "keywords": "klantbeleving enquête",
@@ -586,18 +545,18 @@
   },
   {
     "group": "management",
-    "label": "Hemden bestellen",
-    "href": "https://etp-online.nl/vandenborre/nl-nl/",
-    "keywords": "",
+    "label": "SmartBuy",
+    "href": "https://smartbuy.sso.fnacdarty.com/",
+    "keywords": "bestellen economaat moonen",
     "newTab": true,
     "focus": false
   },
   {
     "group": "management",
-    "label": "Interne managementlinks op SharePoint",
-    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
-    "keywords": "overuren diest regio mgr ass rapport opvolging nieuwe medewerkers mw werkgroep life formulier",
-    "newTab": true,
+    "label": "Diestroyers Dashboard",
+    "href": "Diestroyers/home.html",
+    "keywords": "dagstart dashboard tv score mercure big 7",
+    "newTab": false,
     "focus": false
   },
   {
@@ -650,22 +609,14 @@
   },
   {
     "group": "management",
-    "label": "Diestroyers Dashboard",
-    "href": "Diestroyers/home.html",
-    "keywords": "dagstart dashboard tv score mercure big 7",
-    "newTab": false,
-    "focus": false
-  },
-  {
-    "group": "management",
-    "label": "Tommy’s Logboek op SharePoint",
-    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
-    "keywords": "tommy logboek formulier",
+    "label": "Hemden bestellen",
+    "href": "https://etp-online.nl/vandenborre/nl-nl/",
+    "keywords": "",
     "newTab": true,
     "focus": false
   },
   {
-    "group": "management",
+    "group": "varia",
     "label": "Expeditie Retrovolt",
     "href": "Expeditie-Retrovolt/",
     "keywords": "spel game januari",
