@@ -1,7 +1,7 @@
 .meld-sidebar { padding: .5rem; border: 1px solid #e8dfd8; border-radius: .65rem; background: var(--white, #fffdf9); }
 .meld-sidebar h2 { margin: .15rem .55rem .35rem; font: 800 1.25rem/1.1 var(--headline); }
 .meld-nav-link { display: flex; justify-content: space-between; align-items: center; gap: .45rem; width: 100%; padding: .48rem .55rem; min-height: 2.45rem; text-align: left; border: 0; border-radius: .3rem; background: transparent; color: inherit; font-size: .88rem; font-weight: 700; }
-.meld-nav-link::after { content: "+"; color: var(--red); }
+.meld-nav-icon { flex: 0 0 auto; color: var(--red); font-weight: 700; }
 .meld-nav-link:hover { background: var(--soft-red); color: var(--red); }
 .meld-note { margin: 0; color: var(--muted, #605b60); font-size: .9rem; }
 .meld-dialog { width: min(41rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line, #ded8d1); border-radius: .65rem; background: var(--white, #fffdf9); color: var(--ink, #202027); }

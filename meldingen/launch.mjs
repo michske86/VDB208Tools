@@ -75,7 +75,13 @@ dialog.addEventListener("close", () => {
 
 call("/meldingen/types").then(({ types }) => {
   if (!types.length) return;
-  typesList.replaceChildren(...types.map(type => button(type.name, () => openForm(type), "meld-nav-link")));
+  typesList.replaceChildren(...types.map(type => {
+    const control = button(type.name, () => openForm(type), "meld-nav-link");
+    const icon = node("span", "+", "meld-nav-icon");
+    icon.setAttribute("aria-hidden", "true");
+    control.append(icon);
+    return control;
+  }));
   sidebar.hidden = false;
 }).catch(() => {
   typesList.replaceChildren(node("p", "Meldingen tijdelijk niet bereikbaar.", "meld-note"));

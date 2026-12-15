@@ -18,6 +18,9 @@
       --ink: #202027;
       --muted: #605b60;
       --line: #ded8d1;
+      --quiet-line: #ebe4dc;
+      --section-head: #f3efe9;
+      --tile: #fcfaf6;
       --red: #a91623;
       --deep-red: #88111b;
       --soft-red: #fbebeb;
@@ -95,17 +98,17 @@
     .header-clock-date { color: #f0e9e9; font-size: .79rem; }
     .header-clock-time { color: var(--white); font-size: 1rem; font-weight: 700; }
 
-    .launch { padding-block: clamp(1.5rem, 4vw, 3rem) 1.65rem; }
-    .search { display: flex; align-items: center; max-width: 53rem; margin-inline: auto; gap: .25rem; padding: .28rem; border: 1px solid #bdb4ad; border-radius: .75rem; background: var(--white); box-shadow: 0 .25rem .75rem #2020270a; }
+    .launch { padding-block: clamp(.85rem, 2vw, 1.5rem) 1rem; }
+    .search { display: flex; align-items: center; gap: .3rem; padding: .25rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--white); }
     .search:focus-within { border-color: var(--red); }
-    .search input { flex: 1; min-width: 0; border: 0; border-radius: .4rem; color: var(--ink); background: transparent; padding: .65rem .7rem; font-size: clamp(1rem, 2vw, 1.23rem); }
+    .search input { flex: 1; min-width: 0; border: 0; border-radius: .4rem; color: var(--ink); background: transparent; padding: .5rem .75rem; font-size: clamp(1rem, 1.6vw, 1.14rem); }
     .search input::placeholder { color: var(--muted); opacity: 1; }
-    .search input:focus-visible { outline-offset: -2px; }
-    .search button { display: grid; place-items: center; flex: 0 0 3.9rem; min-height: 2.9rem; padding: .55rem; border: 0; border-radius: .45rem; background: var(--red); color: white; }
+    .search:has(input:focus-visible) { outline: 2px solid var(--red); }
+    .search input:focus-visible { outline: none; }
+    .search button { display: grid; place-items: center; flex: 0 0 3.5rem; min-height: 2.75rem; padding: .55rem; border: 0; border-radius: .45rem; background: var(--red); color: white; }
     .search button:hover { background: var(--deep-red); }
     .glass { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid; border-radius: 50%; margin: -.17rem .18rem 0 0; }
     .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
-    .directory-list a::after { content: "↗"; color: var(--red); font-size: .9rem; }
 
     .directory { display: grid; grid-template: "sidebar catalogue work" / minmax(11rem, 13rem) minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; gap: 1rem; }
     .directory > .sidebar { grid-area: sidebar; }
@@ -115,45 +118,52 @@
       .directory { grid-template: "sidebar work" "sidebar catalogue" 1fr / minmax(11rem, 13rem) minmax(0, 1fr); gap: .85rem; }
     }
     .sidebar { display: grid; align-content: start; gap: .75rem; }
-    .overtime-sidebar { min-width: 0; }
-    .overtime-sidebar summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.45rem; padding: .3rem .55rem; cursor: pointer; list-style: none; font: 800 1.25rem/1.1 var(--headline); }
+    .sidebar .sidebar-card { min-width: 0; padding: .45rem; border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); }
+    .sidebar .sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.125rem; margin: 0; padding: .3rem .55rem; font: 800 1.2rem/1.1 var(--headline); }
+    .overtime-sidebar summary { cursor: pointer; list-style: none; }
     .overtime-sidebar summary::-webkit-details-marker { display: none; }
-    .overtime-sidebar summary::after { content: ""; flex: 0 0 auto; width: .42rem; height: .42rem; margin-top: -.18rem; border: solid var(--red); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    .overtime-sidebar summary::after { content: ""; flex: 0 0 auto; width: .42rem; height: .42rem; margin-top: -.18rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
     .overtime-sidebar[open] summary::after { margin-top: .18rem; transform: rotate(225deg); }
     .overtime-sidebar .overtime-status { margin: .25rem .55rem .35rem; font-size: .82rem; }
     .overtime-sidebar .overtime-status:empty { display: none; }
+    .sidebar .meld-note { margin-inline: .55rem; }
     .overtime-people { margin: 0; padding: 0; list-style: none; }
-    .overtime-people li + li { border-top: 1px solid var(--line); }
-    .overtime-people a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; align-items: center; min-height: 2.35rem; padding: .3rem .55rem; border-radius: .3rem; text-decoration: none; font-size: .84rem; }
+    .overtime-people li + li { border-top: 1px solid var(--quiet-line); }
+    .overtime-people a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .35rem; align-items: center; min-height: 2.55rem; padding: .3rem .55rem; border-radius: .3rem; text-decoration: none; font-size: .84rem; }
     .overtime-people a:hover { background: var(--soft-red); }
     .overtime-person { overflow-wrap: anywhere; font-weight: 700; }
     .overtime-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .overtime-amount.positive { color: #226046; }
     .overtime-amount.negative { color: var(--red); }
-    .sections { padding: .45rem; border: 1px solid #e9e2db; border-radius: .65rem; background: #f2eee8; }
-    .sections a { display: block; min-height: 2.65rem; padding: .57rem .7rem; border-radius: .35rem; font-weight: 700; font-size: .94rem; text-decoration: none; }
-    .sections a:hover { background: var(--white); color: var(--red); }
+    .sections a { display: block; min-height: 2.55rem; padding: .55rem; border-radius: .35rem; font-weight: 650; font-size: .88rem; text-decoration: none; }
+    .sections a:hover { background: var(--section-head); color: var(--red); }
     .sections a[href="#procedure-zoekresultaten"] { color: var(--red); }
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
-    .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
+    .group { border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group-empty { margin: 0; padding: .55rem .85rem; }
-    .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
+    .group h2 { margin: 0; font: 800 1.4rem/1.15 var(--headline); }
+    .group > h2, .procedure-heading { position: relative; border-radius: .6rem .6rem 0 0; background: var(--section-head); }
+    .group > h2, .procedure-toggle { padding: .48rem .7rem .48rem 1.05rem; }
+    .group > h2::before, .procedure-heading::before { content: ""; position: absolute; inset: .72rem auto .72rem .48rem; width: 3px; border-radius: 2px; background: var(--red); pointer-events: none; }
     .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
-    .directory-list a { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
-    .directory-list a:hover { border-color: var(--red); background: var(--soft-red); }
+    .directory-list li { display: flex; min-width: 0; }
+    .directory-list a { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: .6rem; min-width: 0; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--quiet-line); border-radius: .38rem; background: var(--tile); font-weight: 650; text-decoration: none; }
+    .directory-list a:hover { border-color: #e4c4c6; background: var(--soft-red); color: var(--deep-red); }
+    .link-action { flex: 0 0 auto; color: var(--muted); font-size: .85rem; line-height: 1; }
+    .form-trigger .link-action { color: var(--red); font-weight: 700; }
     .directory-list a.link-focus { border-color: var(--red); background: var(--red); color: var(--white); font-weight: 700; }
-    .directory-list a.link-focus::after { color: currentColor; }
+    .directory-list a.link-focus .link-action { color: currentColor; }
     .directory-list a.link-focus:is(:hover, :focus-visible) { background: var(--white); color: var(--red); }
-    .procedure-heading { display: flex; align-items: center; gap: .55rem; padding-right: .55rem; border-radius: .6rem .6rem 0 0; background: var(--ink); }
+    .procedure-heading { display: flex; align-items: center; gap: .4rem; padding-right: .55rem; }
     .procedure-heading:has([aria-expanded="false"]) { border-radius: .6rem; }
-    .procedure-heading h2 { flex: 1; min-width: 0; padding: 0; background: transparent; }
-    .procedure-toggle { display: flex; align-items: center; justify-content: space-between; gap: .45rem; width: 100%; padding: .5rem .85rem; border: 0; border-radius: .6rem 0 0 .6rem; background: transparent; color: inherit; text-align: left; }
-    .procedure-toggle:hover { background: #ffffff10; }
-    .procedure-toggle:focus-visible { outline: 2px solid var(--white); outline-offset: -3px; }
-    .procedure-toggle::after { content: ""; flex: 0 0 auto; width: .43rem; height: .43rem; margin-top: -.2rem; border: solid var(--white); border-width: 0 1.5px 1.5px 0; opacity: .8; transform: rotate(45deg); }
+    .procedure-heading h2 { flex: 1; min-width: 0; }
+    .procedure-toggle { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; border: 0; border-radius: .6rem 0 0 .6rem; background: transparent; color: inherit; text-align: left; }
+    .procedure-toggle:hover { background: #eae3db; }
+    .procedure-toggle:focus-visible { outline-offset: -3px; }
+    .procedure-toggle::after { content: ""; flex: 0 0 auto; width: .43rem; height: .43rem; margin-top: -.2rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
     .procedure-toggle[aria-expanded="true"]::after { margin-top: .2rem; transform: rotate(225deg); }
-    .procedure-heading a { flex: 0 0 auto; padding: .3rem .46rem; border: 1px solid #ffffff52; border-radius: .3rem; color: var(--white); font-size: .79rem; font-weight: 650; text-decoration: none; }
-    .procedure-heading a:hover, .procedure-heading a:focus-visible { background: var(--white); color: var(--ink); outline-color: var(--white); }
+    .procedure-heading a { display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto; padding: .34rem .5rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--white); font-size: .79rem; font-weight: 650; text-decoration: none; }
+    .procedure-heading a:hover { border-color: #e4c4c6; color: var(--deep-red); }
     .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
     .procedure-search h2 { margin: 0; font: 700 1.5rem/1.1 var(--headline); }
     .procedure-search p { margin: .25rem 0 .65rem; font-size: .9rem; }
@@ -161,7 +171,6 @@
     .procedure-search > a:hover { background: var(--deep-red); }
     .procedure-search .directory-list { padding: .65rem 0; }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
-    .directory-list a.form-trigger::after { content: "+"; }
     .form-dialog {
       width: min(45rem, calc(100% - 1.5rem));
       max-height: calc(100dvh - 1.5rem);
@@ -225,6 +234,7 @@
       .wrap { width: calc(100% - 1.5rem); }
       .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
       .sections { display: flex; flex-wrap: wrap; gap: .12rem; }
+      .sections .sidebar-heading { flex-basis: 100%; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
     }
     @media (max-width: 450px) {
@@ -243,8 +253,8 @@
       .brand img { width: 1.65rem; height: 1.65rem; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=6">
-  <link rel="stylesheet" href="meldingen/meldingen.css?v=1">
+  <link rel="stylesheet" href="todo/todo.css?v=7">
+  <link rel="stylesheet" href="meldingen/meldingen.css?v=5">
 </head>
 <body>
   <a class="skip" href="#zoeken">Naar zoeken</a>
@@ -281,8 +291,9 @@
     </div>
 
     <div class="directory">
-      <aside class="sidebar" aria-label="Rubrieken">
-        <nav class="sections" aria-label="Rubrieken">
+      <aside class="sidebar" aria-label="Snelkoppelingen en formulieren">
+        <nav class="sections sidebar-card" aria-labelledby="rubrieken-kop">
+          <h2 class="sidebar-heading" id="rubrieken-kop">Rubrieken</h2>
           <a href="#portaal">Portaal</a>
           <a href="#verkoop">Services</a>
           <a href="#kassa">Kassa</a>
@@ -291,12 +302,12 @@
           <a href="#varia">Varia</a>
           <a id="procedure-nav" href="#procedures">Procedures</a>
         </nav>
-        <section class="meld-sidebar" id="meldingen-sidebar" aria-labelledby="meldingen-sidebar-heading" hidden>
-          <h2 id="meldingen-sidebar-heading">Meldingen doen</h2>
+        <section class="meld-sidebar sidebar-card" id="meldingen-sidebar" aria-labelledby="meldingen-sidebar-heading" hidden>
+          <h2 class="sidebar-heading" id="meldingen-sidebar-heading">Meldingen doen</h2>
           <div id="meldingen-links" data-meldingen-links></div>
         </section>
-        <details class="meld-sidebar overtime-sidebar" id="overuren-sidebar">
-          <summary>Overuren</summary>
+        <details class="sidebar-card overtime-sidebar" id="overuren-sidebar">
+          <summary class="sidebar-heading">Overuren</summary>
           <p class="meld-note overtime-status" id="overuren-status" role="status"></p>
           <ul class="overtime-people" id="overuren-personen" aria-label="Overurensaldi" hidden></ul>
         </details>
@@ -347,7 +358,7 @@
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
           <div class="procedure-heading">
             <h2 id="procedures-kop"><button class="procedure-toggle" id="procedures-toggle" type="button" aria-expanded="false" aria-controls="procedure-content">Procedures</button></h2>
-            <a href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Open in OneDrive <span aria-hidden="true">↗</span></a>
+            <a href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Open in OneDrive <span class="link-action" aria-hidden="true">↗</span></a>
           </div>
           <div id="procedure-content" hidden>
             <ul class="directory-list" id="procedure-links"></ul>
@@ -441,8 +452,8 @@
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
   <script type="module" src="todo/client.js?v=10"></script>
-  <script type="module" src="meldingen/launch.mjs?v=3"></script>
-  <script type="module" src="overuren/sidebar.mjs?v=1"></script>
+  <script type="module" src="meldingen/launch.mjs?v=4"></script>
+  <script type="module" src="overuren/sidebar.mjs?v=2"></script>
 
 
   <script>
@@ -568,6 +579,13 @@
           if (formFrame.getAttribute("src") !== embedUrl) formFrame.src = embedUrl;
           formDialog.showModal();
         });
+      }
+      if (embedUrl || link.newTab || anchor.origin !== location.origin) {
+        const action = document.createElement("span");
+        action.className = "link-action";
+        action.setAttribute("aria-hidden", "true");
+        action.textContent = embedUrl ? "+" : "↗";
+        anchor.append(action);
       }
       return anchor;
     }

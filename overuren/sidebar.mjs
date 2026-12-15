@@ -20,7 +20,11 @@ function personLink(person) {
   balance.classList.toggle("positive", person.balance > 0);
   balance.classList.toggle("negative", person.balance < 0);
   balance.textContent = formatAmount(person.balance);
-  link.append(name, balance);
+  const action = document.createElement("span");
+  action.className = "link-action";
+  action.setAttribute("aria-hidden", "true");
+  action.textContent = "↗";
+  link.append(name, balance, action);
   item.append(link);
   return item;
 }
