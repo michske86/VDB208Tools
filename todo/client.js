@@ -63,10 +63,10 @@ function appendDeadlineGroup(deadline) {
   if (deadline) {
     const date = document.createElement("time");
     date.dateTime = deadline;
-    date.textContent = formatTaskDate(deadline);
+    date.textContent = "Deadline: " + formatTaskDate(deadline);
     heading.append(date);
   } else {
-    heading.textContent = "Geen specifieke deadline, maar hoe sneller hoe liever";
+    heading.textContent = "Geen deadline, maar hoe sneller hoe liever";
   }
   const groupList = document.createElement("ul");
   groupList.className = "todo-list";
