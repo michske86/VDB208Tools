@@ -74,10 +74,7 @@
     .search-help { max-width: 53rem; margin: .55rem auto 0; color: var(--muted); font-size: .88rem; }
     .glass { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid; border-radius: 50%; margin: -.17rem .18rem 0 0; }
     .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
-    .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
-    .quick a { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .45rem 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--white); color: var(--ink); font-weight: 700; text-decoration: none; font-size: .93rem; }
-    .quick a:hover { border-color: var(--red); background: var(--soft-red); }
-    .quick a::after, .directory-list a::after, .procedure-link::after { content: "↗"; color: var(--red); font-size: .9rem; }
+    .directory-list a::after, .procedure-link::after { content: "↗"; color: var(--red); font-size: .9rem; }
 
     .directory { display: grid; grid-template: "sidebar catalogue work" / minmax(11rem, 13rem) minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; gap: 1rem; }
     .directory > .sidebar { grid-area: sidebar; }
@@ -94,9 +91,12 @@
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
-    .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
+    .directory-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list a, .procedure-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
     .directory-list a:hover, .procedure-link:hover { border-color: var(--red); background: var(--soft-red); }
+    .directory-list a.link-focus { border-color: var(--red); background: var(--red); color: var(--white); font-weight: 700; }
+    .directory-list a.link-focus::after { color: currentColor; }
+    .directory-list a.link-focus:is(:hover, :focus-visible) { background: var(--white); color: var(--red); }
     .procedure-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; padding: .65rem; }
     .procedure-content p { margin: 0 .15rem; color: var(--muted); font-size: .9rem; }
     .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
@@ -109,7 +109,7 @@
     .procedure-directory summary { width: fit-content; padding: .35rem .25rem; cursor: pointer; color: var(--red); font-weight: 700; }
     .procedure-directory .directory-list { grid-template-columns: 1fr; padding-inline: 0; }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
-    .quick a.form-trigger::after, .directory-list a.form-trigger::after { content: "+"; }
+    .directory-list a.form-trigger::after { content: "+"; }
     .form-dialog {
       width: min(45rem, calc(100% - 1.5rem));
       max-height: calc(100dvh - 1.5rem);
@@ -135,7 +135,7 @@
       .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
       .sections { display: flex; flex-wrap: wrap; gap: .12rem; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
-      .quick a { padding-inline: .65rem; font-size: .85rem; }
+      .directory-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 450px) {
       .masthead { min-height: 3.65rem; }
@@ -144,7 +144,6 @@
       .brand-product { padding-left: .43rem; font-size: .8rem; }
       .site-link { font-size: .75rem; }
       .search button { flex-basis: 3rem; }
-      .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .directory-list { grid-template-columns: 1fr; }
     }
   </style>
@@ -173,8 +172,6 @@
         <button type="submit" aria-label="Zoeken op 208Tools"><span class="glass" aria-hidden="true"></span></button>
       </form>
       <p class="search-help" id="zoek-uitleg">Zoek op naam of trefwoord. Tools en procedurelinks verschijnen hieronder.</p>
-
-      <nav class="quick" aria-label="Snelkoppelingen" hidden></nav>
     </div>
 
     <div class="directory">
@@ -290,7 +287,6 @@
   <script>
     const searchForm = document.querySelector(".search");
     const searchInput = document.querySelector("#zoeken");
-    const quickLinks = document.querySelector(".quick");
     const dumpingboxBanner = document.querySelector("#dumpingbox-banner");
     const linkStatus = document.querySelector("#linkstatus");
     const searchStatus = document.querySelector("#zoekstatus");
@@ -359,7 +355,6 @@
         const response = await fetch("index-links.json", { cache: "no-cache" });
         if (!response.ok) throw new Error("Links niet beschikbaar");
         const links = await response.json();
-        const shortcuts = [];
         for (const link of links) {
           const group = groups.get(link.group);
           if (!group || !link.label || !link.href) continue;
@@ -371,17 +366,16 @@
           }
           if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
           const row = document.createElement("li");
-          row.append(createLink(link, url.href));
+          const anchor = createLink(link, url.href);
+          anchor.classList.toggle("link-focus", link.focus ?? (link.shortcut > 0));
+          row.append(anchor);
           group.list.append(row);
           group.entries.push({ row, searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title + " " + group.keywords) });
           if (link.embed === "microsoft-forms" && dumpingboxBanner.hidden && embeddedFormUrl(link, url.href)) {
             dumpingboxBanner.replaceChildren(createLink(link, url.href));
             dumpingboxBanner.hidden = false;
           }
-          if (link.shortcut > 0) shortcuts.push({ link, href: url.href });
         }
-        shortcuts.sort((a, b) => a.link.shortcut - b.link.shortcut);
-        quickLinks.replaceChildren(...shortcuts.map(({ link, href }) => createLink(link, href)));
         linkStatus.hidden = true;
         updateSearch();
       } catch {
@@ -416,7 +410,6 @@
         }
       }
 
-      quickLinks.hidden = searching || !quickLinks.childElementCount;
       procedureDirectory.hidden = searching;
       procedureOverview.hidden = !groups.get("procedures").entries.length;
       const procedureContainer = searching ? procedureResults : procedureOverview;

@@ -56,30 +56,26 @@
         const href = row.querySelector('[name="href"]');
         const keywords = row.querySelector('[name="keywords"]');
         const newTab = row.querySelector('[name="newTab"]');
-        const shortcut = row.querySelector('[name="shortcut"]');
+        const focus = row.querySelector('[name="focus"]');
         fillGroupOptions(group);
         group.value = link.group;
         label.value = link.label;
         href.value = link.href;
         keywords.value = link.keywords;
         newTab.checked = link.newTab;
-        shortcut.checked = link.shortcut > 0;
+        focus.checked = link.focus ?? (link.shortcut > 0);
         function updateSummary() {
           summary.textContent = (link.label || "Nieuwe link") + " · " + groups.get(link.group);
         }
         updateSummary();
 
-        for (const field of [group, label, href, keywords, newTab]) {
+        for (const field of [group, label, href, keywords, newTab, focus]) {
           field.addEventListener("input", () => {
             link[field.name] = field.type === "checkbox" ? field.checked : field.value;
             updateSummary();
             showDraftStatus();
           });
         }
-        shortcut.addEventListener("change", () => {
-          link.shortcut = shortcut.checked ? 1 + Math.max(0, ...draft.map(item => item.shortcut)) : 0;
-          showDraftStatus();
-        });
         row.querySelector("button").addEventListener("click", () => {
           draft.splice(draft.indexOf(link), 1);
           render();
@@ -130,8 +126,9 @@
     }
 
     async function save(headers) {
-      const saved = draft.map(link => ({
+      const saved = draft.map(({ shortcut, ...link }) => ({
         ...link,
+        focus: link.focus ?? (shortcut > 0),
         label: link.label.trim(),
         href: link.href.trim(),
         keywords: link.keywords.trim()
@@ -166,7 +163,7 @@
     fillGroupOptions(groupFilter);
     groupFilter.addEventListener("change", () => render());
     addButton.addEventListener("click", () => {
-      const link = { group: groupFilter.value || "verkoop", label: "", href: "", keywords: "", newTab: true, shortcut: 0 };
+      const link = { group: groupFilter.value || "verkoop", label: "", href: "", keywords: "", newTab: true, focus: false };
       draft.push(link);
       render(link);
       showDraftStatus();
