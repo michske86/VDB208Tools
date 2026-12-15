@@ -521,14 +521,6 @@
   },
   {
     "group": "management",
-    "label": "Overuren",
-    "href": "overuren/",
-    "keywords": "overuren plusuren minuren recuperatie personeel winkelsaldo urenstaat",
-    "newTab": false,
-    "focus": false
-  },
-  {
-    "group": "management",
     "label": "Specialshop",
     "href": "https://www.sparepartservice.nl/vdb-garantie/nl/",
     "keywords": "onderdelen garantie",
@@ -537,9 +529,9 @@
   },
   {
     "group": "management",
-    "label": "PlanOn",
-    "href": "https://fnacvandenborre-prod.planoncloud.com/",
-    "keywords": "",
+    "label": "Overuren Diest",
+    "href": "overuren/",
+    "keywords": "overuren plusuren minuren recuperatie personeel winkelsaldo urenstaat",
     "newTab": true,
     "focus": false
   },
@@ -553,6 +545,14 @@
   },
   {
     "group": "management",
+    "label": "PlanOn",
+    "href": "https://fnacvandenborre-prod.planoncloud.com/",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
+  },
+  {
+    "group": "management",
     "label": "SmartBuy",
     "href": "https://smartbuy.sso.fnacdarty.com/",
     "keywords": "bestellen economaat moonen",
@@ -561,10 +561,10 @@
   },
   {
     "group": "management",
-    "label": "Diestroyers Dashboard",
-    "href": "Diestroyers/home.html",
-    "keywords": "dagstart dashboard tv score mercure big 7",
-    "newTab": false,
+    "label": "Hemden bestellen",
+    "href": "https://etp-online.nl/vandenborre/nl-nl/",
+    "keywords": "",
+    "newTab": true,
     "focus": false
   },
   {
@@ -617,10 +617,10 @@
   },
   {
     "group": "management",
-    "label": "Hemden bestellen",
-    "href": "https://etp-online.nl/vandenborre/nl-nl/",
-    "keywords": "",
-    "newTab": true,
+    "label": "Diestroyers Dashboard",
+    "href": "Diestroyers/home.html",
+    "keywords": "dagstart dashboard tv score mercure big 7",
+    "newTab": false,
     "focus": false
   },
   {
