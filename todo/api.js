@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { handleReports, initReports, isDay } from "../meldingen/storage.mjs";
+import { handleFollowup, initFollowup } from "../meldingen/followup.mjs";
 
 const SESSION_SECONDS = 12 * 60 * 60;
 const TASK_FIELDS = "id, title, assignee, done, version, deadline";
@@ -159,6 +160,7 @@ export class StoreTasks extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.overtime = env.OVERTIME_AUDIT;
     this.sql.exec(
       "CREATE TABLE IF NOT EXISTS tasks (" +
       "id TEXT PRIMARY KEY, title TEXT NOT NULL, assignee TEXT NOT NULL, done INTEGER NOT NULL, " +
@@ -188,8 +190,10 @@ export class StoreTasks extends DurableObject {
     if (path === "/meldingen" || path.startsWith("/meldingen/") || path.startsWith("/management/")) {
       if (!this.reportsReady) {
         initReports(this.sql);
+        initFollowup(this.sql);
         this.reportsReady = true;
       }
+      if (path === "/management/opvolging") return handleFollowup(request, this.sql, this.overtime, json, body);
       return handleReports(request, this.sql, json, body);
     }
     if (path === "/tasks" && request.method === "GET") {

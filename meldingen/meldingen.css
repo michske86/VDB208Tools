@@ -45,11 +45,6 @@
 .meld-brand img { border-radius: 50%; }
 .meld-followup h1 { margin: 0 0 .65rem; font: 800 clamp(2rem, 5vw, 2.7rem)/1.15 "Barlow Condensed", system-ui, sans-serif; }
 .meld-followup :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
-.meld-task-list { margin: 0; padding: 0; list-style: none; }
-.meld-task-list strong { overflow-wrap: anywhere; }
-#management-overtime h2 { margin: 0; font: 800 1.45rem/1.2 "Barlow Condensed", system-ui, sans-serif; }
-.meld-overtime-event { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
-.meld-overtime-event time { color: var(--muted); font-size: .85rem; }
 .meld-toolbar { justify-content: space-between; }
 .meld-report-title { display: inline-grid; gap: .2rem; }
 .meld-report-title small { color: var(--muted); font-weight: 400; }
@@ -57,3 +52,17 @@
   .meld-sidebar [data-meldingen-links] { display: flex; flex-wrap: wrap; gap: .2rem; }
   .meld-nav-link { width: auto; background: #f5f0ec; }
 }
+.meld-followup .meld-button { gap: .35rem; }
+.meld-count { display: inline-flex; align-items: center; flex-shrink: 0; padding: .08rem .45rem; border-radius: 2rem; background: #f7e8e8; color: var(--red); font-size: .79rem; font-weight: 700; }
+.meld-icon-button { min-width: 2.55rem; padding: .2rem; font-size: 1.25rem; line-height: 1; }
+.meld-fold > summary { display: flex; align-items: center; gap: .55rem; list-style: none; }
+.meld-fold > summary::-webkit-details-marker { display: none; }
+.meld-fold > summary::after { content: ""; width: .45rem; height: .45rem; margin-inline: auto .2rem; border: solid var(--red); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.meld-fold[open] > summary::after { transform: rotate(225deg); }
+#management-filters { margin-top: .75rem; align-items: end; }
+.meld-search-filter { grid-column: 1 / -1; }
+.meld-month { background: #f1ede7; }
+.meld-month-items, .meld-month > button { margin-top: .65rem; }
+.meld-month > summary > span:first-child { font: 800 1.25rem/1.15 "Barlow Condensed", system-ui, sans-serif; }
+.meld-entry summary time { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+.meld-entry[open] > summary { margin-bottom: .65rem; }

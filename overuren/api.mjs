@@ -102,6 +102,11 @@ export class OvertimeAudit extends WorkerEntrypoint {
     const ledger = this.env.OVERTIME.get(this.env.OVERTIME.idFromName("diest-208"));
     return ledger.listAudit(query);
   }
+
+  entry(sequence) {
+    const ledger = this.env.OVERTIME.get(this.env.OVERTIME.idFromName("diest-208"));
+    return ledger.auditEntry(sequence);
+  }
 }
 
 const brusselsHour = new Intl.DateTimeFormat("nl-BE", {
@@ -172,6 +177,13 @@ export class OvertimeLedger extends DurableObject {
         `);
       }
     });
+  }
+
+  auditEntry(sequence) {
+    return this.sql.exec(
+      "SELECT sequence, person_name, action, minutes, reason, recorded_at FROM overtime_audit WHERE sequence = ?",
+      sequence
+    ).toArray()[0] ?? null;
   }
 
   listAudit({ from, to, after }) {

@@ -97,7 +97,7 @@ function snapshot(type, input) {
     informational: Boolean(type.infoWhen && matches(type.infoWhen, values)) };
 }
 
-function unpack(row) {
+export function unpackReport(row) {
   return { id: row.id, typeId: row.type_id, category: row.category, submittedAt: row.created_at,
     contact: row.contact, informational: Boolean(row.informational), answers: JSON.parse(row.answers),
     doneAt: row.done_at, comment: row.comment };
@@ -177,7 +177,7 @@ export async function handleReports(request, sql, json, body) {
     const types = new Map(sql.exec("SELECT type_id, category FROM reports GROUP BY type_id ORDER BY category").toArray()
       .map(row => [row.type_id, row.category]));
     for (const item of schema().types) types.set(item.id, item.name);
-    return json({ reports: rows.slice(0, 40).map(unpack), more: rows.length > 40,
+    return json({ reports: rows.slice(0, 40).map(unpackReport), more: rows.length > 40,
       types: [...types].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "nl-BE")) });
   }
   if (method === "PATCH" && /^\/management\/meldingen\/[^/]+$/.test(path)) {
@@ -188,7 +188,7 @@ export async function handleReports(request, sql, json, body) {
     }
     const changed = sql.exec("UPDATE reports SET done_at = ?, comment = ? WHERE id = ? AND done_at IS NULL RETURNING *",
       Date.now(), input.comment.trim(), id).toArray()[0];
-    return changed ? json({ report: unpack(changed) }) : json({ message: "Deze melding is intussen afgehandeld of kan niet meer worden geopend." }, 409);
+    return changed ? json({ report: unpackReport(changed) }) : json({ message: "Deze melding is intussen afgehandeld of kan niet meer worden geopend." }, 409);
   }
   return json({ message: "Onbekende actie." }, 404);
 }

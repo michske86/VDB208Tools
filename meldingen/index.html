@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=DM+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="meldingen.css?v=3">
+  <link rel="stylesheet" href="meldingen.css?v=4">
 </head>
 <body class="meld-followup">
   <header class="meld-followup-header">
@@ -28,32 +28,39 @@
     <section id="management-board" class="meld-stack" aria-label="Managementoverzichten" hidden>
       <div class="meld-row meld-toolbar">
         <div id="management-tabs" class="meld-row" role="group" aria-label="Overzicht">
-          <button type="button" class="meld-button" data-view="open" aria-pressed="true">Openstaand</button>
-          <button type="button" class="meld-button" data-view="info" aria-pressed="false">Ter info</button>
-          <button type="button" class="meld-button" data-view="archive" aria-pressed="false">Archief</button>
-          <button type="button" class="meld-button" data-view="tasks" aria-pressed="false">Afgewerkte To Do’s</button>
+          <button type="button" class="meld-button" data-view="open" aria-pressed="true" aria-controls="management-list">Openstaande Meldingen <span data-count="open" class="meld-count" hidden></span></button>
+          <button type="button" class="meld-button" data-view="info" aria-pressed="false" aria-controls="management-list">Informatieve Meldingen <span data-count="info" class="meld-count" hidden></span></button>
+          <button type="button" class="meld-button" data-view="archive" aria-pressed="false" aria-controls="management-list">Afgewerkte Meldingen</button>
         </div>
         <div class="meld-row">
-          <button type="button" class="meld-button meld-small" id="management-refresh">Vernieuw</button>
-          <button type="button" class="meld-button meld-small" id="management-logout">Afmelden</button>
+          <button type="button" class="meld-button meld-icon-button" id="management-refresh" aria-label="Vernieuwen" title="Vernieuwen"><span aria-hidden="true">↻</span></button>
+          <button type="button" class="meld-button meld-icon-button" id="management-logout" aria-label="Afmelden" title="Afmelden"><span aria-hidden="true">⇥</span></button>
         </div>
       </div>
-      <form class="meld-grid" id="management-filters">
-        <label class="meld-field">Categorie<select name="type"><option value="">Alle categorieën</option></select></label>
-        <label class="meld-field">Vanaf<input name="from" type="date"></label>
-        <label class="meld-field">Tot en met<input name="to" type="date"></label>
-      </form>
-      <section id="management-overtime" class="meld-stack" aria-labelledby="management-overtime-title" hidden>
-        <h2 id="management-overtime-title">Overurenlogboek</h2>
-        <p id="management-overtime-status" class="meld-status" role="status"></p>
-        <ul class="meld-stack meld-task-list" id="management-overtime-events"></ul>
-        <button type="button" class="meld-button" id="management-overtime-more" hidden>Meer overurenwijzigingen laden</button>
-      </section>
-      <div class="meld-stack" id="management-reports"></div>
-      <ul class="meld-stack meld-task-list" id="management-tasks" aria-label="Afgewerkte To Do’s" hidden></ul>
-      <button type="button" class="meld-button" id="management-more" hidden>Meer meldingen laden</button>
+      <details class="meld-card meld-fold" id="management-filter-panel">
+        <summary><span aria-hidden="true">☷</span> Filters <span id="management-filter-count" class="meld-count" hidden></span></summary>
+        <form class="meld-grid" id="management-filters">
+          <label class="meld-field meld-search-filter">Zoeken<input name="query" type="search" placeholder="Zoek in meldingen en opmerkingen" autocomplete="off"></label>
+          <label class="meld-field">Bron<select name="source"><option value="">Alle bronnen</option><option value="report">Formulier</option><option value="task">To Do</option><option value="overtime">Overuren</option></select></label>
+          <label class="meld-field">Categorie<select name="category"><option value="">Alle categorieën</option></select></label>
+          <label class="meld-field">Contactpersoon of medewerker<select name="person"><option value="">Iedereen</option></select></label>
+          <label class="meld-field">Maand<select name="month"><option value="">Alle maanden</option></select></label>
+          <label class="meld-field">Meldingsdatum vanaf<input name="from" type="date"></label>
+          <label class="meld-field">Meldingsdatum tot en met<input name="to" type="date"></label>
+          <label class="meld-field">Deadline To Do<select name="deadline"><option value="">Alle deadlines</option><option value="with">Met deadline</option><option value="without">Zonder deadline</option></select></label>
+          <label class="meld-field">Deadline vanaf<input name="deadlineFrom" type="date"></label>
+          <label class="meld-field">Deadline tot en met<input name="deadlineTo" type="date"></label>
+          <label class="meld-field" data-archive-filter hidden>Oorspronkelijk overzicht<select name="origin"><option value="">Beide overzichten</option><option value="open">Openstaande Meldingen</option><option value="info">Informatieve Meldingen</option></select></label>
+          <label class="meld-field" data-archive-filter hidden>Afhandelopmerking<select name="comment"><option value="">Alle meldingen</option><option value="with">Met opmerking</option><option value="without">Zonder opmerking</option></select></label>
+          <label class="meld-field" data-archive-filter hidden>Afgewerkt vanaf<input name="doneFrom" type="date"></label>
+          <label class="meld-field" data-archive-filter hidden>Afgewerkt tot en met<input name="doneTo" type="date"></label>
+          <button type="button" class="meld-button meld-small" id="management-filter-reset"><span aria-hidden="true">×</span> Wis filters</button>
+        </form>
+      </details>
+      <p class="meld-status" id="management-list-status" role="status"></p>
+      <div class="meld-stack" id="management-list" aria-label="Meldingen per maand"></div>
     </section>
   </main>
-  <script type="module" src="management.mjs?v=3"></script>
+  <script type="module" src="management.mjs?v=4"></script>
 </body>
 </html>
