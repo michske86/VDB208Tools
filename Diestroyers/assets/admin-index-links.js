@@ -20,6 +20,7 @@
     const search = document.getElementById("indexLinksSearch");
     const groupFilters = document.getElementById("indexLinksGroups");
     const countStatus = document.getElementById("indexLinksCount");
+    const orderHint = document.getElementById("indexLinksOrderHint");
     const addButton = document.getElementById("indexLinksAdd");
     const restoreButton = document.getElementById("indexLinksRestore");
     const rowTemplate = document.getElementById("indexLinksRow");
@@ -61,7 +62,7 @@
       }
     }
 
-    function render(openLink) {
+    function render(openLink, moved) {
       const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
       const matching = draft.filter(link => {
         if (selectedGroup && link.group !== selectedGroup) return false;
@@ -70,6 +71,10 @@
       });
       updateGroupButtons();
       countStatus.textContent = matching.length === 1 ? "1 link" : matching.length + " links";
+      orderHint.hidden = !matching.length;
+      orderHint.textContent = terms.length
+        ? "Wis de zoekopdracht om links te verplaatsen."
+        : "Gebruik de pijlen om links binnen hun rubriek te verplaatsen.";
       list.replaceChildren();
       const targets = new Map();
       if (!selectedGroup) {
@@ -83,9 +88,31 @@
           targets.set(id, section);
         }
       }
-      const rows = matching.sort((a, b) => a.label.localeCompare(b.label, "nl-BE"));
-      for (const link of rows) {
+      const openRows = new Map();
+      for (const link of matching) {
         const row = rowTemplate.content.firstElementChild.cloneNode(true);
+        const details = row.querySelector("details");
+        openRows.set(link, details);
+        const order = row.querySelector(".index-link-order");
+        const up = order.querySelector('[data-move="up"]');
+        const down = order.querySelector('[data-move="down"]');
+        order.hidden = terms.length > 0;
+        if (!order.hidden) {
+          const siblings = matching.filter(other => other.group === link.group);
+          const position = siblings.indexOf(link);
+          for (const [button, step] of [[up, -1], [down, 1]]) {
+            const neighbor = siblings[position + step];
+            button.disabled = !neighbor;
+            button.addEventListener("click", () => {
+              const from = draft.indexOf(link);
+              const to = draft.indexOf(neighbor);
+              [draft[from], draft[to]] = [draft[to], draft[from]];
+              const expanded = [...openRows].find(([, item]) => item.open)?.[0];
+              render(expanded, { link, direction: button.dataset.move });
+              showDraftStatus();
+            });
+          }
+        }
         const title = row.querySelector("[data-link-name]");
         const focusBadge = row.querySelector(".index-link-focus");
         const group = row.querySelector('[name="group"]');
@@ -104,6 +131,8 @@
         function updateSummary() {
           title.textContent = link.label || "Nieuwe link";
           focusBadge.hidden = !focus.checked;
+          up.setAttribute("aria-label", title.textContent + " omhoog verplaatsen");
+          down.setAttribute("aria-label", title.textContent + " omlaag verplaatsen");
         }
         updateSummary();
 
@@ -120,22 +149,27 @@
             showDraftStatus();
           });
         }
-        row.querySelector("button").addEventListener("click", () => {
+        row.querySelector("[data-remove-link]").addEventListener("click", () => {
           draft.splice(draft.indexOf(link), 1);
           render();
           showDraftStatus();
           addButton.focus();
         });
-        row.addEventListener("toggle", () => {
-          if (!row.open) return;
+        details.addEventListener("toggle", () => {
+          if (!details.open) return;
           for (const other of list.querySelectorAll("details[open]")) {
-            if (other !== row) other.open = false;
+            if (other !== details) other.open = false;
           }
         });
         (targets.get(link.group) || list).append(row);
         if (link === openLink) {
-          row.open = true;
-          label.focus();
+          details.open = true;
+          if (!moved) label.focus();
+        }
+        if (link === moved?.link) {
+          const preferred = moved.direction === "up" ? up : down;
+          const alternate = moved.direction === "up" ? down : up;
+          (preferred.disabled ? alternate : preferred).focus({ preventScroll: true });
         }
       }
       if (!matching.length) list.textContent = terms.length ? "Geen links gevonden." : "Deze rubriek heeft geen links.";

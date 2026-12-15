@@ -18,7 +18,11 @@
     .index-link-rubrics [aria-pressed="true"]:hover { background: var(--red); color: #fff; }
     #indexLinksEditor { padding: 0; }
     #indexLinksRows h3 { margin: .55rem 0 .4rem; }
-    #indexLinksRows .admin-record + .admin-record { margin-top: .35rem; }
+    .index-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .35rem; }
+    .index-link-row + .index-link-row { margin-top: .35rem; }
+    .index-link-order { display: flex; gap: .25rem; }
+    .index-link-order .score-button { min-width: 2.65rem; min-height: 2.65rem; padding: 0; }
+    .index-link-order .score-button:disabled { opacity: .4; cursor: default; }
     #indexLinksRows summary { min-height: 2.65rem; padding-block: .48rem; overflow-wrap: anywhere; }
     .index-link-focus { margin-left: .55rem; color: var(--red); font-size: .78rem; font-weight: 700; }
   </style>
@@ -176,23 +180,30 @@
           </div>
           <div id="indexLinksSaveStatus" role="status"></div>
           <p class="score-muted" id="indexLinksCount" role="status"></p>
+          <p class="score-muted" id="indexLinksOrderHint"></p>
           <div id="indexLinksRows"></div>
         </div>
         <template id="indexLinksRow">
-          <details class="admin-record">
-            <summary><span data-link-name></span><span class="index-link-focus" hidden>Focus</span></summary>
-            <div class="admin-editor">
-              <div class="admin-grid">
-                <label class="score-field">Naam<input name="label" maxlength="120"></label>
-                <label class="score-field">Rubriek<select name="group"></select></label>
+          <div class="index-link-row">
+            <details class="admin-record">
+              <summary><span data-link-name></span><span class="index-link-focus" hidden>Focus</span></summary>
+              <div class="admin-editor">
+                <div class="admin-grid">
+                  <label class="score-field">Naam<input name="label" maxlength="120"></label>
+                  <label class="score-field">Rubriek<select name="group"></select></label>
+                </div>
+                <label class="score-field">Adres<input name="href" inputmode="url" autocomplete="off"></label>
+                <label class="score-field">Zoekwoorden<input name="keywords" maxlength="350"></label>
+                <label class="admin-checkbox"><input type="checkbox" name="newTab"> Open in nieuw tabblad</label>
+                <label class="admin-checkbox"><input type="checkbox" name="focus"> Focus geven</label>
+                <div class="admin-actions"><button type="button" class="score-button" data-remove-link>Link verwijderen</button></div>
               </div>
-              <label class="score-field">Adres<input name="href" inputmode="url" autocomplete="off"></label>
-              <label class="score-field">Zoekwoorden<input name="keywords" maxlength="350"></label>
-              <label class="admin-checkbox"><input type="checkbox" name="newTab"> Open in nieuw tabblad</label>
-              <label class="admin-checkbox"><input type="checkbox" name="focus"> Focus geven</label>
-              <div class="admin-actions"><button type="button" class="score-button">Link verwijderen</button></div>
+            </details>
+            <div class="index-link-order">
+              <button type="button" class="score-button" data-move="up" title="Omhoog">↑</button>
+              <button type="button" class="score-button" data-move="down" title="Omlaag">↓</button>
             </div>
-          </details>
+          </div>
         </template>
       </section>
       <section id="validatie" class="admin-section" hidden>
@@ -244,7 +255,7 @@
   <script src="assets/december-incentive.js?v=4"></script>
   <script src="assets/carousel-data.js"></script>
   <script src="assets/admin-carousel.js?v=2"></script>
-  <script src="assets/admin-index-links.js?v=5"></script>
+  <script src="assets/admin-index-links.js?v=6"></script>
   <script src="assets/admin.js?v=24"></script>
 </body>
 </html>
