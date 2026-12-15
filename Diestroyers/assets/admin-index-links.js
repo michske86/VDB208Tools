@@ -4,6 +4,7 @@
 
   const endpoint = "https://api.github.com/repos/michske86/VDB208Tools/contents/index-links.json";
   const groups = new Map([
+    ["procedures", "Procedures"],
     ["verkoop", "Verkoop & services"],
     ["kassa", "Kassa"],
     ["winkelwerking", "Winkelwerking"],

@@ -95,8 +95,12 @@
     .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
     .procedure-search h2 { margin: 0; font: 700 1.5rem/1.1 var(--headline); }
     .procedure-search p { margin: .25rem 0 .65rem; font-size: .9rem; }
-    .procedure-search a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
-    .procedure-search a:hover { background: var(--deep-red); }
+    .procedure-search > a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
+    .procedure-search > a:hover { background: var(--deep-red); }
+    .procedure-search .directory-list { padding: .65rem 0; }
+    .procedure-directory { padding: 0 .65rem .65rem; }
+    .procedure-directory summary { width: fit-content; padding: .35rem .25rem; cursor: pointer; color: var(--red); font-weight: 700; }
+    .procedure-directory .directory-list { padding-inline: 0; }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
     .quick a.form-trigger::after, .directory-list a.form-trigger::after { content: "+"; }
     .form-dialog {
@@ -158,9 +162,9 @@
         <input id="zoeken" name="q" type="search" placeholder="Zoek tools en procedures" aria-describedby="zoek-uitleg" autocomplete="off" maxlength="160" required>
         <input type="hidden" name="id" value="/personal/mgr_208_vandenborre_be/Documents/Procedures">
         <input type="hidden" name="searchScope" value="folder">
-        <button type="submit" aria-label="Zoek ook in procedures (nieuw tabblad)"><span class="glass" aria-hidden="true"></span></button>
+        <button type="submit" aria-label="Zoeken op 208Tools"><span class="glass" aria-hidden="true"></span></button>
       </form>
-      <p class="search-help" id="zoek-uitleg">Tools en links verschijnen hier. Met Enter of de zoekknop doorzoek je ook de documenttekst in OneDrive.</p>
+      <p class="search-help" id="zoek-uitleg">Zoek op naam of trefwoord. Tools en procedurelinks verschijnen hieronder.</p>
 
       <nav class="quick" aria-label="Snelkoppelingen" hidden></nav>
     </div>
@@ -178,12 +182,13 @@
 
       <div class="catalogue">
         <p id="linkstatus" class="search-status" role="status" hidden>Links laden…</p>
-        <p id="zoekstatus" class="search-status" role="status" hidden></p>
+        <p id="zoekstatus" class="search-status" role="status" tabindex="-1" hidden></p>
         <noscript><p>Schakel JavaScript in voor de linkrubrieken. <a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx">Open SharePoint</a>.</p></noscript>
         <section id="procedure-zoekresultaten" class="procedure-search" aria-labelledby="procedure-zoekkop" hidden>
           <h2 id="procedure-zoekkop">Procedures</h2>
-          <p>OneDrive zoekt in de documenttekst van de gedeelde map. Open de resultaten met je FNAC-account.</p>
-          <a id="procedure-zoeklink" target="_blank" rel="noopener">Bekijk procedureresultaten in OneDrive <span aria-hidden="true">↗</span></a>
+          <p id="procedure-geen-resultaten" hidden>Geen procedurelinks gevonden voor deze trefwoorden.</p>
+          <div id="procedure-resultaten"></div>
+          <a id="procedure-zoeklink" target="_blank" rel="noopener">Zoek verder in OneDrive <span aria-hidden="true">↗</span></a>
         </section>
 
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
@@ -192,6 +197,10 @@
             <p>De gedeelde proceduremap van Diest.</p>
             <a class="procedure-link" href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Alle procedures bekijken</a>
           </div>
+          <details class="procedure-directory" id="procedure-overzicht" hidden>
+            <summary>Blader door procedurelinks</summary>
+            <ul class="directory-list" id="procedure-links"></ul>
+          </details>
         </section>
 
         <section class="group" id="verkoop" aria-labelledby="verkoop-kop">
@@ -245,6 +254,10 @@
     const procedureSearch = document.querySelector("#procedure-zoekresultaten");
     const procedureSearchLink = document.querySelector("#procedure-zoeklink");
     const procedureDirectory = document.querySelector("#procedures");
+    const procedureOverview = document.querySelector("#procedure-overzicht");
+    const procedureLinks = document.querySelector("#procedure-links");
+    const procedureResults = document.querySelector("#procedure-resultaten");
+    const procedureEmpty = document.querySelector("#procedure-geen-resultaten");
     const procedureNav = document.querySelector('.sections a[href="#procedures"]');
     const groups = new Map(Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => [
       section.id,
@@ -337,27 +350,39 @@
       const terms = normalize(query).split(/\s+/).filter(Boolean);
       const searching = terms.length > 0;
       let matches = 0;
+      let procedureMatches = 0;
 
-      for (const { section, nav, entries } of groups.values()) {
+      for (const [id, { section, nav, entries }] of groups) {
         let groupMatches = 0;
         for (const { row, searchText } of entries) {
           const match = terms.every(term => searchText.includes(term));
           row.hidden = !match;
           groupMatches += Number(match);
         }
-        section.hidden = groupMatches === 0;
-        nav.hidden = section.hidden;
-        matches += groupMatches;
+        if (id === "procedures") {
+          procedureMatches = groupMatches;
+        } else {
+          section.hidden = groupMatches === 0;
+          nav.hidden = section.hidden;
+          matches += groupMatches;
+        }
       }
 
       quickLinks.hidden = searching || !quickLinks.childElementCount;
       procedureDirectory.hidden = searching;
+      procedureOverview.hidden = !groups.get("procedures").entries.length;
+      const procedureContainer = searching ? procedureResults : procedureOverview;
+      if (procedureLinks.parentElement !== procedureContainer) procedureContainer.append(procedureLinks);
+      procedureLinks.hidden = procedureMatches === 0;
+      procedureEmpty.hidden = procedureMatches > 0 || !linkStatus.hidden;
       procedureNav.href = searching ? "#procedure-zoekresultaten" : "#procedures";
       procedureSearch.hidden = !searching;
       searchStatus.hidden = !searching || !linkStatus.hidden;
 
       if (searching) {
-        searchStatus.textContent = matches === 1 ? "1 tool of link op 208Tools" : matches + " tools of links op 208Tools";
+        const procedureCount = procedureMatches === 1 ? "1 procedurelink" : procedureMatches + " procedurelinks";
+        const toolCount = matches === 1 ? "1 tool of link" : matches + " tools of links";
+        searchStatus.textContent = procedureCount + " · " + toolCount;
         const searchParams = new URLSearchParams(new FormData(searchForm));
         searchParams.set("q", query);
         const oneDriveSearch = new URL(searchForm.action);
@@ -375,9 +400,10 @@
       }
     });
     searchForm.addEventListener("submit", event => {
+      event.preventDefault();
       searchInput.value = searchInput.value.trim();
-      if (!searchInput.value) event.preventDefault();
       updateSearch();
+      if (!searchStatus.hidden) searchStatus.focus();
     });
     window.addEventListener("pageshow", updateSearch);
     updateSearch();

@@ -1,5 +1,357 @@
 [
   {
+    "group": "procedures",
+    "label": "Afstorten – procedure",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache%2FAfstorting%2FStorting%20Procedure%20NL.pdf&parent=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache%2FAfstorting",
+    "keywords": "afstorten afstorting afstortingen geld storten cash storten stortingsborderel loomis kassa",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Afstorten – logboek",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache%2FAfstorting%2FLogboek%20Afstortingen.pdf&parent=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache%2FAfstorting",
+    "keywords": "afstorten afstorting afstortingen geld storten cash registratie loomis kassa",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "MyLoomis – handleiding",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache%2FAfstorting%2FHandleiding%20MyLoomis%20NL.pptx&parent=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache%2FAfstorting",
+    "keywords": "afstorten afstorting afstortingen loomis my loomis geld storten cash kassa",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Afwezigheid en ziekte",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FAbsente%C3%AFsme",
+    "keywords": "ziek ziekmelding ziektebrief afwezig attest absenteisme",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Auditprocedures",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Faudit",
+    "keywords": "audits flash scan controle checklist",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "B2B-verkoop",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fb2b",
+    "keywords": "zakelijke klanten bedrijven onderneming professionele verkoop offerte",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Beeple",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fbeeple",
+    "keywords": "uren rooster shift planning uurrooster personeelsplanning",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Bruikleen",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fbruikleen",
+    "keywords": "leen toestel leentoestel ontlenen uitleen",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Click & Collect",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fc%26c",
+    "keywords": "c&c click and collect afhalen afhaling reservatie reservering bestelling",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Smartphone-demo’s",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fdemo%20smartphone",
+    "keywords": "demo smartphone gsm telefoon demonstratie",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Economaat en bestellen",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Feconomaat",
+    "keywords": "moonen smartbuy winkelbenodigdheden bestellen kantoor",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "EHBO en eerste hulp",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FEHBO",
+    "keywords": "verbanddoos eerste hulp noodgeval verwonding letsel",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Evacuatie en brandalarm",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fevacuatie%20instructies",
+    "keywords": "evacuatie evacueren nooduitgang rookontwikkeling brandalarm brandweer branddetectie verzamelplaats",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Vanden Borre Life",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Ffaq%20life",
+    "keywords": "life avv abonnement service verzekering faq",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Flyers en voorwaarden",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FFlyers%26%20AVV",
+    "keywords": "folders flyers avv voorwaarden affiches promomateriaal",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Gasprocedure",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fgas%20procedure",
+    "keywords": "gasgeur gaslek gaskookplaat gasinstallatie",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Voorraad en stockverloop",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Finfo%20cache%20stockverloop",
+    "keywords": "stock voorraad inventaris voorraadverloop cache",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Inventaris",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Finventaris",
+    "keywords": "inventariseren voorraadtelling stocktelling voorraad tellen",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Kassaprocedures",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkassa%20en%20cache",
+    "keywords": "kassa cash btw terugbetaling factuur wisselgeld kleingeld vals geld waardebon cadeaubon",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Werkkledij",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkledij",
+    "keywords": "uniform kleding werkhemden hemd bedrijfskledij",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Kortingen",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkortingen",
+    "keywords": "korting prijskorting prijsactie promotie actie",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Kostennota’s",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fkostennota",
+    "keywords": "kosten onkosten declaratie onkostennota",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Levering aan klanten",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FLevering",
+    "keywords": "bezorging leveren levering leveringstermijn",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "LMM",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Flmm",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "LoopOS en inruil",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Floop",
+    "keywords": "loop os northladder overname inruilen trade in",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Merchandising",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FMerchandising",
+    "keywords": "expo etalage winkelpresentatie rayon demo schappen",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Mercure",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fmercure",
+    "keywords": "targets omzet score doelstellingen",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Ongevallen",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fongevallen",
+    "keywords": "ongeval arbeidsongeval melding letsel",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Onthaal nieuwe collega’s",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fonthaal%20nieuwe%20collega",
+    "keywords": "inwerken onboarding nieuw personeel medewerker onthaal",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Orange en bewindvoering",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Forange%20bewindvoerder",
+    "keywords": "orange bewindvoerder bewind telecom abonnement",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Planning en verlof",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FPlanning",
+    "keywords": "vakantie vakantieplanning verlof uurrooster planning werkrooster",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Proximus en Orange",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fproximus-orange",
+    "keywords": "telecom gsm operator abonnementen mobiele telefonie",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Goederenontvangst en DACEM",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Freceptie%20goederen%2Bdacem",
+    "keywords": "receptie ontvangst goederen inbound dacem levering stock",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Retour internetbestellingen",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fretour%20internet",
+    "keywords": "retour ruil retourneren webshop online bestelling herroeping",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "SIP-procedures",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fsip",
+    "keywords": "sip portaal kassasysteem verkoop",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "SODA",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fsoda",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Solliciteren",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FSollicitatie",
+    "keywords": "sollicitatie vacature aanwerving kandidaat",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Spaceshop",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fspaceshop",
+    "keywords": "onderdelen wisselstukken reservedelen spare parts aanvragen",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Startergids",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fstartergids",
+    "keywords": "nieuwe collega inwerken werknemers onboarding",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Telesales",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Ftelesales",
+    "keywords": "telefonische verkoop telefoon bestelling telesales",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "TQ-procedures",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Ftq",
+    "keywords": "tweede keuze outlet aanvraag demo",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Veiligheidsprocedures",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fveiligheid",
+    "keywords": "veiligheid beveiligen preventie incident risico",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Solden voorbereiden",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2Fvoorbereiding%20solden",
+    "keywords": "solden uitverkoop prijskaartjes acties promotie voorbereiding",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "procedures",
+    "label": "Wie is wie",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures%2FWho%20is%20who",
+    "keywords": "contactpersonen team aanspreekpunt collega contact",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
     "group": "verkoop",
     "label": "Abo Tool",
     "href": "telecom-vergelijker.html",
