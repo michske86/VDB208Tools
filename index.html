@@ -97,6 +97,13 @@
     .procedure-search p { margin: .25rem 0 .65rem; font-size: .9rem; }
     .procedure-search a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
     .procedure-search a:hover { background: var(--deep-red); }
+    .procedure-results { margin: .55rem 0 .75rem; }
+    .procedure-results button { min-height: 2.65rem; padding: .45rem .75rem; border: 1px solid var(--red); border-radius: .36rem; background: var(--white); color: var(--red); }
+    .procedure-results ul { display: grid; gap: .4rem; margin: .55rem 0; padding: 0; list-style: none; }
+    .procedure-results li { display: grid; justify-items: start; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--white); overflow-wrap: anywhere; }
+    .procedure-results li a { min-height: 0; padding: .2rem 0; color: var(--ink); background: transparent; }
+    .procedure-results li a:hover { color: var(--red); background: transparent; text-decoration: underline; }
+    .procedure-results li small { color: var(--muted); }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
     .quick a.form-trigger::after, .directory-list a.form-trigger::after { content: "+"; }
     .form-dialog {
@@ -183,6 +190,11 @@
         <section id="procedure-zoekresultaten" class="procedure-search" aria-labelledby="procedure-zoekkop" hidden>
           <h2 id="procedure-zoekkop">Procedures</h2>
           <p>OneDrive zoekt in de documenttekst van de gedeelde map. Open de resultaten met je FNAC-account.</p>
+          <div class="procedure-results" id="procedure-resultaten" hidden>
+            <p id="procedure-resultaatstatus" role="status"></p>
+            <button type="button" id="procedure-aanmelden" hidden>Verbind met Microsoft 365</button>
+            <ul id="procedure-documenten"></ul>
+          </div>
           <a id="procedure-zoeklink" target="_blank" rel="noopener">Bekijk procedureresultaten in OneDrive <span aria-hidden="true">↗</span></a>
         </section>
 
@@ -382,6 +394,10 @@
     window.addEventListener("pageshow", updateSearch);
     updateSearch();
     loadLinks();
+  </script>
+  <script type="module">
+    import { connectProcedureSearch } from "./procedure-search.js";
+    connectProcedureSearch(document.querySelector(".search"));
   </script>
 </body>
 </html>
