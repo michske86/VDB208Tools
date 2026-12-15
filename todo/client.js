@@ -8,7 +8,7 @@ const completed = panel.querySelector("#todo-completed");
 const cancel = panel.querySelector("#todo-cancel-edit");
 const save = panel.querySelector("#todo-save");
 const refresh = panel.querySelector("#todo-refresh");
-const logOut = panel.querySelector("#todo-lock");
+const editButtonTemplate = panel.querySelector("#todo-edit-button");
 const assigneeFilter = panel.querySelector("#todo-assignee");
 const openCount = panel.querySelector("#todo-open-count");
 const add = panel.querySelector("#todo-add");
@@ -38,7 +38,7 @@ function setSession(next) {
   }
 }
 
-function showAccess(message, focus = false) {
+function showAccess(message) {
   setSession(null);
   tasks = [];
   list.replaceChildren();
@@ -48,7 +48,6 @@ function showAccess(message, focus = false) {
   board.hidden = true;
   status.textContent = message;
   openCount.hidden = true;
-  if (focus) gate.elements.code.focus();
 }
 
 async function api(path, options = {}) {
@@ -122,9 +121,7 @@ function render() {
       description.append(owner);
     }
     entry.append(toggle, description);
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Bewerk";
+    const editButton = editButtonTemplate.content.firstElementChild.cloneNode(true);
     editButton.setAttribute("aria-label", "Bewerk: " + task.title);
     editButton.addEventListener("click", () => edit(task));
     toggle.addEventListener("change", async () => {
@@ -144,7 +141,7 @@ async function loadTasks() {
 
 function setBusy(value) {
   busy = value;
-  for (const button of [save, cancel, refresh, logOut, add]) button.disabled = value;
+  for (const button of [save, cancel, refresh, add]) button.disabled = value;
   for (const control of taskForm.querySelectorAll("input")) control.readOnly = value;
   list.inert = value;
 }
@@ -252,7 +249,6 @@ add.addEventListener("click", () => {
 });
 cancel.addEventListener("click", () => { resetEditor(); add.focus(); });
 refresh.addEventListener("click", reload);
-logOut.addEventListener("click", () => showAccess("Takenlijst vergrendeld.", true));
 completed.addEventListener("change", render);
 assigneeFilter.addEventListener("change", render);
 document.addEventListener("click", event => {

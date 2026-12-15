@@ -184,7 +184,7 @@
       .brand-product { padding-left: 0; border-left: 0; line-height: 1.1; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=2">
+  <link rel="stylesheet" href="todo/todo.css?v=3">
 </head>
 <body>
   <a class="skip" href="#zoeken">Naar zoeken</a>
@@ -281,9 +281,14 @@
         <div id="dumpingbox-banner" class="dumpingbox-banner" hidden></div>
         <details class="todo-panel" id="diestroyers-todo" data-api="https://diestroyers-208-todo.michske86.workers.dev">
           <summary class="todo-heading">
-            <span>Diestroyers To Do</span>
+            <span>To Do lijst</span>
             <span id="todo-open-count" class="todo-open-count" hidden></span>
           </summary>
+          <button type="button" class="todo-icon-button todo-refresh" id="todo-refresh" aria-label="Takenlijst vernieuwen" title="Takenlijst vernieuwen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2 6.5M20 5v6h-6"/>
+            </svg>
+          </button>
           <div class="todo-body">
             <form class="todo-form" id="todo-access" hidden>
               <label>Teamcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
@@ -293,7 +298,11 @@
             <div id="todo-board" hidden>
               <div class="todo-toolbar">
                 <label class="todo-filter"><span class="visually-hidden">Toegewezen aan</span><select id="todo-assignee"></select></label>
-                <button type="button" class="todo-primary" id="todo-add">Taak toevoegen</button>
+                <button type="button" class="todo-primary todo-icon-button" id="todo-add" aria-label="Taak toevoegen" title="Taak toevoegen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
               </div>
               <form class="todo-form todo-editor" id="todo-form" hidden>
                 <label>Taak<input name="title" maxlength="180" required></label>
@@ -306,9 +315,14 @@
               <ul class="todo-list" id="todo-tasks"></ul>
               <div class="todo-options">
                 <label><input id="todo-completed" type="checkbox"> Afgewerkt tonen</label>
-                <button type="button" id="todo-refresh">Vernieuw</button>
-                <button type="button" id="todo-lock">Vergrendel</button>
               </div>
+              <template id="todo-edit-button">
+                <button type="button" class="todo-icon-button todo-edit" title="Taak bewerken">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4 20 1-5L16 4a2.1 2.1 0 0 1 3 3L8 18l-4 2zM14 6l3 3"/>
+                  </svg>
+                </button>
+              </template>
             </div>
           </div>
         </details>
@@ -330,7 +344,7 @@
     <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
   </dialog>
 
-  <script type="module" src="todo/client.js?v=2"></script>
+  <script type="module" src="todo/client.js?v=3"></script>
 
 
   <script>
