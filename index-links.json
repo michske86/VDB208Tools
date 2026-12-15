@@ -622,5 +622,13 @@
     "keywords": "spel game januari",
     "newTab": false,
     "focus": false
+  },
+  {
+    "group": "management",
+    "label": "Managementbox Meldingen",
+    "href": "/meldingen/",
+    "keywords": "",
+    "newTab": true,
+    "focus": false
   }
 ]
