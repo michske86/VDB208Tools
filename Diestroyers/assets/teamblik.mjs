@@ -1,7 +1,6 @@
 const control = document.querySelector("#teamblik-knop");
 const panel = document.querySelector("#teamblik-paneel");
 const rows = document.querySelector("#teamblik-resultaten");
-const columns = document.querySelector("#teamblik-kolommen");
 const status = document.querySelector("#teamblik-status");
 const updated = document.querySelector("#teamblik-update");
 const updateLine = updated.parentElement;
@@ -173,7 +172,12 @@ function revenueRow({ total, change }) {
   row.className = "teamblik-revenue";
   row.dataset.tone = change > 0 ? "good" : change < 0 ? "behind" : "unknown";
   const term = document.createElement("dt");
-  term.textContent = "OMZET MTD";
+  const label = document.createElement("span");
+  label.textContent = "OMZET ";
+  const period = document.createElement("small");
+  period.textContent = "MTD";
+  label.append(period);
+  term.append(label);
   const value = document.createElement("dd");
   const actual = document.createElement("strong");
   actual.textContent = total === null ? "—" : euros.format(total);
@@ -230,7 +234,6 @@ function draw({ values, revenue, stamp }) {
     rows.append(row);
   }
   status.hidden = true;
-  columns.hidden = false;
   rows.hidden = false;
   updateLine.hidden = false;
   if (stamp) updated.dateTime = stamp.datetime;
@@ -254,7 +257,6 @@ async function open(event) {
   const touch = event.pointerType === "touch" || event.pointerType === "pen" ||
     (!event.pointerType && event.detail > 0 && (pointer === "touch" || pointer === "pen" || matchMedia("(hover: none)").matches));
   control.setAttribute("aria-expanded", "true");
-  columns.hidden = true;
   rows.hidden = true;
   updateLine.hidden = true;
   status.hidden = false;
