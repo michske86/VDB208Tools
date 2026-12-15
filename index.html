@@ -76,7 +76,6 @@
     .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
     .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
     .quick a { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.75rem; padding: .45rem 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--white); color: var(--ink); font-weight: 700; text-decoration: none; font-size: .93rem; }
-    .quick a:last-child { color: var(--red); }
     .quick a:hover { border-color: var(--red); background: var(--soft-red); }
     .quick a::after, .directory-list a::after, .procedure-link::after { content: "↗"; color: var(--red); font-size: .9rem; }
 
@@ -89,7 +88,7 @@
     .group { border: 1px solid var(--line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group h2 { margin: 0; padding: .5rem .85rem; border-left: .3rem solid var(--red); border-radius: .6rem .6rem 0 0; background: var(--ink); color: var(--white); font: 700 1.5rem/1.15 var(--headline); letter-spacing: .025em; }
     .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
-    .directory-list a, .procedure-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
+    .directory-list a, .procedure-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: .34rem; background: var(--white); font-weight: 650; text-decoration: none; }
     .directory-list a:hover, .procedure-link:hover { border-color: var(--red); background: var(--soft-red); }
     .procedure-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; padding: .65rem; }
     .procedure-content p { margin: 0 .15rem; color: var(--muted); font-size: .9rem; }
@@ -99,6 +98,7 @@
     .procedure-search a { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.65rem; padding: .45rem .75rem; border-radius: .36rem; background: var(--red); color: white; text-decoration: none; font-weight: 700; }
     .procedure-search a:hover { background: var(--deep-red); }
     .search-status { margin: 0; color: var(--muted); font-size: .92rem; }
+    footer a { margin-left: .75rem; }
     footer { margin-block: 1.6rem; padding-block: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
     @media (max-width: 720px) {
@@ -144,12 +144,7 @@
       </form>
       <p class="search-help" id="zoek-uitleg">Tools en links verschijnen hier. Met Enter of de zoekknop doorzoek je ook de documenttekst in OneDrive.</p>
 
-      <nav class="quick" aria-label="Snelkoppelingen">
-        <a href="https://intranet.vandenborre.be/svshp/app/svshp.vdb?CALL=START&amp;LOCATION=shp_208" target="_blank" rel="noopener">SIP</a>
-        <a href="telecom-vergelijker.html">Abo Tool</a>
-        <a href="https://actielabel-lab.michske86.workers.dev/">Actie Etiketten</a>
-        <a href="https://forms.cloud.microsoft/e/26Vg91pfK9" target="_blank" rel="noopener">Laagste prijsgarantie</a>
-      </nav>
+      <nav class="quick" aria-label="Snelkoppelingen" hidden></nav>
     </div>
 
     <div class="directory">
@@ -164,7 +159,9 @@
       </nav>
 
       <div class="catalogue">
+        <p id="linkstatus" class="search-status" role="status" hidden>Links laden…</p>
         <p id="zoekstatus" class="search-status" role="status" hidden></p>
+        <noscript><p>Schakel JavaScript in voor de linkrubrieken. <a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx">Open SharePoint</a>.</p></noscript>
         <section id="procedure-zoekresultaten" class="procedure-search" aria-labelledby="procedure-zoekkop" hidden>
           <h2 id="procedure-zoekkop">Procedures</h2>
           <p>OneDrive zoekt in de documenttekst van de gedeelde map. Open de resultaten met je FNAC-account.</p>
@@ -181,102 +178,101 @@
 
         <section class="group" id="verkoop" aria-labelledby="verkoop-kop">
           <h2 id="verkoop-kop">Verkoop &amp; services</h2>
-          <ul class="directory-list">
-            <li data-keywords="telecom abonnement abo gsm vergelijken"><a href="telecom-vergelijker.html">Abo Tool</a></li>
-            <li data-keywords="verzekering garantie onderhoud"><a href="Vandenborre-Life-Tool.html">Vanden Borre Life Tool</a></li>
-            <li data-keywords="actiekaartjes print promotie prijskaartje labels"><a href="https://actielabel-lab.michske86.workers.dev/">Actie Etiketten</a></li>
-            <li data-keywords="laagste prijs garantie qr formulier lpg"><a href="https://forms.cloud.microsoft/e/26Vg91pfK9" target="_blank" rel="noopener">Laagste prijsgarantie</a></li>
-            <li><a href="https://www.vandenborre.be/actievoorwaarden" target="_blank" rel="noopener">Vanden Borre Cashbacks</a></li>
-            <li data-keywords="verzekering registreren ingeven"><a href="https://aptosepa.com/aptosepa8/user/login" target="_blank" rel="noopener">Insurance invoeren</a></li>
-            <li data-keywords="verzekering handtekening"><a href="https://aptosepa.com/aptosepa8/cust/digitalsign/VDBsign.action" target="_blank" rel="noopener">Insurance tekenen</a></li>
-            <li data-keywords="telecom gsm"><a href="https://www.proximus.be/login/en/?ru=https://www.proximus.be/PPT/PUB/pws_intranet/index.jsp?language%3Dnl" target="_blank" rel="noopener">Proximus</a></li>
-            <li data-keywords="telecom gsm"><a href="https://obe.my.site.com/" target="_blank" rel="noopener">Orange</a></li>
-            <li data-keywords="onderdelen vervanging"><a href="https://www.sparepartservice.nl/vandenborre/nl/" target="_blank" rel="noopener">Spaceshop</a></li>
-            <li data-keywords="financiering krediet"><a href="https://services.buyway.be/retailsolution/" target="_blank" rel="noopener">Buyway</a></li>
-          </ul>
+          <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="kassa" aria-labelledby="kassa-kop">
           <h2 id="kassa-kop">Kassa</h2>
-          <ul class="directory-list">
-            <li data-keywords="afstorten geld storten cash formulier"><a href="https://intranet.vandenborre.be/Tools/stortingsborderel_digitaal.html" target="_blank" rel="noopener">Stortingsborderel</a></li>
-            <li data-keywords="afstorten geld storten cash"><a href="https://myloomis.loomis.be/login" target="_blank" rel="noopener">Loomis Afstortingen</a></li>
-            <li data-keywords="tax free btw"><a href="https://ic2.globalblue.com/login" target="_blank" rel="noopener">Global Blue</a></li>
-            <li data-keywords="trade-in overname inruil"><a href="https://retail.northladder.com/" target="_blank" rel="noopener">Northladder</a></li>
-            <li data-keywords="trade-in overname inruil loop os"><a href="https://hubvdb.asset.loop-os.com/" target="_blank" rel="noopener">LoopOS</a></li>
-            <li data-keywords="kortingsbon energie"><a href="https://mijn.fluvius.be/diensten/kortingsbonovereenkomst/b9049f36dee11eefa2bf00a7759c8a7c" target="_blank" rel="noopener">Fluvius</a></li>
-          </ul>
+          <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="winkelwerking" aria-labelledby="winkel-kop">
           <h2 id="winkel-kop">Winkelwerking</h2>
-          <ul class="directory-list">
-            <li data-keywords="taken to do todo merchandising bibliotheek marketingmateriaal gdrive smartphone demos"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Taken &amp; merchandising op SharePoint</a></li>
-            <li data-keywords="audit week 1 week 2 week 3 flashscan formulieren"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Audits &amp; Flash Scan op SharePoint</a></li>
-            <li data-keywords="energie label eprel"><a href="https://eprel.ec.europa.eu/screen/home" target="_blank" rel="noopener">Ecolabels</a></li>
-            <li><a href="https://progenda.be/users/sign_in" target="_blank" rel="noopener">Progenda</a></li>
-          </ul>
+          <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="management" aria-labelledby="management-kop">
           <h2 id="management-kop">Planning &amp; management</h2>
-          <ul class="directory-list">
-            <li data-keywords="verlof vakantie 2027"><a href="diestroyers-verlofplanner-2027/index.html">Verlofplanning 2027</a></li>
-            <li data-keywords="personeelsplanning shift rooster"><a href="https://fnacvandenborre.beejobs.be/" target="_blank" rel="noopener">Beeple</a></li>
-            <li data-keywords="bestellen economaat moonen"><a href="https://smartbuy.sso.fnacdarty.com/" target="_blank" rel="noopener">SmartBuy</a></li>
-            <li><a href="https://fnacvandenborre-prod.planoncloud.com/" target="_blank" rel="noopener">PlanOn</a></li>
-            <li data-keywords="onderdelen garantie"><a href="https://www.sparepartservice.nl/vdb-garantie/nl/" target="_blank" rel="noopener">Specialshop</a></li>
-            <li data-keywords="klantbeleving enquête"><a href="https://fnacdartygroupe.qualtrics.com/" target="_blank" rel="noopener">Qualtrics NPS</a></li>
-            <li><a href="https://etp-online.nl/vandenborre/nl-nl/" target="_blank" rel="noopener">Hemden bestellen</a></li>
-            <li data-keywords="overuren diest regio mgr ass rapport opvolging nieuwe medewerkers mw werkgroep life formulier"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Interne managementlinks op SharePoint</a></li>
-          </ul>
+          <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="portaal" aria-labelledby="portaal-kop">
           <h2 id="portaal-kop">Portaal &amp; support</h2>
-          <ul class="directory-list">
-            <li><a href="https://intranet.vandenborre.be/svshp/app/svshp.vdb?CALL=START&amp;LOCATION=shp_208" target="_blank" rel="noopener">SIP</a></li>
-            <li data-keywords="intranet"><a href="https://intranet.vandenborre.be/" target="_blank" rel="noopener">Portaal</a></li>
-            <li><a href="https://www.vandenborre.be/" target="_blank" rel="noopener">Vanden Borre</a></li>
-            <li><a href="https://www.vandenborre.be/tqshop" target="_blank" rel="noopener">Vanden Borre Outlet</a></li>
-            <li data-keywords="opleiding training leren"><a href="https://weelearn.fnacvandenborre.be/accueil/login.aspx" target="_blank" rel="noopener">WeeLearn</a></li>
-            <li data-keywords="helpdesk it storing ticket"><a href="https://fnacvandenborre.topdesk.net/tas/public/ssp/" target="_blank" rel="noopener">Topdesk IT Support</a></li>
-          </ul>
+          <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="team" aria-labelledby="team-kop">
           <h2 id="team-kop">Team &amp; incentives</h2>
-          <ul class="directory-list">
-            <li data-keywords="dagstart dashboard tv score mercure big 7"><a href="Diestroyers/home.html">Diestroyers Dashboard</a></li>
-            <li data-keywords="tommy logboek formulier"><a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx" target="_blank" rel="noopener">Tommy’s Logboek op SharePoint</a></li>
-            <li data-keywords="spel game januari"><a href="Expeditie-Retrovolt/">Expeditie Retrovolt</a></li>
-          </ul>
+          <ul class="directory-list"></ul>
         </section>
       </div>
     </div>
-    <footer>Diestroyers · Vanden Borre Diest</footer>
+    <footer>Diestroyers · Vanden Borre Diest <a href="Diestroyers/admin.html?sectie=index-links">Links beheren</a></footer>
   </main>
 
   <script>
     const searchForm = document.querySelector(".search");
     const searchInput = document.querySelector("#zoeken");
     const quickLinks = document.querySelector(".quick");
+    const linkStatus = document.querySelector("#linkstatus");
     const searchStatus = document.querySelector("#zoekstatus");
     const procedureSearch = document.querySelector("#procedure-zoekresultaten");
     const procedureSearchLink = document.querySelector("#procedure-zoeklink");
     const procedureDirectory = document.querySelector("#procedures");
     const procedureNav = document.querySelector('.sections a[href="#procedures"]');
-    const groups = Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => {
-      const title = section.querySelector("h2").textContent;
-      return {
+    const groups = new Map(Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => [
+      section.id,
+      {
         section,
+        title: section.querySelector("h2").textContent,
+        list: section.querySelector(".directory-list"),
         nav: document.querySelector('.sections a[href="#' + section.id + '"]'),
-        entries: Array.from(section.querySelectorAll("li"), row => ({
-          row,
-          searchText: normalize(row.textContent + " " + (row.dataset.keywords || "") + " " + title)
-        }))
-      };
-    });
+        entries: []
+      }
+    ]));
+
+    function createLink(link, href) {
+      const anchor = document.createElement("a");
+      anchor.textContent = link.label;
+      anchor.href = href;
+      if (link.newTab) {
+        anchor.target = "_blank";
+        anchor.rel = "noopener";
+      }
+      return anchor;
+    }
+
+    async function loadLinks() {
+      linkStatus.hidden = false;
+      try {
+        const response = await fetch("index-links.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error("Links niet beschikbaar");
+        const links = await response.json();
+        const shortcuts = [];
+        for (const link of links) {
+          const group = groups.get(link.group);
+          if (!group || !link.label || !link.href) continue;
+          let url;
+          try {
+            url = new URL(link.href, location.href);
+          } catch {
+            continue;
+          }
+          if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
+          const row = document.createElement("li");
+          row.append(createLink(link, url.href));
+          group.list.append(row);
+          group.entries.push({ row, searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title) });
+          if (link.shortcut > 0) shortcuts.push({ link, href: url.href });
+        }
+        shortcuts.sort((a, b) => a.link.shortcut - b.link.shortcut);
+        quickLinks.replaceChildren(...shortcuts.map(({ link, href }) => createLink(link, href)));
+        linkStatus.hidden = true;
+        updateSearch();
+      } catch {
+        linkStatus.textContent = "De snelkoppelingen konden niet laden. Gebruik voorlopig de SharePoint-link bovenaan.";
+      }
+    }
 
     function normalize(value) {
       return value.toLocaleLowerCase("nl-BE").normalize("NFD").replace(/\p{M}/gu, "");
@@ -288,7 +284,7 @@
       const searching = terms.length > 0;
       let matches = 0;
 
-      for (const { section, nav, entries } of groups) {
+      for (const { section, nav, entries } of groups.values()) {
         let groupMatches = 0;
         for (const { row, searchText } of entries) {
           const match = terms.every(term => searchText.includes(term));
@@ -300,11 +296,11 @@
         matches += groupMatches;
       }
 
-      quickLinks.hidden = searching;
+      quickLinks.hidden = searching || !quickLinks.childElementCount;
       procedureDirectory.hidden = searching;
       procedureNav.href = searching ? "#procedure-zoekresultaten" : "#procedures";
       procedureSearch.hidden = !searching;
-      searchStatus.hidden = !searching;
+      searchStatus.hidden = !searching || !linkStatus.hidden;
 
       if (searching) {
         searchStatus.textContent = matches === 1 ? "1 tool of link op 208Tools" : matches + " tools of links op 208Tools";
@@ -331,6 +327,7 @@
     });
     window.addEventListener("pageshow", updateSearch);
     updateSearch();
+    loadLinks();
   </script>
 </body>
 </html>

@@ -1,0 +1,322 @@
+[
+  {
+    "group": "verkoop",
+    "label": "Abo Tool",
+    "href": "telecom-vergelijker.html",
+    "keywords": "telecom abonnement abo gsm vergelijken",
+    "newTab": false,
+    "shortcut": 2
+  },
+  {
+    "group": "verkoop",
+    "label": "Vanden Borre Life Tool",
+    "href": "Vandenborre-Life-Tool.html",
+    "keywords": "verzekering garantie onderhoud",
+    "newTab": false,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Actie Etiketten",
+    "href": "https://actielabel-lab.michske86.workers.dev/",
+    "keywords": "actiekaartjes print promotie prijskaartje labels",
+    "newTab": false,
+    "shortcut": 3
+  },
+  {
+    "group": "verkoop",
+    "label": "Laagste prijsgarantie",
+    "href": "https://forms.cloud.microsoft/e/26Vg91pfK9",
+    "keywords": "laagste prijs garantie qr formulier lpg",
+    "newTab": true,
+    "shortcut": 4
+  },
+  {
+    "group": "verkoop",
+    "label": "Vanden Borre Cashbacks",
+    "href": "https://www.vandenborre.be/actievoorwaarden",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Insurance invoeren",
+    "href": "https://aptosepa.com/aptosepa8/user/login",
+    "keywords": "verzekering registreren ingeven",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Insurance tekenen",
+    "href": "https://aptosepa.com/aptosepa8/cust/digitalsign/VDBsign.action",
+    "keywords": "verzekering handtekening",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Proximus",
+    "href": "https://www.proximus.be/login/en/?ru=https://www.proximus.be/PPT/PUB/pws_intranet/index.jsp?language%3Dnl",
+    "keywords": "telecom gsm",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Orange",
+    "href": "https://obe.my.site.com/",
+    "keywords": "telecom gsm",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Spaceshop",
+    "href": "https://www.sparepartservice.nl/vandenborre/nl/",
+    "keywords": "onderdelen vervanging",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "verkoop",
+    "label": "Buyway",
+    "href": "https://services.buyway.be/retailsolution/",
+    "keywords": "financiering krediet",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "kassa",
+    "label": "Stortingsborderel",
+    "href": "https://intranet.vandenborre.be/Tools/stortingsborderel_digitaal.html",
+    "keywords": "afstorten geld storten cash formulier",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "kassa",
+    "label": "Loomis Afstortingen",
+    "href": "https://myloomis.loomis.be/login",
+    "keywords": "afstorten geld storten cash",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "kassa",
+    "label": "Global Blue",
+    "href": "https://ic2.globalblue.com/login",
+    "keywords": "tax free btw",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "kassa",
+    "label": "Northladder",
+    "href": "https://retail.northladder.com/",
+    "keywords": "trade-in overname inruil",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "kassa",
+    "label": "LoopOS",
+    "href": "https://hubvdb.asset.loop-os.com/",
+    "keywords": "trade-in overname inruil loop os",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "kassa",
+    "label": "Fluvius",
+    "href": "https://mijn.fluvius.be/diensten/kortingsbonovereenkomst/b9049f36dee11eefa2bf00a7759c8a7c",
+    "keywords": "kortingsbon energie",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Diestroyers To Do",
+    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/Lists/Diestroyers%20To%20Do/AllItems.aspx",
+    "keywords": "taken takenlijst to do todo actiepunten lijst opvolging",
+    "newTab": true,
+    "shortcut": 5
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Merchandisingbibliotheek op SharePoint",
+    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
+    "keywords": "merchandising bibliotheek marketingmateriaal gdrive smartphone demos",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Audits & Flash Scan op SharePoint",
+    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
+    "keywords": "audit week 1 week 2 week 3 flashscan formulieren",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Ecolabels",
+    "href": "https://eprel.ec.europa.eu/screen/home",
+    "keywords": "energie label eprel",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Progenda",
+    "href": "https://progenda.be/users/sign_in",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "Management Dumpingbox",
+    "href": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=AW5z7n-YqkahRHmBLxnfVvpjZKVbxu5OkyYZzq30xJtUOFpBOTQyUjdDUlhENkJINTFFRVpTS0xHSC4u",
+    "keywords": "formulier melding communicatie feedback suggestie bericht doorgeven management dumpbox dumping box",
+    "newTab": true,
+    "shortcut": 6
+  },
+  {
+    "group": "management",
+    "label": "Verlofplanning 2027",
+    "href": "diestroyers-verlofplanner-2027/index.html",
+    "keywords": "verlof vakantie 2027",
+    "newTab": false,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "Beeple",
+    "href": "https://fnacvandenborre.beejobs.be/",
+    "keywords": "personeelsplanning shift rooster",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "SmartBuy",
+    "href": "https://smartbuy.sso.fnacdarty.com/",
+    "keywords": "bestellen economaat moonen",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "PlanOn",
+    "href": "https://fnacvandenborre-prod.planoncloud.com/",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "Specialshop",
+    "href": "https://www.sparepartservice.nl/vdb-garantie/nl/",
+    "keywords": "onderdelen garantie",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "Qualtrics NPS",
+    "href": "https://fnacdartygroupe.qualtrics.com/",
+    "keywords": "klantbeleving enquête",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "Hemden bestellen",
+    "href": "https://etp-online.nl/vandenborre/nl-nl/",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "management",
+    "label": "Interne managementlinks op SharePoint",
+    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
+    "keywords": "overuren diest regio mgr ass rapport opvolging nieuwe medewerkers mw werkgroep life formulier",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "portaal",
+    "label": "SIP",
+    "href": "https://intranet.vandenborre.be/svshp/app/svshp.vdb?CALL=START&LOCATION=shp_208",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 1
+  },
+  {
+    "group": "portaal",
+    "label": "Portaal",
+    "href": "https://intranet.vandenborre.be/",
+    "keywords": "intranet",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "portaal",
+    "label": "Vanden Borre",
+    "href": "https://www.vandenborre.be/",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "portaal",
+    "label": "Vanden Borre Outlet",
+    "href": "https://www.vandenborre.be/tqshop",
+    "keywords": "",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "portaal",
+    "label": "WeeLearn",
+    "href": "https://weelearn.fnacvandenborre.be/accueil/login.aspx",
+    "keywords": "opleiding training leren",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "portaal",
+    "label": "Topdesk IT Support",
+    "href": "https://fnacvandenborre.topdesk.net/tas/public/ssp/",
+    "keywords": "helpdesk it storing ticket",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "team",
+    "label": "Diestroyers Dashboard",
+    "href": "Diestroyers/home.html",
+    "keywords": "dagstart dashboard tv score mercure big 7",
+    "newTab": false,
+    "shortcut": 0
+  },
+  {
+    "group": "team",
+    "label": "Tommy’s Logboek op SharePoint",
+    "href": "https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx",
+    "keywords": "tommy logboek formulier",
+    "newTab": true,
+    "shortcut": 0
+  },
+  {
+    "group": "team",
+    "label": "Expeditie Retrovolt",
+    "href": "Expeditie-Retrovolt/",
+    "keywords": "spel game januari",
+    "newTab": false,
+    "shortcut": 0
+  }
+]

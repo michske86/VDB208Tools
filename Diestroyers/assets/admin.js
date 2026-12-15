@@ -33,6 +33,7 @@
   const targetIdentity = new Set(["Periode","periode","EntiteitType","entiteitType","Naam","naam","ShopNr","shopNr"]);
   const sellerDrafts = new WeakSet();
   let carouselAdmin;
+  let indexLinksAdmin;
   let published = JSON.stringify(base);
   let publishedCorrections = base?.resultaatCorrecties || [];
   let sessionToken = "";
@@ -43,7 +44,14 @@
 
   function showEntry() {
     const app = $("adminApp"), dialog = $("adminEntry");
-    const unlock = () => { app.inert = false; if (dialog.open) dialog.close(); $("adminSection").focus(); if ($("adminSection").value === "carousel") carouselAdmin.show(); };
+    const unlock = () => {
+      app.inert = false;
+      if (dialog.open) dialog.close();
+      const section = $("adminSection");
+      section.focus();
+      if (section.value === "carousel") carouselAdmin.show();
+      if (section.value === "index-links") indexLinksAdmin.show();
+    };
     if (document.cookie.split(";").some(item=>item.trim()===adminCookie+"=1")) {
       unlock();
       return;
@@ -837,25 +845,33 @@
     state.archiefVersie=next.versie;
   }
   async function save(event) {
-    const buttons=[$("saveConfig"),$("saveData"),$("forgetGithubToken")];
+    const buttons=[$("saveConfig"),$("saveData"),$("forgetGithubToken"),$("indexLinksPublish")];
     if (buttons.some(button=>button.disabled)) return;
     const carousel=$("adminSection").value==="carousel";
-    const output=event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
+    const indexLinks=$("adminSection").value==="index-links";
+    const output=indexLinks?$("indexLinksSaveStatus"):event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
     if (carousel && !carouselAdmin.hasChanges()) { status(output,["Er zijn geen carrouselwijzigingen om op te slaan."],true); return; }
-    const errors=carousel?[]:validate();
+    const errors=indexLinks?indexLinksAdmin.validationErrors():carousel?[]:validate();
+    if (indexLinks && !errors.length && !indexLinksAdmin.hasChanges()) { status(output,["Er zijn geen linkwijzigingen om op te slaan."],true); return; }
     if (errors.length) { status(output,errors); return; }
     buttons.forEach(button=>{button.disabled=true;});
     $("targetEditor").inert=true;
     $("targetCopy").inert=true;
     if (carousel) carouselAdmin.lock(true);
+    if (indexLinks) indexLinksAdmin.lock(true);
     try {
       const storedToken=readToken();
       const {token,persistent}=storedToken?{token:storedToken}:await requestToken();
       if (!token) return;
       const tokenNotes=()=>!storedToken && !rememberToken(token,persistent)
         ? ["De browser kon de token alleen voor dit tabblad onthouden."] : [];
-      output.textContent="Configuratie wordt opgeslagen op GitHub…";
+      output.textContent=indexLinks?"208Tools-links opslaan op GitHub…":"Configuratie wordt opgeslagen op GitHub…";
       const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+      if (indexLinks) {
+        await indexLinksAdmin.save(headers);
+        status(output,["Links opgeslagen op GitHub. GitHub Pages publiceert de wijzigingen op 208Tools.",...tokenNotes()],true);
+        return;
+      }
       if (carousel) {
         await carouselAdmin.save(headers);
         status(output,["Carrousel opgeslagen op GitHub. De TV neemt dit over na publicatie.",...tokenNotes()],true);
@@ -893,6 +909,7 @@
       $("targetEditor").inert=false;
       $("targetCopy").inert=false;
       if (carousel) carouselAdmin.lock(false);
+      if (indexLinks) indexLinksAdmin.lock(false);
       buttons.forEach(button=>{button.disabled=false;});
     }
   }
@@ -1082,10 +1099,12 @@
     const current = $("adminSection").value;
     const editor=current==="targets" || current==="resultaten";
     const carousel=current==="carousel";
+    const indexLinks=current==="index-links";
     for (const panel of document.querySelectorAll(".admin-section")) panel.hidden=panel.id!==(editor?"targets":current);
-    $("saveConfig").hidden=editor || ["datakwaliteit","archief"].includes(current);
+    $("saveConfig").hidden=editor || indexLinks || ["datakwaliteit","archief"].includes(current);
     $("saveConfig").textContent=carousel?"Carrousel opslaan":"Wijzigingen opslaan";
-    $("downloadConfig").hidden=$("validateConfig").hidden=carousel;
+    $("downloadConfig").hidden=$("validateConfig").hidden=carousel || indexLinks;
+    $("adminPublishHint").hidden=indexLinks;
     $("adminPublishHint").textContent=carousel
       ? "Opslaan publiceert de bestanden en de afspeellijst samen op GitHub. Je hebt een GitHub-token met schrijfrechten nodig."
       : "Opslaan publiceert de configuratie op GitHub. Daarvoor heb je een GitHub-token met schrijfrechten nodig.";
@@ -1093,6 +1112,7 @@
     if (current==="datakwaliteit") renderQuality();
     if (current==="archief") renderArchive();
     if (carousel && !$("adminApp").inert) carouselAdmin.show();
+    if (indexLinks && !$("adminApp").inert) indexLinksAdmin.show();
     if (current==="tv-incentives") { updateShop(); showIncentives(); }
     if (current==="validatie") validate();
   }
@@ -1117,6 +1137,7 @@
       renderRecords("district",state.district.length-1);
     };
     carouselAdmin=window.createCarouselAdmin({escape,readToken,checkResponse,base64});
+    indexLinksAdmin=window.createIndexLinksAdmin({checkResponse,base64});
     $("addTvIncentive").onclick=addIncentive;
     const date=new Date();
     const latest=(window.DIESTROYERS_RESULTATEN || [])
@@ -1142,6 +1163,7 @@
     $("copyPreviousYear").onclick=()=>copyTargets(true);
     $("copyJanuaryTargets").onclick=()=>copyTargets(false);
     $("saveConfig").onclick=save;
+    $("indexLinksPublish").onclick=save;
     $("forgetGithubToken").onclick=()=>{
       const cleared=forgetToken();
       status($("saveStatus"),[cleared?"GitHub-token gewist op dit toestel.":"De browser kon de opgeslagen token niet volledig wissen."],cleared);
@@ -1152,7 +1174,7 @@
     renderRecords("district");
     bindDecember();
     const section=new URLSearchParams(location.search).get("sectie");
-    if (["archief","carousel"].includes(section)) $("adminSection").value=section;
+    if (["archief","carousel","index-links"].includes(section)) $("adminSection").value=section;
     showSection();
     showEntry();
   }

@@ -38,6 +38,7 @@
           <option value="archief">Archief</option>
           <option value="datakwaliteit">Datakwaliteit</option>
           <option value="carousel">Carrousel</option>
+          <option value="index-links">208Tools-links</option>
           <option value="tv-incentives">Incentives</option>
           <option value="validatie">Validatie</option>
         </select>
@@ -149,6 +150,40 @@
           </div>
         </details>
       </section>
+      <section id="index-links" class="admin-section" hidden aria-labelledby="indexLinksTitle">
+        <h2 id="indexLinksTitle">208Tools-links</h2>
+        <p class="score-muted">Deze links verschijnen op de openbare 208Tools-index. Publiceren gebruikt je GitHub-token voor VDB208Tools.</p>
+        <p id="indexLinksStatus" role="status"></p>
+        <div id="indexLinksEditor" class="admin-editor" hidden>
+          <div class="admin-grid">
+            <label class="score-field">Rubriek<select id="indexLinksGroup"><option value="">Alle rubrieken</option></select></label>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="score-button primary" id="indexLinksPublish">Links publiceren</button>
+            <button type="button" class="score-button" id="indexLinksAdd">Link toevoegen</button>
+            <button type="button" class="score-button" id="indexLinksRestore">Concept terugzetten</button>
+            <a class="score-button" href="../" target="_blank" rel="noopener">Open 208Tools</a>
+          </div>
+          <div id="indexLinksSaveStatus" role="status"></div>
+          <div class="admin-records" id="indexLinksRows"></div>
+        </div>
+        <template id="indexLinksRow">
+          <details class="admin-record">
+            <summary></summary>
+            <div class="admin-editor">
+              <div class="admin-grid">
+                <label class="score-field">Naam<input name="label" maxlength="120"></label>
+                <label class="score-field">Rubriek<select name="group"></select></label>
+              </div>
+              <label class="score-field">Adres<input name="href" inputmode="url" autocomplete="off"></label>
+              <label class="score-field">Zoekwoorden<input name="keywords" maxlength="350"></label>
+              <label class="admin-checkbox"><input type="checkbox" name="newTab"> Open in nieuw tabblad</label>
+              <label class="admin-checkbox"><input type="checkbox" name="shortcut"> Toon bovenaan bij de snelkoppelingen</label>
+              <div class="admin-actions"><button type="button" class="score-button">Link verwijderen</button></div>
+            </div>
+          </details>
+        </template>
+      </section>
       <section id="validatie" class="admin-section" hidden>
         <h2>Validatie</h2>
         <div id="validationOutput"></div>
@@ -198,6 +233,7 @@
   <script src="assets/december-incentive.js?v=4"></script>
   <script src="assets/carousel-data.js"></script>
   <script src="assets/admin-carousel.js?v=2"></script>
-  <script src="assets/admin.js?v=23"></script>
+  <script src="assets/admin-index-links.js?v=1"></script>
+  <script src="assets/admin.js?v=24"></script>
 </body>
 </html>
