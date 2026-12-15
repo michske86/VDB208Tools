@@ -1,4 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const validId = value => typeof value === "string" && uuid.test(value);
@@ -97,6 +97,22 @@ export default {
 const overview = `SELECT p.id, p.name, p.archived_at, COALESCE(SUM(m.minutes), 0) AS balance
   FROM people AS p LEFT JOIN movements AS m ON m.person = p.id`;
 
+export class OvertimeAudit extends WorkerEntrypoint {
+  list(query) {
+    const ledger = this.env.OVERTIME.get(this.env.OVERTIME.idFromName("diest-208"));
+    return ledger.listAudit(query);
+  }
+}
+
+const brusselsHour = new Intl.DateTimeFormat("nl-BE", {
+  timeZone: "Europe/Brussels", hour: "2-digit", hourCycle: "h23"
+});
+
+function brusselsMidnight(day, next = false) {
+  const utc = Date.parse(day + "T00:00:00Z") + (next ? 86_400_000 : 0);
+  return utc - Number(brusselsHour.format(utc)) * 3_600_000;
+}
+
 export class OvertimeLedger extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -113,6 +129,77 @@ export class OvertimeLedger extends DurableObject {
         key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL
       );
     `);
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec(`
+        CREATE TABLE IF NOT EXISTS overtime_audit (
+          sequence INTEGER PRIMARY KEY,
+          person_name TEXT NOT NULL,
+          action TEXT NOT NULL,
+          minutes INTEGER,
+          reason TEXT,
+          recorded_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS overtime_audit_recorded ON overtime_audit (recorded_at DESC, sequence DESC);
+        CREATE TABLE IF NOT EXISTS overtime_audit_migrated (version INTEGER PRIMARY KEY);
+
+        CREATE TRIGGER IF NOT EXISTS overtime_audit_create AFTER INSERT ON people BEGIN
+          INSERT INTO overtime_audit (person_name, action, recorded_at)
+          VALUES (NEW.name, 'created', CAST(unixepoch('subsec') * 1000 AS INTEGER));
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS overtime_audit_booking AFTER INSERT ON movements BEGIN
+          INSERT INTO overtime_audit (person_name, action, minutes, reason, recorded_at)
+          SELECT name, 'booking', NEW.minutes, NEW.reason, NEW.recorded_at FROM people WHERE id = NEW.person;
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS overtime_audit_archive AFTER UPDATE OF archived_at ON people
+        WHEN OLD.archived_at IS NULL AND NEW.archived_at IS NOT NULL BEGIN
+          INSERT INTO overtime_audit (person_name, action, recorded_at) VALUES (NEW.name, 'archived', NEW.archived_at);
+        END;
+
+        CREATE TRIGGER IF NOT EXISTS overtime_audit_delete AFTER DELETE ON people BEGIN
+          INSERT INTO overtime_audit (person_name, action, recorded_at)
+          VALUES (OLD.name, 'deleted', CAST(unixepoch('subsec') * 1000 AS INTEGER));
+        END;
+      `);
+      if (this.sql.exec("INSERT OR IGNORE INTO overtime_audit_migrated VALUES (1) RETURNING version").toArray().length) {
+        this.sql.exec(`
+          INSERT INTO overtime_audit (person_name, action, minutes, reason, recorded_at)
+          SELECT p.name, 'booking', m.minutes, m.reason, m.recorded_at
+          FROM movements AS m JOIN people AS p ON p.id = m.person ORDER BY m.sequence;
+          INSERT INTO overtime_audit (person_name, action, recorded_at)
+          SELECT name, 'archived', archived_at FROM people WHERE archived_at IS NOT NULL;
+        `);
+      }
+    });
+  }
+
+  listAudit({ from, to, after }) {
+    const cursor = after && this.sql.exec(
+      "SELECT sequence, recorded_at FROM overtime_audit WHERE sequence = ?", after
+    ).toArray()[0];
+    const conditions = [];
+    const args = [];
+    if (from) {
+      conditions.push("recorded_at >= ?");
+      args.push(brusselsMidnight(from));
+    }
+    if (to) {
+      conditions.push("recorded_at < ?");
+      args.push(brusselsMidnight(to, true));
+    }
+    if (cursor) {
+      conditions.push("(recorded_at, sequence) < (?, ?)");
+      args.push(cursor.recorded_at, cursor.sequence);
+    }
+    const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
+    const pageSize = 40;
+    const rows = this.sql.exec(
+      "SELECT sequence, person_name, action, minutes, reason, recorded_at FROM overtime_audit" + where +
+      " ORDER BY recorded_at DESC, sequence DESC LIMIT ?", ...args, pageSize + 1
+    ).toArray();
+    const events = rows.slice(0, pageSize);
+    return { events, next: rows.length > pageSize ? events.at(-1).sequence : null };
   }
 
   async login(request) {

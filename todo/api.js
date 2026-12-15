@@ -121,6 +121,17 @@ export default {
         }
       } else if (!await validSession(request, secret)) {
         response = json({ error: "session" }, 401);
+      } else if (path === "/management/overurenlog" && request.method === "GET") {
+        const params = new URL(request.url).searchParams;
+        const from = params.get("from");
+        const to = params.get("to");
+        const after = Number(params.get("after"));
+        if ((from && !isDay(from)) || (to && !isDay(to)) || (from && to && from > to) ||
+            !Number.isSafeInteger(after) || after < 0) {
+          response = json({ message: "Controleer de datums en probeer opnieuw." }, 400);
+        } else {
+          response = json(await env.OVERTIME_AUDIT.list({ from, to, after }));
+        }
       } else {
         const storage = env.TASKS.get(env.TASKS.idFromName("diest-208"));
         response = await storage.fetch(request);

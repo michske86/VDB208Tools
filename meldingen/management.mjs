@@ -1,4 +1,5 @@
 import { $, call, dateTime, formatAnswer, labelled, managementKey, node, readSession, saveSession, sessionGate } from "./ui.mjs";
+import { formatAmount } from "../overuren/shared.mjs";
 import { formatTaskDate } from "../todo/date.mjs";
 
 const gate = $("#management-gate");
@@ -9,12 +10,30 @@ const list = $("#management-reports");
 const taskList = $("#management-tasks");
 const more = $("#management-more");
 const tabs = $("#management-tabs");
+const overtime = $("#management-overtime");
+const overtimeEvents = $("#management-overtime-events");
+const overtimeStatus = $("#management-overtime-status");
+const overtimeMore = $("#management-overtime-more");
+const overtimeType = "overtime-log";
+const overtimeDateTime = new Intl.DateTimeFormat("nl-BE", {
+  timeZone: "Europe/Brussels", dateStyle: "medium", timeStyle: "medium"
+});
+const overtimeActions = {
+  created: "Personeelskaart toegevoegd",
+  archived: "Personeelskaart gearchiveerd",
+  deleted: "Personeelskaart verwijderd"
+};
+let overtimeCursor = null;
+let overtimeRequest = 0;
 let view = "open";
 let offset = 0;
 let requestNumber = 0;
 
 function showGate(message = "") {
   requestNumber++;
+  overtimeRequest++;
+  overtimeEvents.replaceChildren();
+  overtime.hidden = true;
   saveSession(managementKey, null);
   list.replaceChildren();
   taskList.replaceChildren();
@@ -90,17 +109,79 @@ function renderTask(task) {
   return item;
 }
 
+function renderOvertimeEvent(event) {
+  const item = node("li", undefined, "meld-card meld-overtime-event");
+  const description = node("div", undefined, "meld-report-title");
+  const change = event.action === "booking" ? formatAmount(event.minutes, true) : overtimeActions[event.action];
+  description.append(node("strong", event.person_name), node("span", change));
+  if (event.reason) description.append(node("small", event.reason, "meld-close-note"));
+  const time = node("time", overtimeDateTime.format(event.recorded_at));
+  time.dateTime = new Date(event.recorded_at).toISOString();
+  item.append(description, time);
+  return item;
+}
+
+async function loadOvertime(append = false) {
+  const current = ++overtimeRequest;
+  const query = new URLSearchParams();
+  for (const name of ["from", "to"]) {
+    if (filters.elements[name].value) query.set(name, filters.elements[name].value);
+  }
+  if (append) query.set("after", overtimeCursor);
+  else {
+    overtimeCursor = null;
+    overtimeEvents.replaceChildren();
+    overtimeMore.hidden = true;
+  }
+  overtimeMore.disabled = true;
+  overtimeStatus.textContent = "Overurenwijzigingen laden…";
+  try {
+    const response = await call("/management/overurenlog?" + query, { token: readSession(managementKey) });
+    if (current !== overtimeRequest) return;
+    overtimeEvents.append(...response.events.map(renderOvertimeEvent));
+    overtimeCursor = response.next;
+    overtimeMore.hidden = !overtimeCursor;
+    overtimeStatus.textContent = append || response.events.length ? "" : "Geen overurenwijzigingen voor deze selectie.";
+  } catch (error) {
+    if (current !== overtimeRequest) return;
+    if (error.status === 401) showGate("Je managementsessie is verlopen.");
+    else overtimeStatus.textContent = "Het overurenlogboek is tijdelijk niet beschikbaar.";
+  } finally {
+    if (current === overtimeRequest) overtimeMore.disabled = false;
+  }
+}
+
 async function load(append = false) {
   const current = ++requestNumber;
   const start = append ? offset : 0;
   const taskView = view === "tasks";
   const targetList = taskView ? taskList : list;
+  const select = filters.elements.type;
+  const infoView = view === "info";
+  const overtimeOption = [...select.options].find(option => option.value === overtimeType);
+  if (infoView && !overtimeOption) select.add(new Option("Overuren", overtimeType));
+  if (!infoView && overtimeOption) overtimeOption.remove();
+  const onlyOvertime = select.value === overtimeType;
   filters.hidden = taskView;
-  list.hidden = taskView;
+  list.hidden = taskView || onlyOvertime;
   taskList.hidden = !taskView;
   const values = taskView ? new FormData() : new FormData(filters);
+  overtime.hidden = !infoView || Boolean(select.value && !onlyOvertime);
+  if (overtime.hidden) {
+    overtimeRequest++;
+    overtimeEvents.replaceChildren();
+  }
   if (values.get("from") && values.get("to") && values.get("from") > values.get("to")) {
     status.textContent = "De begindatum moet voor of op de einddatum liggen.";
+    list.replaceChildren();
+    more.hidden = true;
+    overtime.hidden = true;
+    overtimeRequest++;
+    return;
+  }
+  if (!overtime.hidden && !append) loadOvertime();
+  if (onlyOvertime) {
+    status.textContent = "";
     list.replaceChildren();
     more.hidden = true;
     return;
@@ -120,9 +201,9 @@ async function load(append = false) {
     const response = await call(route + params, { token: readSession(managementKey) });
     if (current !== requestNumber) return;
     if (!taskView) {
-      const select = filters.elements.type;
       const chosen = select.value;
       select.replaceChildren(new Option("Alle categorieën", ""), ...response.types.map(type => new Option(type.name, type.id)));
+      if (infoView) select.add(new Option("Overuren", overtimeType));
       select.value = [...select.options].some(option => option.value === chosen) ? chosen : "";
     }
     const items = taskView ? response.tasks : response.reports;
@@ -150,6 +231,7 @@ tabs.addEventListener("click", event => {
 filters.addEventListener("submit", event => event.preventDefault());
 filters.addEventListener("change", () => load());
 more.addEventListener("click", () => load(true));
+overtimeMore.addEventListener("click", () => loadOvertime(true));
 $("#management-refresh").addEventListener("click", () => load());
 $("#management-logout").addEventListener("click", () => showGate("Afgemeld."));
 window.addEventListener("pageshow", event => { if (event.persisted && !board.hidden) load(); });

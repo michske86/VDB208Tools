@@ -47,6 +47,9 @@
 .meld-followup :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .meld-task-list { margin: 0; padding: 0; list-style: none; }
 .meld-task-list strong { overflow-wrap: anywhere; }
+#management-overtime h2 { margin: 0; font: 800 1.45rem/1.2 "Barlow Condensed", system-ui, sans-serif; }
+.meld-overtime-event { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+.meld-overtime-event time { color: var(--muted); font-size: .85rem; }
 .meld-toolbar { justify-content: space-between; }
 .meld-report-title { display: inline-grid; gap: .2rem; }
 .meld-report-title small { color: var(--muted); font-weight: 400; }
