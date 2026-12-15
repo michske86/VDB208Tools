@@ -268,6 +268,10 @@ function updateLayout() {
   panel.open = !compactLayout.matches || location.hash === "#diestroyers-todo";
 }
 
+window.addEventListener("diestroyers:team-session", event => {
+  session = event.detail;
+  openBoard();
+});
 panel.addEventListener("toggle", openBoard);
 compactLayout.addEventListener("change", updateLayout);
 window.addEventListener("hashchange", () => {

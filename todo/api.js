@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { handleReports, initReports } from "../meldingen/storage.mjs";
 
 const SESSION_SECONDS = 12 * 60 * 60;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -8,7 +9,7 @@ function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function body(request) {
+async function body(request, maxBytes = 2048) {
   try {
     if (!request.body) return null;
     const reader = request.body.getReader();
@@ -19,7 +20,7 @@ async function body(request) {
       const chunk = await reader.read();
       if (chunk.done) break;
       size += chunk.value.byteLength;
-      if (size > 2048) {
+      if (size > maxBytes) {
         await reader.cancel();
         return null;
       }
@@ -75,16 +76,20 @@ export default {
     const path = new URL(request.url).pathname;
     let response;
     try {
-      if (!env.TEAM_CODE || !env.SESSION_SECRET) {
+      const management = path.startsWith("/management/");
+      const openTypes = path === "/meldingen/types" && request.method === "GET";
+      const code = management ? env.MANAGEMENT_CODE : env.TEAM_CODE;
+      const secret = management ? env.SESSION_SECRET + ":management:" + code : env.SESSION_SECRET;
+      if (!env.SESSION_SECRET || (!code && !openTypes)) {
         response = json({ error: "configuration" }, 503);
-      } else if (path === "/session" && request.method === "POST") {
+      } else if (path === (management ? "/management/session" : "/session") && request.method === "POST") {
         const input = await body(request);
-        if (typeof input?.code !== "string" || input.code.length > 128 || !await sameCode(input.code.trim(), env.TEAM_CODE)) {
+        if (typeof input?.code !== "string" || input.code.length > 128 || !await sameCode(input.code.trim(), code)) {
           response = json({ error: "code" }, 401);
         } else {
-          response = json(await createSession(env.SESSION_SECRET));
+          response = json(await createSession(secret));
         }
-      } else if (!await validSession(request, env.SESSION_SECRET)) {
+      } else if (!openTypes && !await validSession(request, secret)) {
         response = json({ error: "session" }, 401);
       } else {
         const storage = env.TASKS.get(env.TASKS.idFromName("diest-208"));
@@ -124,6 +129,13 @@ export class StoreTasks extends DurableObject {
 
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (path === "/meldingen" || path.startsWith("/meldingen/") || path.startsWith("/management/")) {
+      if (!this.reportsReady) {
+        initReports(this.sql);
+        this.reportsReady = true;
+      }
+      return handleReports(request, this.sql, json, body);
+    }
     if (path === "/tasks" && request.method === "GET") {
       const tasks = this.sql.exec("SELECT id, title, assignee, done, version FROM tasks ORDER BY done, created_at DESC, id").toArray();
       return json({ tasks });

@@ -1100,11 +1100,12 @@
     const editor=current==="targets" || current==="resultaten";
     const carousel=current==="carousel";
     const indexLinks=current==="index-links";
+    const ownPublish=indexLinks || current==="meldingbeheer";
     for (const panel of document.querySelectorAll(".admin-section")) panel.hidden=panel.id!==(editor?"targets":current);
-    $("saveConfig").hidden=editor || indexLinks || ["datakwaliteit","archief"].includes(current);
+    $("saveConfig").hidden=editor || ownPublish || ["datakwaliteit","archief"].includes(current);
     $("saveConfig").textContent=carousel?"Carrousel opslaan":"Wijzigingen opslaan";
-    $("downloadConfig").hidden=$("validateConfig").hidden=carousel || indexLinks;
-    $("adminPublishHint").hidden=indexLinks;
+    $("downloadConfig").hidden=$("validateConfig").hidden=carousel || ownPublish;
+    $("adminPublishHint").hidden=ownPublish;
     $("adminPublishHint").textContent=carousel
       ? "Opslaan publiceert de bestanden en de afspeellijst samen op GitHub. Je hebt een GitHub-token met schrijfrechten nodig."
       : "Opslaan publiceert de configuratie op GitHub. Daarvoor heb je een GitHub-token met schrijfrechten nodig.";
@@ -1174,7 +1175,7 @@
     renderRecords("district");
     bindDecember();
     const section=new URLSearchParams(location.search).get("sectie");
-    if (["archief","carousel","index-links"].includes(section)) $("adminSection").value=section;
+    if (["archief","carousel","index-links","meldingbeheer"].includes(section)) $("adminSection").value=section;
     showSection();
     showEntry();
   }

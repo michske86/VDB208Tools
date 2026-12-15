@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/scoreblad.css?v=19">
+  <link rel="stylesheet" href="../meldingen/meldingen.css?v=1">
   <style>
     .index-link-rubrics { display: flex; flex-wrap: wrap; gap: .45rem; }
     .index-link-rubrics .score-button { min-height: 2.45rem; justify-content: flex-start; }
@@ -54,6 +55,7 @@
           <option value="datakwaliteit">Datakwaliteit</option>
           <option value="carousel">Carrousel</option>
           <option value="index-links">208Tools-links</option>
+          <option value="meldingbeheer">Meldingenbeheer</option>
           <option value="tv-incentives">Incentives</option>
           <option value="validatie">Validatie</option>
         </select>
@@ -206,6 +208,34 @@
           </div>
         </template>
       </section>
+      <section id="meldingbeheer" class="admin-section" aria-labelledby="meld-admin-title" hidden>
+        <h2 id="meld-admin-title">Meldingenbeheer</h2>
+        <div class="meld-row"><a href="../meldingen/" class="meld-button">Management Opvolging</a></div>
+        <p id="meld-admin-status" class="meld-status" role="status"></p>
+        <form id="meld-admin-gate" class="meld-stack meld-card" hidden>
+          <label class="meld-field">Managementcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
+          <button class="meld-button meld-primary">Open Meldingenbeheer</button>
+        </form>
+        <div id="meld-admin-editor" class="meld-stack" hidden>
+          <div class="meld-row">
+            <button type="button" class="meld-button meld-primary" id="meld-admin-publish" disabled>Publiceer meldingstypes</button>
+            <button type="button" class="meld-button" id="meld-admin-add">+ Type toevoegen</button>
+            <button type="button" class="meld-button" id="meld-admin-reload">Gepubliceerde types laden</button>
+          </div>
+          <label class="meld-field">Meldingstype<select id="meld-admin-types"></select></label>
+          <div id="meld-admin-type" class="meld-stack"></div>
+        </div>
+        <dialog class="meld-dialog" id="meld-preview" aria-labelledby="meld-preview-title">
+          <div class="meld-dialog-header">
+            <h2 id="meld-preview-title"></h2>
+            <form method="dialog"><button class="meld-button">Sluiten</button></form>
+          </div>
+          <div class="meld-dialog-body">
+            <p class="meld-note">Voorbeeld van het formulier voor verkopers.</p>
+            <div class="meld-stack" id="meld-preview-questions"></div>
+          </div>
+        </dialog>
+      </section>
       <section id="validatie" class="admin-section" hidden>
         <h2>Validatie</h2>
         <div id="validationOutput"></div>
@@ -256,6 +286,7 @@
   <script src="assets/carousel-data.js"></script>
   <script src="assets/admin-carousel.js?v=2"></script>
   <script src="assets/admin-index-links.js?v=7"></script>
-  <script src="assets/admin.js?v=24"></script>
+  <script src="assets/admin.js?v=25"></script>
+  <script type="module" src="../meldingen/admin.mjs?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Management Opvolging · Diestroyers</title>
+  <link rel="icon" href="../Diestroyers/assets/Logo_Diestroyers_Full.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=DM+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="meldingen.css?v=1">
+</head>
+<body class="meld-followup">
+  <header class="meld-followup-header">
+    <nav class="meld-followup-nav" aria-label="Diestroyers">
+      <a class="meld-brand" href="../"><img src="../Diestroyers/assets/Logo_Diestroyers_Full.png" width="36" height="36" alt="">Diestroyers · 208Tools</a>
+      <a href="../Diestroyers/admin.html?sectie=meldingbeheer">Meldingenbeheer</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Management Opvolging</h1>
+    <form id="management-gate" class="meld-stack meld-card" hidden>
+      <label class="meld-field">Managementcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
+      <button class="meld-button meld-primary">Open Management Opvolging</button>
+    </form>
+    <p id="management-status" class="meld-status" role="status"></p>
+    <section id="management-board" class="meld-stack" aria-label="Meldingen" hidden>
+      <div class="meld-row meld-toolbar">
+        <div id="management-tabs" class="meld-row" role="group" aria-label="Status">
+          <button type="button" class="meld-button" data-view="open" aria-pressed="true">Openstaand</button>
+          <button type="button" class="meld-button" data-view="info" aria-pressed="false">Ter info</button>
+          <button type="button" class="meld-button" data-view="archive" aria-pressed="false">Archief</button>
+        </div>
+        <div class="meld-row">
+          <button type="button" class="meld-button meld-small" id="management-refresh">Vernieuw</button>
+          <button type="button" class="meld-button meld-small" id="management-logout">Afmelden</button>
+        </div>
+      </div>
+      <form class="meld-grid" id="management-filters">
+        <label class="meld-field">Categorie<select name="type"><option value="">Alle categorieën</option></select></label>
+        <label class="meld-field">Ingediend vanaf<input name="from" type="date"></label>
+        <label class="meld-field">Ingediend tot en met<input name="to" type="date"></label>
+      </form>
+      <div class="meld-stack" id="management-reports"></div>
+      <button type="button" class="meld-button" id="management-more" hidden>Meer meldingen laden</button>
+    </section>
+  </main>
+  <script type="module" src="management.mjs?v=1"></script>
+</body>
+</html>
