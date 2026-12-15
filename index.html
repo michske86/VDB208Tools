@@ -98,8 +98,14 @@
     .directory-list a.link-focus { border-color: var(--red); background: var(--red); color: var(--white); font-weight: 700; }
     .directory-list a.link-focus::after { color: currentColor; }
     .directory-list a.link-focus:is(:hover, :focus-visible) { background: var(--white); color: var(--red); }
-    .procedure-heading { display: flex; align-items: center; justify-content: space-between; gap: .55rem; padding-right: .55rem; border-radius: .6rem .6rem 0 0; background: var(--ink); }
-    .procedure-heading h2 { min-width: 0; }
+    .procedure-heading { display: flex; align-items: center; gap: .55rem; padding-right: .55rem; border-radius: .6rem .6rem 0 0; background: var(--ink); }
+    .procedure-heading:has([aria-expanded="false"]) { border-radius: .6rem; }
+    .procedure-heading h2 { flex: 1; min-width: 0; padding: 0; background: transparent; }
+    .procedure-toggle { display: flex; align-items: center; justify-content: space-between; gap: .45rem; width: 100%; padding: .5rem .85rem; border: 0; border-radius: .6rem 0 0 .6rem; background: transparent; color: inherit; text-align: left; }
+    .procedure-toggle:hover { background: #ffffff10; }
+    .procedure-toggle:focus-visible { outline: 2px solid var(--white); outline-offset: -3px; }
+    .procedure-toggle::after { content: ""; flex: 0 0 auto; width: .43rem; height: .43rem; margin-top: -.2rem; border: solid var(--white); border-width: 0 1.5px 1.5px 0; opacity: .8; transform: rotate(45deg); }
+    .procedure-toggle[aria-expanded="true"]::after { margin-top: .2rem; transform: rotate(225deg); }
     .procedure-heading a { flex: 0 0 auto; padding: .3rem .46rem; border: 1px solid #ffffff52; border-radius: .3rem; color: var(--white); font-size: .79rem; font-weight: 650; text-decoration: none; }
     .procedure-heading a:hover, .procedure-heading a:focus-visible { background: var(--white); color: var(--ink); outline-color: var(--white); }
     .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
@@ -275,10 +281,12 @@
 
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
           <div class="procedure-heading">
-            <h2 id="procedures-kop">Procedures</h2>
+            <h2 id="procedures-kop"><button class="procedure-toggle" id="procedures-toggle" type="button" aria-expanded="false" aria-controls="procedure-content">Procedures</button></h2>
             <a href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Open in OneDrive <span aria-hidden="true">↗</span></a>
           </div>
-          <ul class="directory-list" id="procedure-links"></ul>
+          <div id="procedure-content" hidden>
+            <ul class="directory-list" id="procedure-links"></ul>
+          </div>
         </section>
       </div>
 
@@ -436,6 +444,8 @@
     const procedureSearch = document.querySelector("#procedure-zoekresultaten");
     const procedureSearchLink = document.querySelector("#procedure-zoeklink");
     const procedureDirectory = document.querySelector("#procedures");
+    const procedureToggle = document.querySelector("#procedures-toggle");
+    const procedureContent = document.querySelector("#procedure-content");
     const procedureLinks = document.querySelector("#procedure-links");
     const procedureResults = document.querySelector("#procedure-resultaten");
     const procedureEmpty = document.querySelector("#procedure-geen-resultaten");
@@ -558,7 +568,7 @@
       }
 
       procedureDirectory.hidden = searching;
-      const procedureContainer = searching ? procedureResults : procedureDirectory;
+      const procedureContainer = searching ? procedureResults : procedureContent;
       if (procedureLinks.parentElement !== procedureContainer) procedureContainer.append(procedureLinks);
       procedureLinks.hidden = procedureMatches === 0;
       procedureEmpty.hidden = procedureMatches > 0 || !linkStatus.hidden;
@@ -578,6 +588,20 @@
       }
     }
 
+    function setProceduresOpen(open) {
+      procedureToggle.setAttribute("aria-expanded", String(open));
+      procedureContent.hidden = !open;
+    }
+
+    function openProceduresFromHash() {
+      if (location.hash === "#procedures" && !procedureDirectory.hidden) setProceduresOpen(true);
+    }
+
+    procedureToggle.addEventListener("click", () => setProceduresOpen(procedureContent.hidden));
+    procedureNav.addEventListener("click", () => {
+      if (!procedureDirectory.hidden) setProceduresOpen(true);
+    });
+    window.addEventListener("hashchange", openProceduresFromHash);
     searchInput.addEventListener("input", updateSearch);
     searchInput.addEventListener("keydown", event => {
       if (event.key === "Escape" && searchInput.value) {
@@ -594,6 +618,7 @@
     });
     window.addEventListener("pageshow", updateSearch);
     updateSearch();
+    openProceduresFromHash();
     loadLinks();
   </script>
 </body>
