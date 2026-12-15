@@ -1,16 +1,20 @@
-const dialog = document.querySelector("#diestroyers-todo");
-const gate = dialog.querySelector("#todo-access");
-const board = dialog.querySelector("#todo-board");
-const taskForm = dialog.querySelector("#todo-form");
-const list = dialog.querySelector("#todo-tasks");
-const status = dialog.querySelector("#todo-status");
-const completed = dialog.querySelector("#todo-completed");
-const cancel = dialog.querySelector("#todo-cancel-edit");
-const save = dialog.querySelector("#todo-save");
-const refresh = dialog.querySelector("#todo-refresh");
-const logOut = dialog.querySelector("#todo-lock");
+const panel = document.querySelector("#diestroyers-todo");
+const gate = panel.querySelector("#todo-access");
+const board = panel.querySelector("#todo-board");
+const taskForm = panel.querySelector("#todo-form");
+const list = panel.querySelector("#todo-tasks");
+const status = panel.querySelector("#todo-status");
+const completed = panel.querySelector("#todo-completed");
+const cancel = panel.querySelector("#todo-cancel-edit");
+const save = panel.querySelector("#todo-save");
+const refresh = panel.querySelector("#todo-refresh");
+const logOut = panel.querySelector("#todo-lock");
+const assigneeFilter = panel.querySelector("#todo-assignee");
+const openCount = panel.querySelector("#todo-open-count");
+const add = panel.querySelector("#todo-add");
+const compactLayout = window.matchMedia("(max-width: 62rem)");
 const sessionKey = "diestroyers.todo.session";
-const apiBase = dialog.dataset.api;
+const apiBase = panel.dataset.api;
 
 let tasks = [];
 let editing = null;
@@ -34,7 +38,7 @@ function setSession(next) {
   }
 }
 
-function showAccess(message) {
+function showAccess(message, focus = false) {
   setSession(null);
   tasks = [];
   list.replaceChildren();
@@ -43,7 +47,8 @@ function showAccess(message) {
   gate.hidden = false;
   board.hidden = true;
   status.textContent = message;
-  gate.elements.code.focus();
+  openCount.hidden = true;
+  if (focus) gate.elements.code.focus();
 }
 
 async function api(path, options = {}) {
@@ -64,7 +69,8 @@ function resetEditor() {
   newId = null;
   taskForm.reset();
   save.textContent = "Taak toevoegen";
-  cancel.hidden = true;
+  taskForm.hidden = true;
+  add.hidden = false;
 }
 
 function edit(task) {
@@ -72,17 +78,28 @@ function edit(task) {
   taskForm.elements.title.value = task.title;
   taskForm.elements.assignee.value = task.assignee;
   save.textContent = "Wijziging opslaan";
-  cancel.hidden = false;
+  taskForm.hidden = false;
+  add.hidden = true;
   taskForm.elements.title.focus();
 }
 
 function render() {
   list.replaceChildren();
-  const shown = tasks.filter(task => completed.checked || !task.done);
+  openCount.textContent = tasks.filter(task => !task.done).length + " open";
+  openCount.hidden = false;
+  const previous = assigneeFilter.value;
+  const assignees = [...new Set(tasks.map(task => task.assignee).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "nl-BE"));
+  assigneeFilter.replaceChildren(new Option("Iedereen", "all"), new Option("Onverdeeld", "none"),
+    ...assignees.map(name => new Option(name, "person:" + name)));
+  if ([...assigneeFilter.options].some(option => option.value === previous)) assigneeFilter.value = previous;
+  const selected = assigneeFilter.value;
+  const shown = tasks.filter(task => (completed.checked || !task.done) &&
+    (selected === "all" || (selected === "none" ? !task.assignee : selected === "person:" + task.assignee)));
   if (!shown.length) {
     const row = document.createElement("li");
     row.className = "todo-empty";
-    row.textContent = tasks.length ? "Er zijn geen open taken." : "Er zijn nog geen taken.";
+    row.textContent = tasks.length ? "Geen taken in deze weergave." : "Er zijn nog geen taken.";
     list.append(row);
     return;
   }
@@ -127,7 +144,7 @@ async function loadTasks() {
 
 function setBusy(value) {
   busy = value;
-  for (const button of [save, cancel, refresh, logOut]) button.disabled = value;
+  for (const button of [save, cancel, refresh, logOut, add]) button.disabled = value;
   for (const control of taskForm.querySelectorAll("input")) control.readOnly = value;
   list.inert = value;
 }
@@ -135,6 +152,7 @@ function setBusy(value) {
 async function changeTask(task, fields, clearEditor = false) {
   if (busy) return;
   setBusy(true);
+  let focusAdd = false;
   try {
     const options = { method: task ? "PATCH" : "POST", body: JSON.stringify(task
       ? { ...fields, version: task.version }
@@ -142,8 +160,10 @@ async function changeTask(task, fields, clearEditor = false) {
     const { task: saved } = await api(task ? "/tasks/" + task.id : "/tasks", options);
     if (task) tasks = tasks.map(item => item.id === saved.id ? saved : item);
     else tasks = [saved, ...tasks.filter(item => item.id !== saved.id)];
-    if (clearEditor) resetEditor();
-    else if (editing?.id === task?.id) editing = saved;
+    if (clearEditor) {
+      resetEditor();
+      focusAdd = true;
+    } else if (editing?.id === task?.id) editing = saved;
     render();
     status.textContent = task ? "Taak bijgewerkt." : "Taak toegevoegd.";
   } catch (error) {
@@ -155,12 +175,12 @@ async function changeTask(task, fields, clearEditor = false) {
     }
   } finally {
     setBusy(false);
+    if (focusAdd) add.focus();
   }
 }
 
 async function openBoard() {
-  if (dialog.open) return;
-  dialog.showModal();
+  if (!panel.open) return;
   if (!session?.token || session.expiry * 1000 <= Date.now()) {
     showAccess("");
     return;
@@ -205,6 +225,7 @@ gate.addEventListener("submit", async event => {
     gate.hidden = true;
     board.hidden = false;
     await reload();
+    if (!board.hidden) add.focus();
   } catch (error) {
     status.textContent = error.status === 401 ? "Die teamcode klopt niet." : "De takenlijst is tijdelijk niet bereikbaar.";
   } finally {
@@ -224,19 +245,36 @@ taskForm.addEventListener("submit", event => {
     done: Boolean(editing?.done)
   }, true);
 });
-cancel.addEventListener("click", () => { resetEditor(); taskForm.elements.title.focus(); });
+add.addEventListener("click", () => {
+  taskForm.hidden = false;
+  add.hidden = true;
+  taskForm.elements.title.focus();
+});
+cancel.addEventListener("click", () => { resetEditor(); add.focus(); });
 refresh.addEventListener("click", reload);
-logOut.addEventListener("click", () => showAccess("Takenlijst vergrendeld."));
+logOut.addEventListener("click", () => showAccess("Takenlijst vergrendeld.", true));
 completed.addEventListener("change", render);
+assigneeFilter.addEventListener("change", render);
 document.addEventListener("click", event => {
   const anchor = event.target.closest('a[href$="#diestroyers-todo"]');
   if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || anchor.origin !== location.origin) return;
   event.preventDefault();
-  openBoard();
+  revealPanel(true);
 });
 
-function openFromUrl() {
-  if (location.hash === "#diestroyers-todo") openBoard();
+function revealPanel(focus = false) {
+  panel.open = true;
+  panel.scrollIntoView({ block: "nearest" });
+  if (focus) panel.querySelector("summary").focus({ preventScroll: true });
 }
-window.addEventListener("hashchange", openFromUrl);
-openFromUrl();
+
+function updateLayout() {
+  panel.open = !compactLayout.matches || location.hash === "#diestroyers-todo";
+}
+
+panel.addEventListener("toggle", openBoard);
+compactLayout.addEventListener("change", updateLayout);
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#diestroyers-todo") revealPanel();
+});
+updateLayout();

@@ -33,7 +33,7 @@
     :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
     :focus:not(:focus-visible) { outline: none; }
     [hidden] { display: none !important; }
-    .wrap { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+    .wrap { width: min(100% - 3rem, 86rem); margin-inline: auto; }
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -79,7 +79,13 @@
     .quick a:hover { border-color: var(--red); background: var(--soft-red); }
     .quick a::after, .directory-list a::after, .procedure-link::after { content: "↗"; color: var(--red); font-size: .9rem; }
 
-    .directory { display: grid; grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr); align-items: start; gap: 1.15rem; }
+    .directory { display: grid; grid-template: "sidebar catalogue work" / minmax(11rem, 13rem) minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; gap: 1rem; }
+    .directory > .sidebar { grid-area: sidebar; }
+    .directory > .catalogue { grid-area: catalogue; }
+    .directory > .work-panel { grid-area: work; }
+    @media (max-width: 62rem) {
+      .directory { grid-template: "sidebar work" "sidebar catalogue" 1fr / minmax(11rem, 13rem) minmax(0, 1fr); gap: .85rem; }
+    }
     .sidebar { display: grid; align-content: start; gap: .75rem; }
     .sections { padding: .45rem; border: 1px solid #e9e2db; border-radius: .65rem; background: #f2eee8; }
     .sections a { display: block; min-height: 2.65rem; padding: .57rem .7rem; border-radius: .35rem; font-weight: 700; font-size: .94rem; text-decoration: none; }
@@ -126,7 +132,7 @@
 
     @media (max-width: 720px) {
       .wrap { width: calc(100% - 1.5rem); }
-      .directory { grid-template-columns: 1fr; gap: .8rem; }
+      .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
       .sections { display: flex; flex-wrap: wrap; gap: .12rem; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
       .quick a { padding-inline: .65rem; font-size: .85rem; }
@@ -142,7 +148,7 @@
       .directory-list { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css">
+  <link rel="stylesheet" href="todo/todo.css?v=2">
 </head>
 <body>
   <a class="skip" href="#zoeken">Naar zoeken</a>
@@ -229,6 +235,43 @@
           <ul class="directory-list"></ul>
         </section>
       </div>
+
+      <aside class="work-panel" aria-label="Taken en meldingen">
+        <div id="dumpingbox-banner" class="dumpingbox-banner" hidden></div>
+        <details class="todo-panel" id="diestroyers-todo" data-api="https://diestroyers-208-todo.michske86.workers.dev">
+          <summary class="todo-heading">
+            <span>Diestroyers To Do</span>
+            <span id="todo-open-count" class="todo-open-count" hidden></span>
+          </summary>
+          <div class="todo-body">
+            <form class="todo-form" id="todo-access" hidden>
+              <label>Teamcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
+              <button class="todo-primary" type="submit">Taken openen</button>
+            </form>
+            <p class="todo-status" id="todo-status" role="status"></p>
+            <div id="todo-board" hidden>
+              <div class="todo-toolbar">
+                <label class="todo-filter"><span class="visually-hidden">Toegewezen aan</span><select id="todo-assignee"></select></label>
+                <button type="button" class="todo-primary" id="todo-add">Taak toevoegen</button>
+              </div>
+              <form class="todo-form todo-editor" id="todo-form" hidden>
+                <label>Taak<input name="title" maxlength="180" required></label>
+                <label>Wie neemt dit op?<input name="assignee" maxlength="60" placeholder="Optioneel"></label>
+                <div class="todo-editor-actions">
+                  <button class="todo-primary" type="submit" id="todo-save">Taak toevoegen</button>
+                  <button type="button" id="todo-cancel-edit">Annuleren</button>
+                </div>
+              </form>
+              <ul class="todo-list" id="todo-tasks"></ul>
+              <div class="todo-options">
+                <label><input id="todo-completed" type="checkbox"> Afgewerkt tonen</label>
+                <button type="button" id="todo-refresh">Vernieuw</button>
+                <button type="button" id="todo-lock">Vergrendel</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </aside>
     </div>
     <footer>Diestroyers · Vanden Borre Diest <a href="Diestroyers/admin.html?sectie=index-links">Links beheren</a></footer>
   </main>
@@ -241,40 +284,14 @@
     <a class="form-dialog-link" target="_blank" rel="noopener">Open in Microsoft Forms ↗</a>
   </dialog>
 
-  <dialog class="form-dialog" id="diestroyers-todo" aria-labelledby="todo-title" data-api="https://diestroyers-208-todo.michske86.workers.dev">
-    <div class="form-dialog-header">
-      <h2 id="todo-title">Diestroyers To Do</h2>
-      <form method="dialog"><button type="submit" autofocus>Sluiten</button></form>
-    </div>
-    <div class="todo-body">
-      <form class="todo-form" id="todo-access" hidden>
-        <label>Teamcode<input name="code" type="password" maxlength="128" autocomplete="current-password" required></label>
-        <button class="todo-primary" type="submit">Taken openen</button>
-      </form>
-      <p class="todo-status" id="todo-status" role="status"></p>
-      <div id="todo-board" hidden>
-        <form class="todo-form" id="todo-form">
-          <label>Taak<input name="title" maxlength="180" required></label>
-          <label>Wie neemt dit op?<input name="assignee" maxlength="60" placeholder="Optioneel"></label>
-          <button class="todo-primary" type="submit" id="todo-save">Taak toevoegen</button>
-          <button type="button" id="todo-cancel-edit" hidden>Annuleren</button>
-        </form>
-        <div class="todo-options">
-          <label><input id="todo-completed" type="checkbox"> Toon afgewerkte taken</label>
-          <button type="button" id="todo-refresh">Vernieuw</button>
-          <button type="button" id="todo-lock">Vergrendel</button>
-        </div>
-        <ul class="todo-list" id="todo-tasks"></ul>
-      </div>
-    </div>
-  </dialog>
-  <script type="module" src="todo/client.js"></script>
+  <script type="module" src="todo/client.js?v=2"></script>
 
 
   <script>
     const searchForm = document.querySelector(".search");
     const searchInput = document.querySelector("#zoeken");
     const quickLinks = document.querySelector(".quick");
+    const dumpingboxBanner = document.querySelector("#dumpingbox-banner");
     const linkStatus = document.querySelector("#linkstatus");
     const searchStatus = document.querySelector("#zoekstatus");
     const procedureSearch = document.querySelector("#procedure-zoekresultaten");
@@ -357,6 +374,10 @@
           row.append(createLink(link, url.href));
           group.list.append(row);
           group.entries.push({ row, searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title + " " + group.keywords) });
+          if (link.embed === "microsoft-forms" && dumpingboxBanner.hidden && embeddedFormUrl(link, url.href)) {
+            dumpingboxBanner.replaceChildren(createLink(link, url.href));
+            dumpingboxBanner.hidden = false;
+          }
           if (link.shortcut > 0) shortcuts.push({ link, href: url.href });
         }
         shortcuts.sort((a, b) => a.link.shortcut - b.link.shortcut);
