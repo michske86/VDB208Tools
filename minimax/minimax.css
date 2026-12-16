@@ -1,0 +1,32 @@
+.minimax { display: grid; gap: .9rem; padding-block: 1.15rem 1.6rem; }
+.minimax-intro h1 { margin: 0; font: 800 clamp(2.2rem, 5vw, 3.2rem)/1.05 var(--headline); }
+.minimax-intro p { margin: .45rem 0 0; color: var(--muted); }
+.minimax-panel { min-width: 0; background: var(--white); border: 1px solid var(--quiet-line); border-radius: .65rem; }
+.source-bar, .pagination { padding: .8rem 1rem; }
+.source-actions, .pagination, .pagination div { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.source-actions a { padding-block: .4rem; margin-inline-start: .2rem; color: var(--deep-red); font-size: .88rem; }
+.source-bar p, .pagination p { margin: 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.source-bar p { margin-top: .65rem; }
+.source-bar p[data-error] { color: var(--deep-red); }
+.minimax button {
+  padding: .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.minimax button:hover:not(:disabled) { background: var(--section-head); }
+.minimax button.primary { color: #fff; background: var(--red); border-color: var(--red); }
+.minimax button.primary:hover:not(:disabled) { background: var(--deep-red); }
+.minimax button:disabled { opacity: .5; cursor: default; }
+.table-scroll { overflow: auto; max-height: 65vh; border-block: 1px solid var(--quiet-line); }
+.table-scroll:focus-visible { outline-offset: -3px; }
+.minimax table { width: 100%; border-spacing: 0; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.minimax th, .minimax td { padding: .42rem .65rem; border-bottom: 1px solid var(--quiet-line); text-align: left; white-space: nowrap; }
+.minimax th { position: sticky; top: 0; background: var(--section-head); }
+.minimax tbody tr:nth-child(even) { background: var(--tile); }
+.minimax td:nth-child(2) { color: var(--deep-red); font-weight: 700; }
+.minimax .numeric { text-align: right; }
+.pagination { justify-content: space-between; }

@@ -496,6 +496,14 @@
     "focus": false
   },
   {
+    "group": "winkelwerking",
+    "label": "Minimax Analyse",
+    "href": "minimax/index.html",
+    "keywords": "minimax minimum maximum winkelvoorraad stock assortiment csv",
+    "newTab": false,
+    "focus": false
+  },
+  {
     "group": "management",
     "label": "Beeple",
     "href": "https://fnacvandenborre.beejobs.be/",

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f2">
+  <meta name="robots" content="noindex">
+  <title>Minimax Analyse | VDB208Tools</title>
+  <link rel="icon" href="../Diestroyers/assets/Logo_Diestroyers_Full.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
+  <link rel="stylesheet" href="minimax.css">
+  <script defer src="minimax.js"></script>
+</head>
+<body>
+  <header class="topbar" id="boven" tabindex="-1">
+    <div class="wrap masthead">
+      <a class="brand" href="../index.html" aria-label="Diestroyers Launchpad">
+        <img src="../Diestroyers/assets/Logo_Diestroyers_Full.png" width="40" height="40" alt="">
+        <span class="brand-wordmark">Diestroyers</span>
+      </a>
+      <a class="launchpad-link" href="../index.html">← Launchpad</a>
+    </div>
+  </header>
+
+  <main class="wrap minimax">
+    <section class="showroom-intro minimax-intro" aria-labelledby="titel">
+      <h1 id="titel">Minimax Analyse</h1>
+      <p>Winkelvoorraad en minimaxen voor Diest (208).</p>
+    </section>
+
+    <section class="minimax-panel" aria-labelledby="overzicht">
+      <h2 class="panel-heading" id="overzicht">Artikeloverzicht</h2>
+      <div class="source-bar">
+        <div class="source-actions">
+          <button type="button" class="primary" id="intranet-laden">Laden van intranet</button>
+          <button type="button" id="bestand-kiezen">CSV-bestand kiezen</button>
+          <input type="file" id="bestand" accept=".csv,text/csv" hidden>
+          <a id="intranet-bron" href="https://intranet.vandenborre.be/Query_in_shop/user.208/WSH_MM_SHOP.csv"
+             target="_blank" rel="noopener noreferrer">Open CSV op intranet ↗</a>
+        </div>
+        <p id="status" role="status">Kies een CSV-bestand of laad de export van het intranet.</p>
+      </div>
+
+      <div class="table-scroll" id="tabelregio" role="region" aria-label="Minimax-tabel" tabindex="0" hidden>
+        <table aria-labelledby="overzicht">
+          <thead id="kolommen"></thead>
+          <tbody id="artikelen"></tbody>
+        </table>
+      </div>
+      <nav class="pagination" id="paginering" aria-label="Artikelpagina’s" hidden>
+        <p id="bereik" role="status"></p>
+        <div>
+          <button type="button" id="vorige">← Vorige</button>
+          <button type="button" id="volgende">Volgende →</button>
+        </div>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="wrap bottom-bar-inner">
+      <a class="back-to-top" href="#boven" aria-label="Naar boven" title="Naar boven">
+        <span class="back-to-top-icon" aria-hidden="true"></span>
+      </a>
+    </div>
+  </footer>
+</body>
+</html>
