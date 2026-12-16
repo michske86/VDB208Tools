@@ -729,7 +729,7 @@
   },
   {
     "group": "winkelwerking",
-    "label": "Marketing Materiaal",
+    "label": "Segmentatie Etiketten",
     "href": "https://groupefnac-my.sharepoint.com/shared?listurl=https%3A%2F%2Fgroupefnac%2Dmy%2Esharepoint%2Ecom%2Fpersonal%2Fdominic%5Fvanmechelen%5Fvandenborre%5Fbe%2FDocuments&id=%2Fpersonal%2Fdominic%5Fvanmechelen%5Fvandenborre%5Fbe%2FDocuments%2F1%2E%20Marketingmateriaal&FolderCTID=0x012000E33B3B97423E164982E371575E4655FD&share=cgqQR5ArmaH%5FQ741z2YWR9oLEgUDNFRsnd04tW6FBZijee36vA",
     "keywords": "Merchandising segmentatie labels",
     "newTab": true,
@@ -742,5 +742,13 @@
     "keywords": "Who is who contactpersonen wie contacteren problemen",
     "newTab": true,
     "focus": true
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Marketing Materiaal",
+    "href": "https://groupefnac.sharepoint.com/:f:/r/sites/BE-Marketing-Shops/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FBE%2DMarketing%2DShops%2FShared%20Documents%2FG%C3%A9n%C3%A9ral&p=true&share=cgqyJOxxS6RNRaCnLm0XkKtAEgUDobl59Lm8c%5FE24hZMLc%2DmRw",
+    "keywords": "Marketing",
+    "newTab": true,
+    "focus": false
   }
 ]
