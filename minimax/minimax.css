@@ -3,7 +3,9 @@
 .minimax-intro p { margin: .45rem 0 0; color: var(--muted); }
 .minimax-panel { min-width: 0; background: var(--white); border: 1px solid var(--quiet-line); border-radius: .65rem; }
 .source-bar, .pagination { padding: .8rem 1rem; }
-.source-steps { margin: 0; padding-inline-start: 1.4rem; }
+.source-bar summary { cursor: pointer; font-weight: 700; }
+.source-bar summary::marker { color: var(--red); }
+.source-steps { margin: .55rem 0 0; padding-inline-start: 1.4rem; }
 .source-steps li + li { margin-top: .5rem; }
 .source-steps a { color: var(--deep-red); font-weight: 700; }
 .pagination, .pagination div { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }

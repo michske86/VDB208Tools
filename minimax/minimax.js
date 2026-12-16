@@ -8,10 +8,12 @@ const columns = [
   "Transfer 1", "Transfer 2", "Transfer 3", "Transfer 4", "Transfer 5", "Transferstatus / datum",
 ];
 const numericColumns = new Set([5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20]);
+const hiddenColumns = new Set([5, 6, 8, 9, 11, 15, 16, 17, 18, 19, 20, 21]);
 const pageSize = 100;
 const numberFormat = new Intl.NumberFormat("nl-BE");
 
 const status = document.querySelector("#status");
+const instructions = document.querySelector("#stappenplan");
 const localFile = document.querySelector("#bestand");
 const region = document.querySelector("#tabelregio");
 const header = document.querySelector("#kolommen");
@@ -22,7 +24,7 @@ const previous = document.querySelector("#vorige");
 const next = document.querySelector("#volgende");
 
 let articles = [];
-let columnCount = columns.length;
+let visibleColumns = [];
 let page = 0;
 let latestFile;
 let currentSource = "";
@@ -91,7 +93,7 @@ function renderPage() {
   const fragment = document.createDocumentFragment();
   for (const article of articles.slice(first, last)) {
     const row = fragment.appendChild(document.createElement("tr"));
-    for (let index = 0; index < columnCount; index += 1) {
+    for (const index of visibleColumns) {
       const cell = row.insertCell();
       cell.textContent = article[index] ?? "";
       if (numericColumns.has(index)) cell.className = "numeric";
@@ -108,13 +110,15 @@ function displayArticles(rows) {
   articles = rows;
   page = 0;
   // The export appends empty CSV fields after the last column.
-  columnCount = rows.reduce((count, row) => {
+  const columnCount = rows.reduce((count, row) => {
     let length = row.length;
     while (length > count && row[length - 1] === "") length -= 1;
     return Math.max(count, length);
   }, columns.length);
+  visibleColumns = Array.from({ length: columnCount }, (_, index) => index)
+    .filter((index) => !hiddenColumns.has(index));
   const row = document.createElement("tr");
-  for (let index = 0; index < columnCount; index += 1) {
+  for (const index of visibleColumns) {
     const cell = row.appendChild(document.createElement("th"));
     cell.scope = "col";
     cell.textContent = columns[index] ?? `Kolom ${index + 1}`;
@@ -145,6 +149,8 @@ async function load(file) {
     displayArticles(rows);
     currentSource = source;
     setStatus(`${source} · ${numberFormat.format(rows.length)} artikelen ingelezen`);
+    if (instructions.contains(document.activeElement)) instructions.querySelector("summary").focus();
+    instructions.open = false;
   } catch {
     if (latestFile !== file) return;
     const message = "Geen geldige minimaxexport gevonden. Kies de MMX file die je bij stap 2 hebt gedownload.";
