@@ -66,7 +66,21 @@
     .header-clock-date { color: #f0e9e9; font-size: .79rem; }
     .header-clock-time { color: var(--white); font-size: 1rem; font-weight: 700; }
 
-    .launch { padding-block: clamp(.85rem, 2vw, 1.5rem) 1rem; }
+    .launchpad-main { --sidebar-column: minmax(11rem, 13rem); --directory-gap: 1rem; padding-bottom: 1.6rem; }
+    .launch { display: grid; grid-template-columns: var(--sidebar-column) minmax(0, 1fr); gap: var(--directory-gap); padding-block: clamp(.85rem, 2vw, 1.5rem) 1rem; }
+    .launch .levering-trigger { width: 100%; justify-content: space-between; gap: .45rem; padding-inline: .8rem; border-color: var(--rose-line); background: var(--soft-red); color: var(--deep-red); text-align: left; }
+    .launch .levering-trigger:hover { border-color: var(--red); background: var(--white); }
+    .levering-trigger span { flex: 0 0 auto; font-size: 1.15rem; line-height: 1; }
+    .levering-vraag { margin: 0; font: 800 1.4rem/1.15 var(--headline); }
+    .levering-vraag:focus { outline: none; }
+    .levering-opties { display: grid; gap: .45rem; }
+    .levering-opties:empty { display: none; }
+    .levering-opties .levering-option { width: 100%; justify-content: flex-start; text-align: left; }
+    .levering-codics { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+    .levering-codics li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: baseline; gap: .55rem; padding: .5rem .65rem; border: 1px solid var(--rose-line); border-radius: .35rem; background: var(--soft-red); }
+    .levering-codics strong { color: var(--deep-red); font-variant-numeric: tabular-nums; }
+    .levering-notities { margin: 0; padding-inline-start: 1.15rem; color: var(--muted); font-size: .9rem; }
+    .levering-notities li + li { margin-top: .35rem; }
     .search { display: flex; align-items: center; gap: .3rem; padding: .25rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--white); }
     .search:focus-within { border-color: var(--red); }
     .search input { flex: 1; min-width: 0; border: 0; border-radius: .4rem; color: var(--ink); background: transparent; padding: .5rem .75rem; font-size: clamp(1rem, 1.6vw, 1.14rem); }
@@ -78,12 +92,13 @@
     .glass { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid; border-radius: 50%; margin: -.17rem .18rem 0 0; }
     .glass::after { position: absolute; content: ""; top: .78rem; left: .78rem; width: .56rem; height: 2px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
 
-    .directory { display: grid; grid-template: "sidebar catalogue work" / minmax(11rem, 13rem) minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; gap: 1rem; }
+    .directory { display: grid; grid-template: "sidebar catalogue work" / var(--sidebar-column) minmax(0, 1fr) minmax(18rem, 22rem); align-items: start; gap: var(--directory-gap); }
     .directory > .sidebar { grid-area: sidebar; }
     .directory > .catalogue { grid-area: catalogue; }
     .directory > .work-panel { grid-area: work; }
     @media (max-width: 62rem) {
-      .directory { grid-template: "sidebar work" "sidebar catalogue" 1fr / minmax(11rem, 13rem) minmax(0, 1fr); gap: .85rem; }
+      .launchpad-main { --directory-gap: .85rem; }
+      .directory { grid-template: "sidebar work" "sidebar catalogue" 1fr / var(--sidebar-column) minmax(0, 1fr); }
     }
     .sidebar { display: grid; align-content: start; gap: .75rem; }
     .sidebar .sidebar-card { min-width: 0; padding: 0; border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); }
@@ -171,10 +186,11 @@
     }
     .sleep-dialog button:hover { background: var(--deep-red); }
     .sleep-dialog button:focus-visible { outline-color: var(--white); }
-    .launchpad-main { padding-bottom: 1.6rem; }
 
     @media (max-width: 720px) {
-      .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
+      .launchpad-main { --directory-gap: .8rem; }
+      .launch { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); }
+      .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); }
       .sections .sidebar-body { display: flex; flex-wrap: wrap; gap: .12rem; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
     }
@@ -183,8 +199,14 @@
       .teamblik-button { min-height: 2.3rem; padding-inline: .4rem; }
       .header-clock-date { font-size: .72rem; }
       .header-clock-time { font-size: .88rem; }
+      .launch { grid-template-columns: minmax(0, 7.7rem) minmax(0, 1fr); gap: .5rem; }
+      .launch .levering-trigger { padding-inline: .5rem; font-size: .85rem; }
       .search button { flex-basis: 3rem; }
       .directory-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 360px) {
+      .launch { grid-template-columns: minmax(0, 1fr); }
+      .launch .levering-trigger { width: fit-content; }
     }
   </style>
   <link rel="stylesheet" href="todo/todo.css?v=10">
@@ -215,6 +237,7 @@
 
   <main class="wrap launchpad-main">
     <div class="launch">
+      <button type="button" class="meld-button levering-trigger" id="levering-open" aria-haspopup="dialog" aria-controls="leveringswizard">Leveringswizard <span aria-hidden="true">›</span></button>
       <form class="search" role="search" action="https://groupefnac-my.sharepoint.com/query" method="get" target="_blank" rel="noopener">
         <label for="zoeken" class="visually-hidden">Zoek tools en procedures of formulieren</label>
         <input id="zoeken" name="q" type="search" placeholder="Waar zoek je naar?" autocomplete="off" maxlength="160" required>
@@ -383,6 +406,25 @@
     </div>
   </dialog>
 
+  <dialog class="meld-dialog" id="leveringswizard" aria-labelledby="levering-titel">
+    <div class="meld-dialog-header">
+      <h2 id="levering-titel">Leveringswizard</h2>
+      <form method="dialog"><button class="meld-button">Sluiten</button></form>
+    </div>
+    <div class="meld-dialog-body" id="levering-inhoud">
+      <h3 id="levering-vraag" class="levering-vraag" tabindex="-1"></h3>
+      <div id="levering-opties" class="levering-opties"></div>
+      <ul id="levering-codics" class="levering-codics" hidden></ul>
+      <ul id="levering-notities" class="levering-notities" hidden></ul>
+      <div class="meld-row">
+        <button type="button" class="meld-button meld-primary" id="levering-kopieer" hidden>Kopieer CODIC’s</button>
+        <button type="button" class="meld-button" id="levering-terug" hidden>Terug</button>
+        <button type="button" class="meld-button" id="levering-opnieuw" hidden>Opnieuw beginnen</button>
+      </div>
+      <p class="meld-status" id="levering-status" role="status"></p>
+    </div>
+  </dialog>
+
   <dialog class="sleep-dialog" id="slaapstand" aria-label="Diestroyers Launchpad in slaapstand">
     <img src="Diestroyers/assets/Logo_Diestroyers_Full.png" width="176" height="176" alt="Diestroyers">
     <button type="button" autofocus>Heractiveer Diestroyers Launchpad</button>
@@ -392,6 +434,7 @@
   <script type="module" src="todo/client.js?v=10"></script>
   <script type="module" src="meldingen/launch.mjs?v=4"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
+  <script type="module" src="levering/wizard.mjs?v=1"></script>
 
 
   <script>
