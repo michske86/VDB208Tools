@@ -1,10 +1,10 @@
 "use strict";
 
 const columns = [
-  "Productgroep", "Artikelnummer", "Artikelnaam", "Artikelstatus", "Klasse",
+  "Productgroep", "Codic", "Artikelnaam", "St.", "Ga.",
   "Verkoop keten 30 d", "Verkoop keten 7 d", "Verkoopprijs",
-  "Verkoop winkel 30 d", "Verkoop winkel 7 d", "Beschikbaar winkel",
-  "Melding", "Soc+Expo", "Minimax", "Beschikbaar depot", "PlanOrdSupl",
+  "Verkoop winkel 30 d", "Verkoop winkel 7 d", "In Shop",
+  "Melding", "dMMX", "MMX", "In Depot", "PlanOrdSupl",
   "Transfer 1", "Transfer 2", "Transfer 3", "Transfer 4", "Transfer 5", "Transferstatus / datum",
 ];
 const numericColumns = new Set([5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20]);
