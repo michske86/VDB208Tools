@@ -23,6 +23,7 @@
       --tile: #fcfaf6;
       --red: #a91623;
       --deep-red: #88111b;
+      --brush-edge: url("Diestroyers/assets/brush-edge.png");
       --soft-red: #fbebeb;
       --rose-line: #e4c4c6;
       --headline: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -68,9 +69,21 @@
       transform: translateY(-160%);
     }
     .skip:focus { transform: none; }
-    .topbar, .bottom-bar { background: #17171b; color: var(--white); }
-    .topbar { border-bottom: 4px solid var(--red); }
+    .topbar, .bottom-bar { position: relative; background: #17171b; color: var(--white); }
+    .topbar { padding-bottom: 4px; }
     .topbar :focus-visible, .bottom-bar :focus-visible { outline-color: var(--white); }
+    .topbar::after, .bottom-bar::before, .panel-heading::before, .procedure-search::before, .dumpingbox-banner a::before {
+      content: "";
+      position: absolute;
+      inset: auto .45rem 0;
+      height: .3rem;
+      background: var(--red);
+      mask: var(--brush-edge) left center / 20rem 100% repeat-x;
+      opacity: .31;
+      pointer-events: none;
+    }
+    .topbar::after, .bottom-bar::before { inset-inline: 0; height: .42rem; opacity: 1; }
+    .bottom-bar::before { top: 0; bottom: auto; }
     .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 4rem; }
     .brand { display: flex; align-items: center; gap: .7rem; margin: 0; }
     .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
@@ -154,8 +167,7 @@
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group-empty { margin: 0; padding: .55rem .85rem; }
-    .panel-heading, .sidebar .panel-heading { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 3rem; margin: 0; padding: .48rem .7rem .48rem 1.05rem; border-radius: .6rem .6rem 0 0; background: var(--section-head); color: var(--ink); font: 800 1.4rem/1.15 var(--headline); }
-    .panel-heading::before { content: ""; position: absolute; inset: .77rem auto .77rem .48rem; width: 3px; border-radius: 2px; background: var(--red); pointer-events: none; }
+    .panel-heading, .sidebar .panel-heading { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 3rem; margin: 0; padding: .48rem .7rem .48rem 1.05rem; border-radius: .6rem .6rem 0 0; background: linear-gradient(var(--red), var(--red)) .48rem center / 3px calc(100% - 1.54rem) no-repeat var(--section-head); color: var(--ink); font: 800 1.4rem/1.15 var(--headline); }
     .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list li { display: flex; min-width: 0; }
     .directory-list a { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: .6rem; min-width: 0; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--quiet-line); border-radius: .38rem; background: var(--tile); font-weight: 650; text-decoration: none; }
@@ -174,6 +186,7 @@
     .procedure-toggle[aria-expanded="true"]::after { margin-top: .2rem; transform: rotate(225deg); }
     .procedure-heading a { display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto; padding: .34rem .5rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--white); font-size: .79rem; font-weight: 650; text-decoration: none; }
     .procedure-heading a:hover { border-color: #e4c4c6; color: var(--deep-red); }
+    .procedure-search, .dumpingbox-banner a { position: relative; }
     .procedure-search { padding: .9rem; border: 1px solid #e7bfc1; border-radius: .6rem; background: var(--soft-red); }
     .procedure-search h2 { margin: 0; font: 700 1.5rem/1.1 var(--headline); }
     .procedure-search p { margin: .25rem 0 .65rem; font-size: .9rem; }
@@ -230,7 +243,7 @@
     }
     .sleep-dialog button:hover { background: var(--deep-red); }
     .sleep-dialog button:focus-visible { outline-color: var(--white); }
-    .bottom-bar { margin-top: auto; border-top: 4px solid var(--red); }
+    .bottom-bar { margin-top: auto; padding-top: 4px; }
     .bottom-bar-inner { display: flex; align-items: center; justify-content: flex-end; min-height: 3.65rem; }
     .back-to-top { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .35rem; text-decoration: none; }
     .back-to-top:hover { background: #ffffff10; }
@@ -262,7 +275,7 @@
       .brand img { width: 1.65rem; height: 1.65rem; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=8">
+  <link rel="stylesheet" href="todo/todo.css?v=9">
   <link rel="stylesheet" href="meldingen/meldingen.css?v=5">
 </head>
 <body>
