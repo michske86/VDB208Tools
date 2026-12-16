@@ -81,6 +81,15 @@
     .levering-codics strong { color: var(--deep-red); font-variant-numeric: tabular-nums; }
     .levering-notities { margin: 0; padding-inline-start: 1.15rem; color: var(--muted); font-size: .9rem; }
     .levering-notities li + li { margin-top: .35rem; }
+    .levering-overzicht { display: grid; gap: .3rem; margin: 0; font-size: .9rem; }
+    .levering-overzicht div { display: grid; grid-template-columns: minmax(7.25rem, 27%) minmax(0, 1fr); gap: .5rem; }
+    .levering-overzicht dt { font-weight: 700; }
+    .levering-overzicht dd { margin: 0; }
+    .levering-opmerkingen, .levering-controle { display: grid; gap: .35rem; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--tile); }
+    .levering-controle { border-color: var(--rose-line); }
+    .levering-opmerkingen h4, .levering-opmerkingen p, .levering-controle h4 { margin: 0; font-size: .9rem; }
+    .levering-opmerkingen p { white-space: pre-line; font-size: .88rem; }
+    .levering-controle .levering-notities { color: var(--ink); }
     .search { display: flex; align-items: center; gap: .3rem; padding: .25rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--white); }
     .search:focus-within { border-color: var(--red); }
     .search input { flex: 1; min-width: 0; border: 0; border-radius: .4rem; color: var(--ink); background: transparent; padding: .5rem .75rem; font-size: clamp(1rem, 1.6vw, 1.14rem); }
@@ -414,8 +423,18 @@
     <div class="meld-dialog-body" id="levering-inhoud">
       <h3 id="levering-vraag" class="levering-vraag" tabindex="-1"></h3>
       <div id="levering-opties" class="levering-opties"></div>
+      <dl id="levering-overzicht" class="levering-overzicht" hidden></dl>
       <ul id="levering-codics" class="levering-codics" hidden></ul>
       <ul id="levering-notities" class="levering-notities" hidden></ul>
+      <section id="levering-opmerkingen" class="levering-opmerkingen" aria-labelledby="levering-opmerkingen-kop" hidden>
+        <h4 id="levering-opmerkingen-kop">Opmerkingen op de bestelbon</h4>
+        <p id="levering-opmerkingstekst"></p>
+        <button type="button" class="meld-button meld-small" id="levering-kopieer-opmerkingen">Kopieer opmerkingen</button>
+      </section>
+      <section id="levering-controle" class="levering-controle" aria-labelledby="levering-controle-kop" hidden>
+        <h4 id="levering-controle-kop">Controleer vóór je boekt</h4>
+        <ul id="levering-controles" class="levering-notities"></ul>
+      </section>
       <div class="meld-row">
         <button type="button" class="meld-button meld-primary" id="levering-kopieer" hidden>Kopieer CODIC’s</button>
         <button type="button" class="meld-button" id="levering-terug" hidden>Terug</button>
@@ -434,7 +453,7 @@
   <script type="module" src="todo/client.js?v=10"></script>
   <script type="module" src="meldingen/launch.mjs?v=4"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
-  <script type="module" src="levering/wizard.mjs?v=1"></script>
+  <script type="module" src="levering/wizard.mjs?v=2"></script>
 
 
   <script>

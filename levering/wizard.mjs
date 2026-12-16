@@ -1,13 +1,17 @@
 import { node } from "../meldingen/ui.mjs";
-import { deliveryStep } from "./rules.mjs?v=1";
+import { deliveryStep } from "./rules.mjs?v=2";
 
 const launch = document.querySelector("#levering-open");
 const dialog = document.querySelector("#leveringswizard");
-const content = dialog.querySelector("#levering-inhoud");
 const title = dialog.querySelector("#levering-vraag");
 const choices = dialog.querySelector("#levering-opties");
 const lines = dialog.querySelector("#levering-codics");
 const notes = dialog.querySelector("#levering-notities");
+const overview = dialog.querySelector("#levering-overzicht");
+const comments = dialog.querySelector("#levering-opmerkingen");
+const commentText = dialog.querySelector("#levering-opmerkingstekst");
+const checks = dialog.querySelector("#levering-controle");
+const checkList = dialog.querySelector("#levering-controles");
 const back = dialog.querySelector("#levering-terug");
 const reset = dialog.querySelector("#levering-opnieuw");
 const copy = dialog.querySelector("#levering-kopieer");
@@ -24,6 +28,18 @@ function render() {
   choices.replaceChildren();
   lines.replaceChildren();
   notes.replaceChildren();
+  overview.replaceChildren();
+  const details = [["Leveringsmodus", step.mode], ["Planning", step.timing]].filter(([, value]) => value);
+  overview.hidden = details.length === 0;
+  for (const [label, value] of details) {
+    const row = node("div");
+    row.append(node("dt", label), node("dd", value));
+    overview.append(row);
+  }
+  commentText.textContent = step.comments?.join("\n") || "";
+  comments.hidden = !step.comments?.length;
+  checkList.replaceChildren(...(step.checks ?? []).map(check => node("li", check)));
+  checks.hidden = !step.checks?.length;
   codes = step.codes ?? [];
   lines.hidden = copy.hidden = codes.length === 0;
   notes.hidden = !step.notes?.length;
@@ -65,11 +81,15 @@ reset.addEventListener("click", () => {
   history = [{}];
   render();
 });
-copy.addEventListener("click", async () => {
+async function copyText(text, feedback) {
   try {
-    await navigator.clipboard.writeText(codes.map(([code]) => code).join("\n"));
-    status.textContent = "CODIC’s gekopieerd.";
+    await navigator.clipboard.writeText(text);
+    status.textContent = feedback;
   } catch {
-    status.textContent = "Kopiëren lukt hier niet. Je kunt de CODIC’s hierboven selecteren.";
+    status.textContent = "Kopiëren lukt hier niet. Je kunt de tekst hierboven selecteren.";
   }
-});
+}
+
+copy.addEventListener("click", () => copyText(codes.map(([code]) => code).join("\n"), "CODIC’s gekopieerd."));
+dialog.querySelector("#levering-kopieer-opmerkingen").addEventListener("click", () =>
+  copyText(commentText.textContent, "Opmerkingen gekopieerd."));

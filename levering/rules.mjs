@@ -1,4 +1,5 @@
-// Bron: Installatiediensten - NL, dia's 8, 10–11, 13–17, 19 en 21.
+// Bronnen: Installatiediensten - NL, Rode Teksten 06.2026 (doc. 1–6) en NL_Flow_Instalatieoverzicht.
+// Bij verschillen volgen de toestelspecifieke CODIC’s de Rode Teksten. Afwijkingen die de bestelling raken staan bij het resultaat.
 const codics = {
   delivery: ["200", "Levering door Vanden Borre"],
   newMount: ["120146", "Tv aan de muur installeren (beugel apart)"],
@@ -7,12 +8,35 @@ const codics = {
   pcBasic: ["999628", "Volledige pc-installatie"],
   pcTransfer: ["999640", "Volledige pc-installatie, begeleiding en gegevensoverdracht"],
   wifi: ["999636", "Nieuw wifi-netwerk installeren en configureren"],
-  dreame: ["999645", "Dreame-robotstofzuiger installeren"]
+  dreame: ["999645", "Dreame-robotstofzuiger installeren"],
+  removeBuiltIn: ["120200", "Oud inbouwtoestel en eventuele sierdeur uitbouwen bij levering van een vrijstaand toestel"],
+  builtLaundry: ["120049", "Wasmachine of droogkast inbouwen"],
+  builtDishwasher: ["120073", "Vaatwasser inbouwen"],
+  fridgeOne: ["120014", "Koelkast of diepvriezer met één deur inbouwen"],
+  fridgeTwo: ["120057", "Koelkast of diepvriezer met twee deuren inbouwen"],
+  builtSbs: ["120243", "Side-by-side of French Doors inbouwen"],
+  sbsStairs: ["122076", "Side-by-side of French Doors via de trap leveren"],
+  sbsDoors: ["122077", "Deuren van side-by-side of French Doors demonteren"],
+  ladder: ["303", "Ladderlift"],
+  oven: ["120228", "Oven of stoomoven inbouwen"],
+  microwave: ["120022", "Microgolfoven inbouwen"],
+  espresso: ["120219", "Espressotoestel inbouwen"],
+  worktop: ["120030", "Houten werkblad aanpassen voor een kookplaat"],
+  socket: ["120189", "Elektrische contactdoos vervangen"],
+  hoodDecor: ["120111", "Decoratieve dampkap of afzuiggroep installeren"],
+  hoodClassic: ["120065", "Klassieke dampkap installeren"],
+  hoodWorktop: ["120222", "Dampkap in het werkblad installeren"],
+  visitHoodWorktop: ["84835", "Verplicht voorbezoek voor een dampkap in het werkblad"],
+  accessory: ["120235", "Warmhoudlade, opberglade of telescopische ovenrails plaatsen"],
+  parcel: ["463523", "Levering via Taxipost"],
+  tvFurniture: ["122044", "Tv-meubel monteren"],
+  cinema: ["120138", "Home Cinema installeren"],
+  smartEquipment: ["8696519", "Smart Connection voor ondersteunde apparatuur"]
 };
 
 const yesNo = [["yes", "Ja"], ["no", "Nee"], ["unknown", "Nog te controleren"]];
 const question = (id, title, options) => ({ id, title, options });
-const receipt = (title, items = [], notes = []) => ({ title, codes: items.map(item => codics[item]), notes });
+const receipt = (title, items = [], notes = [], details = {}) => ({ title, codes: items.map(item => codics[item]), notes, ...details });
 
 const appointment = "De technieker komt na levering of afhaling. De dienst na verkoop neemt contact op voor een afspraak.";
 const postDelivery = "EDD (bpost) en afhaling in de winkel zijn mogelijk. LDD is voor deze installatie niet vereist.";
@@ -23,11 +47,12 @@ function tvAdvice(answers) {
     ["newMount", "Wandmontage met een nieuwe muurbeugel"],
     ["existingMount", "Wandmontage op een bestaande muurbeugel"],
     ["smart", "Alleen Smart connectie tv"],
-    ["deliveryOnly", "Alleen levering, zonder installatiedienst"]
+    ["connectOnly", "Uitpakken en aansluiten, zonder wandmontage"],
+    ["deliveryOnly", "Alleen leveren in de verpakking (Vanden Borre)"]
   ]);
-  if (answers.tvService === "deliveryOnly") return receipt("Levering zonder installatie", [], [
-    "Deze PowerPoint vermeldt CODIC 200 in combinatie met installatiediensten op de leveringsdag. Gebruik voor levering zonder installatiedienst de gewone leveringsprocedure."
-  ]);
+  if (answers.tvService === "deliveryOnly" || answers.tvService === "connectOnly") {
+    return applianceReceipt(answers.tvService === "deliveryOnly" ? "L1" : "L3");
+  }
   if (!answers.deliveryMode) return question("deliveryMode", "Hoe wordt de tv geleverd?", [
     ["ldd", "Vanden Borre-levering (LDD)"],
     ["i2", "LMM in I2"],
@@ -40,6 +65,14 @@ function tvAdvice(answers) {
   const smartNote = "Smart connectie is beschikbaar bij Vanden Borre-leveringen in L3 en I2. Zorg dat de klant zijn app- en wifi-inloggegevens bij de hand heeft.";
   if (answers.tvService === "smart") return receipt("CODIC’s voor de bestelbon", ["delivery", "smart"], [deliveryNote, smartNote]);
 
+  if (!answers.wallType) return question("wallType", "Welk type muur heeft de klant?", [
+    ["solid", "Massieve muur"], ["gyproc", "Gyproc"], ["other", "Ander muurtype"], ["unknown", "Nog te controleren"]
+  ]);
+  if (answers.wallType === "unknown") return receipt("Controleer het muurtype", [], ["Noteer het bevestigde muurtype in de opmerkingen van de bestelbon."]);
+  if (answers.wallType === "gyproc" && !answers.fixedMount) return question("fixedMount", "Wordt er een vaste muurbeugel gebruikt?", yesNo);
+  if (answers.wallType === "gyproc" && answers.fixedMount !== "yes") return receipt("Controleer de muurbeugel", [], [
+    "Voor gyproc laat het leveringsschema alleen montage met een vaste beugel toe."
+  ]);
   if (!answers.wall) return question("wall", "Laat de muur wandmontage toe?", yesNo);
   if (answers.wall !== "yes") return receipt("Wandmontage eerst controleren", [], [
     answers.wall === "no"
@@ -67,13 +100,24 @@ function tvAdvice(answers) {
   } else {
     notes.push("Vraag de klant de app- en wifi-inloggegevens klaar te houden voor de installatie.");
   }
-  return receipt("CODIC’s voor de bestelbon", items, notes);
+  const wallType = { solid: "massieve muur", gyproc: "gyproc", other: "[specificeer muurtype]" }[answers.wallType];
+  return receipt("CODIC’s voor de bestelbon", items, notes, {
+    mode: answers.deliveryMode === "i2" ? "I2 (LMM)" : "I2 voor wandmontage (controleer de gekozen VDB-route)",
+    timing: "Vanaf D+3 volgens het leveringsschema",
+    comments: ["Type muur: " + wallType],
+    checks: answers.tvService === "existingMount"
+      ? ["De bronnen noemen verschillende prijzen bij 120145. Controleer het actuele tarief in het bestelsysteem."]
+      : []
+  });
 }
 
 export function deliveryStep(answers) {
   if (!answers.product) return question("product", "Voor welk toestel zoekt de klant een installatiedienst?", [
-    ["tv", "Tv"], ["pc", "Pc of wifi-netwerk"], ["dreame", "Dreame-robotstofzuiger"]
+    ["tv", "Tv"], ["appliances", "Groot huishoudtoestel of inbouwapparaat"], ["pc", "Pc of wifi-netwerk"],
+    ["dreame", "Dreame-robotstofzuiger"], ["other", "Tv-meubel, Home Cinema, pakje of bijzondere levering"]
   ]);
+  if (answers.product === "appliances") return applianceStep(answers);
+  if (answers.product === "other") return otherDeliveryStep(answers);
   if (!answers.order) return question("order", "Kan de dienst op dezelfde bestelbon als het toestel?", [
     ["same", "Ja, het toestel staat op deze open bestelbon"],
     ["after", "Nee, het toestel is gefactureerd of staat op een andere bestelbon"],
@@ -104,4 +148,223 @@ export function deliveryStep(answers) {
     appointment, postDelivery,
     "Vraag de klant om het wifi-wachtwoord en toegang tot e-mail klaar te houden en de vloer vooraf vrij te maken."
   ]);
+}
+
+const applianceGroups = {
+  laundry: [["washer", "Wasmachine"], ["dryer", "Droogkast"], ["builtLaundry", "Inbouwwasmachine of -droogkast"]],
+  cold: [["fridge", "Koelkast of diepvriezer"], ["builtFridge", "Inbouwkoelkast of -diepvriezer"], ["sbs", "Side-by-side of French Doors"]],
+  dishes: [["dishwasher", "Vrijstaande vaatwasser of onderbouw"], ["builtDishwasher", "Inbouwvaatwasser"]],
+  cooking: [
+    ["range", "Vrijstaand elektrisch, keramisch of inductiefornuis"], ["gasRange", "Vrijstaand gasfornuis"],
+    ["oven", "Inbouwoven of stoomoven"], ["microwave", "Inbouwmicrogolfoven"], ["cooktop", "Inbouwkookplaat"],
+    ["hood", "Dampkap of afzuiggroep"], ["espresso", "Inbouwespressotoestel"], ["accessory", "Inbouwaccessoire (lade of rails)"]
+  ]
+};
+
+const standardConnection = "Controleer of de bestaande aansluiting conform is en binnen de afstand uit de Rode Teksten ligt. Voor L3 geldt normaal maximaal 1 meter.";
+const connectedModes = { L1: "L1 · leveren in de verpakking", L3: "L3 · uitpakken en aansluiten", I2: "I2 · aansluiten en inbouwen" };
+const doorCheck = "Het leveringsschema noemt D+2 bij deuromkering. De Rode Teksten sluiten D+1 en D+2 uit. Controleer de eerst beschikbare datum in de planning.";
+
+function applianceReceipt(mode, extra = [], { notes = [], timing = "", comments = [], checks = [], title } = {}) {
+  const keys = ["delivery", ...extra];
+  return receipt(title ?? (keys.length > 1 ? "CODIC’s voor de bestelbon" : "CODIC voor de bestelbon"), keys, notes, {
+    mode: connectedModes[mode] ?? mode, timing, comments, checks
+  });
+}
+
+function gasAdvice(a, mode, extra = [], details = {}) {
+  if (!a.gasType) return question("gasType", "Welke gasaansluiting heeft de klant?", [
+    ["Aardgas", "Aardgas"], ["Butaan", "Butaan"], ["Propaan", "Propaan"], ["unknown", "Nog te controleren"]
+  ]);
+  if (a.gasType === "unknown") return receipt("Controleer eerst de gasaansluiting", [], [
+    "Laat de Vragenlijst Klant GAS invullen en controleer het gastype vóór je de installatie boekt."
+  ]);
+  if (!a.jets) return question("jets", "Zijn optionele gassproeiers nodig?", yesNo);
+  const notes = [...(details.notes ?? []), "Laat de Vragenlijst Klant GAS invullen en laat de juiste aansluitset controleren."];
+  const comments = [...(details.comments ?? []), "Gastype: " + a.gasType];
+  const checks = [...(details.checks ?? [])];
+  if (a.jets === "yes") comments.push("Optionele gassproeiers vereist.");
+  if (a.jets === "unknown") checks.push("Controleer of optionele gassproeiers nodig zijn.");
+  return applianceReceipt(mode, extra, {
+    notes, comments, checks,
+    timing: a.jets === "no" ? "Geen D+1 of D+2 volgens de Rode Teksten" : "Spreek nog geen leverdatum af"
+  });
+}
+
+function sbsAdvice(a) {
+  if (!a.stairs) return question("stairs", "Hoeveel treden moet dit toestel op de leveringsroute over?", [
+    ["few", "0 tot 2 treden"], ["three", "Exact 3 treden"], ["more", "4 tot 10 treden"], ["ladder", "Meer dan 10 treden"], ["unknown", "Nog te controleren"]
+  ]);
+  if (a.stairs === "unknown") return receipt("Controleer eerst de leveringsroute", [], ["Vraag naar het aantal treden en of het toestel door de deuropening kan."]);
+  if (a.stairs === "ladder") return applianceReceipt("L1", ["ladder"], {
+    timing: "Geen D+1 of D+2",
+    checks: ["Boek de ladderlift voor levering via een raam. Stem een eventuele installatie apart af met de planning."],
+    comments: ["Side-by-side of French Doors, meer dan 10 treden."]
+  });
+  const extra = a.stairs === "more" ? ["sbsStairs"] : [];
+  const checks = a.stairs === "three" ? ["De Rode Teksten noemen zowel maximaal 3 treden als een toeslag vanaf 3 treden. Controleer of 122076 nodig is."] : [];
+  const comments = a.stairs === "more" ? ["Side-by-side of French Doors, 4 tot 10 treden."] : [];
+  if (!a.removeDoors) return question("removeDoors", "Moeten de deuren van het nieuwe toestel gedemonteerd worden voor de doorgang?", yesNo);
+  if (a.removeDoors === "yes") { extra.push("sbsDoors"); comments.push("Deuren van het nieuwe toestel demonteren voor de doorgang."); }
+  if (a.removeDoors === "unknown") checks.push("Controleer de doorgang en of deurdemontage nodig is.");
+  if (a.install === "no") return applianceReceipt("L1", extra, { comments, checks });
+  if (!a.built) return question("built", "Moet dit toestel ingebouwd worden?", [["yes", "Ja"], ["no", "Nee, het staat vrij"]]);
+  if (a.built === "yes") extra.push("builtSbs");
+  return applianceReceipt(a.built === "yes" ? "I2" : "L3", extra, {
+    notes: ["Bij aansluiting geldt maximaal 1,50 m tot een conform stopcontact en de watertoevoer."], checks, comments
+  });
+}
+
+function hoodAdvice(a) {
+  if (!a.hood) return question("hood", "Welk type dampkap gaat de klant installeren?", [
+    ["hoodDecor", "Decoratieve dampkap of afzuiggroep"], ["hoodClassic", "Klassieke dampkap"],
+    ["hoodWorktop", "Dampkap in het werkblad"], ["unsupported", "Eilanddampkap of dampkap met externe motor"]
+  ]);
+  if (a.hood === "unsupported") return applianceReceipt("L1", [], {
+    notes: ["De Rode Teksten bieden voor dit type alleen levering zonder installatie aan."]
+  });
+  if (a.hood === "hoodWorktop") {
+    if (!a.visit) return question("visit", "Is het verplichte voorbezoek al uitgevoerd?", yesNo);
+    if (a.visit !== "yes") return receipt("Boek eerst het verplichte voorbezoek", ["visitHoodWorktop"], [
+      "Gebruik I1 voor het voorbezoek. Bevestig de installatie met CODIC 120222 pas na het voorbezoek."
+    ], { mode: "I1 · voorbezoek" });
+  }
+  return applianceReceipt("I2", [a.hood], {
+    notes: ["Controleer de bestaande afvoer. De installateur sluit daarop aan zonder een nieuw gat in de buitenmuur te maken."]
+  });
+}
+
+function cooktopAdvice(a) {
+  if (!a.cooktop) return question("cooktop", "Welk type kookplaat wordt ingebouwd?", [
+    ["electric", "Elektrisch, keramisch of inductie"], ["gas", "Gas"], ["extractor", "Met geïntegreerde dampkap"]
+  ]);
+  if (a.cooktop === "extractor") return applianceReceipt("Controleer de installatie in de bestelapp", [], {
+    checks: ["Het leveringsschema verwijst naar de Rode Teksten. De bronnen geven geen aparte forfaitcode voor een kookplaat met geïntegreerde dampkap. Controleer het toestel vóór je de installatie boekt."]
+  });
+  if (!a.worktop) return question("worktop", "Moet het werkblad worden uitgesneden of aangepast?", [
+    ["none", "Nee, de bestaande uitsparing past"], ["wood", "Ja, in hout, MDF of multiplex"],
+    ["other", "Ja, in steen, composiet, metaal of een ander materiaal"], ["unknown", "Nog te controleren"]
+  ]);
+  if (a.worktop === "unknown" || a.worktop === "other") return receipt("Controleer eerst het werkblad", [], [
+    "Het forfait voor uitsnijden of aanpassen geldt voor hout, MDF of multiplex. Laat een andere of onbekende situatie eerst beoordelen."
+  ]);
+  if (a.worktop === "wood" && !a.socket) return question("socket", "Moet ook een bestaande elektrische opbouwcontactdoos worden vervangen?", yesNo);
+  const extra = a.worktop === "wood" ? ["worktop"] : [];
+  if (a.socket === "yes") extra.push("socket");
+  const mode = a.worktop === "wood" ? "I2" : "L3";
+  const checks = ["Het flowoverzicht noemt 120073 bij de kookplaat. De Rode Teksten gebruiken die code voor vaatwassers en vermelden 120030 voor het aanpassen van het werkblad. Controleer de installatiekeuze in de bestelapp."];
+  if (a.socket === "unknown") checks.push("Controleer of vervanging van de opbouwcontactdoos nodig is.");
+  const details = { notes: [standardConnection], checks, timing: mode === "I2" ? "Vanaf D+2 volgens het leveringsschema" : "" };
+  return a.cooktop === "gas" ? gasAdvice(a, mode, extra, details) : applianceReceipt(mode, extra, details);
+}
+
+function applianceStep(a) {
+  if (!a.group) return question("group", "Om welke toestelgroep gaat het?", [
+    ["laundry", "Wasmachine en droogkast"], ["cold", "Koelkast en diepvriezer"],
+    ["dishes", "Vaatwasser"], ["cooking", "Fornuis, kookplaat en overige inbouw"]
+  ]);
+  if (!a.appliance) return question("appliance", "Welk toestel wordt geleverd?", applianceGroups[a.group]);
+  if (!a.install) return question("install", "Wil de klant dat Vanden Borre het toestel uitpakt en aansluit of inbouwt?", [
+    ["yes", "Ja, aansluiten of inbouwen"], ["no", "Nee, alleen leveren in de verpakking"]
+  ]);
+  if (a.appliance === "sbs") return sbsAdvice(a);
+  if (a.appliance === "accessory") {
+    if (!a.together) return question("together", "Wordt het accessoire samen met een ander toestel geleverd?", yesNo);
+    if (a.together === "unknown") return receipt("Controleer of de levering gecombineerd is", [], [
+      "Volgens de Rode Teksten is de levering van het accessoire gratis als het samen met een ander geleverd toestel meegaat."
+    ]);
+    const items = a.together === "yes" ? [] : ["delivery"];
+    if (a.install === "yes") items.push("accessory");
+    return receipt(items.length ? "CODIC’s voor de bestelbon" : "Gecombineerde levering", items, [
+      a.together === "yes" ? "Bij gezamenlijke levering is er geen extra leverings-CODIC voor het accessoire." : "Reken levering aan voor het afzonderlijk geleverde accessoire."
+    ], { mode: a.install === "yes" ? connectedModes.I2 : connectedModes.L1 });
+  }
+  if (a.install === "no") return applianceReceipt("L1");
+  if (a.appliance === "hood") return hoodAdvice(a);
+  if (a.appliance === "cooktop") return cooktopAdvice(a);
+  if (a.appliance === "gasRange") return gasAdvice(a, "L3");
+
+  if (["washer", "dryer", "fridge"].includes(a.appliance)) {
+    if (a.appliance !== "washer" && !a.door) return question("door", "Moet de draairichting van de deur worden omgekeerd?", yesNo);
+    if (a.appliance !== "fridge" && !a.stack) return question("stack", "Moet de droogkast op de wasmachine worden geplaatst?", [["yes", "Ja"], ["no", "Nee"]]);
+    return applianceReceipt("L3", [], {
+      timing: a.door === "yes" ? "Controleer de eerst beschikbare leverdatum" : a.door === "no" ? "Vanaf D+1 volgens het leveringsschema" : "",
+      notes: [standardConnection],
+      comments: [a.door === "yes" && "Draairichting van de deur omkeren.", a.stack === "yes" && "Droogkast op de wasmachine plaatsen."].filter(Boolean),
+      checks: a.door === "yes" ? [doorCheck] : a.door === "unknown" ? ["Controleer de draairichting vóór je een leverdatum afspreekt."] : []
+    });
+  }
+
+  if (a.appliance === "range") {
+    if (!a.cable) return question("cable", "Is de geschikte aansluitkabel bij het fornuis meegeleverd?", yesNo);
+    return applianceReceipt("L3", [], {
+      notes: [standardConnection],
+      checks: a.cable === "no" ? ["Voeg de passende aansluitkabel als apart artikel toe."] :
+        a.cable === "unknown" ? ["Controleer of de passende aansluitkabel meegeleverd is."] : []
+    });
+  }
+
+  if (a.appliance === "dishwasher") {
+    if (!a.oldBuilt) return question("oldBuilt", "Moet Vanden Borre een oude inbouwvaatwasser uitbouwen?", yesNo);
+    return applianceReceipt("L3", a.oldBuilt === "yes" ? ["removeBuiltIn"] : [], {
+      notes: [standardConnection],
+      timing: a.oldBuilt === "yes" ? "Vanaf D+2 volgens het leveringsschema" : "",
+      comments: a.oldBuilt === "yes" ? ["Oude inbouwvaatwasser en eventuele sierdeur uitbouwen."] : [],
+      checks: a.oldBuilt === "yes" ? ["Gebruik de toestelspecifieke code 120200 uit de Rode Teksten. Het flowoverzicht vermeldt 1202200. Controleer de artikelnaam bij invoer."] :
+        a.oldBuilt === "unknown" ? ["Controleer of een oud inbouwtoestel gedemonteerd moet worden."] : []
+    });
+  }
+
+  if (a.appliance === "builtFridge" && !a.fridgeDoors) {
+    return question("fridgeDoors", "Hoeveel deuren heeft het inbouwtoestel?", [["fridgeOne", "Eén deur"], ["fridgeTwo", "Twee deuren"]]);
+  }
+  if (a.appliance === "oven" && !a.socket) return question("socket", "Moet ook een bestaande elektrische contactdoos worden vervangen?", yesNo);
+  const extra = [a.fridgeDoors || a.appliance];
+  if (a.socket === "yes") extra.push("socket");
+  const checks = [];
+  if (a.appliance === "oven") checks.push("De Rode Teksten plaatsen de inbouw van een oven of stoomoven in I2. Het flowoverzicht noemt L3. Controleer de modus in de bestelapp.");
+  if (a.socket === "unknown") checks.push("Controleer of vervanging van de contactdoos nodig is.");
+  return applianceReceipt("I2", extra, {
+    notes: [standardConnection],
+    checks,
+    timing: ["builtDishwasher", "oven", "microwave"].includes(a.appliance) ? "Vanaf D+2 volgens het leveringsschema" : ""
+  });
+}
+
+function otherDeliveryStep(a) {
+  if (!a.otherService) return question("otherService", "Waarvoor wil je de bestelbon invullen?", [
+    ["parcel", "Pakjeslevering (PEM, audio, multimedia, telefonie of accessoires)"],
+    ["tvFurniture", "Tv-meubel"], ["cinema", "Home Cinema of multiroom"], ["ladder", "Levering met ladderlift"]
+  ]);
+  if (a.otherService === "ladder") return applianceReceipt("L1", ["ladder"], {
+    timing: "Geen D+1 of D+2", notes: ["Voor levering via een raam. Volgens de Rode Teksten verplicht vanaf de vierde verdieping zonder lift en bij side-by-side of French Doors met meer dan tien treden."]
+  });
+  if (a.otherService === "tvFurniture") {
+    if (!a.install) return question("install", "Moet het tv-meubel gemonteerd worden?", [["yes", "Ja"], ["no", "Nee"]]);
+    return applianceReceipt("L1", a.install === "yes" ? ["tvFurniture"] : []);
+  }
+  if (a.otherService === "cinema") {
+    if (!a.cinema) return question("cinema", "Welke dienst wil de klant?", [
+      ["delivery", "Alleen leveren in de verpakking"], ["basic", "Aansluiten en afstellen"], ["full", "Installeren en luidsprekers bevestigen"],
+      ["smart", "Installatie met Smart Connection voor Bose of Sonos"]
+    ]);
+    if (a.cinema === "delivery") return applianceReceipt("L1");
+    if (a.cinema === "basic") return applianceReceipt("L3");
+    return applianceReceipt("I2", a.cinema === "smart" ? ["cinema", "smartEquipment"] : ["cinema"], {
+      notes: a.cinema === "smart" ? ["Controleer of het Bose- of Sonos-toestel een app nodig heeft en op het bestaande netwerk kan worden aangesloten."] : []
+    });
+  }
+  if (!a.parcel) return question("parcel", "Welke leveringswijze is beschikbaar op de productpagina?", [
+    ["depot", "Taxipost uit het depot (EDD)"], ["store", "Taxipost uit de winkel (EDM)"],
+    ["vdb", "Vanden Borre-levering in L1"], ["unknown", "Nog te controleren"]
+  ]);
+  if (a.parcel === "vdb") return applianceReceipt("L1");
+  if (a.parcel === "unknown") return receipt("Controleer eerst de leveringswijze", [], ["Kijk op de productpagina welke leveringswijze voor het toestel aangeboden wordt."]);
+  if (!a.parcelEligible) return question("parcelEligible", "Is de zending volledig betaald, minder dan € 5.000 waard en binnen de Taxipost-limieten?", [
+    ["yes", "Ja, zwaarste pak < 30 kg en doosomtrek < 300 cm"], ["no", "Nee of nog te controleren"]
+  ]);
+  if (a.parcelEligible !== "yes") return receipt("Taxipost eerst controleren", [], ["Gebruik deze route pas als aan alle voorwaarden is voldaan."]);
+  return receipt("CODIC voor de bestelbon", ["parcel"], [
+    "Verwittig de klant dat Taxipost levert en noteer het e-mailadres op de bestelbon. Taxipost sluit het toestel niet aan en neemt geen oud toestel terug."
+  ], { mode: a.parcel === "depot" ? "EDD · depotvoorraad" : "EDM · winkelvoorraad", timing: a.parcel === "depot" ? "D+1 volgens de Rode Teksten" : "D+3 volgens de Rode Teksten" });
 }
