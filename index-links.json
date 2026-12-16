@@ -489,18 +489,18 @@
   },
   {
     "group": "winkelwerking",
-    "label": "Ecolabels",
-    "href": "https://eprel.ec.europa.eu/screen/home",
-    "keywords": "energie label eprel",
-    "newTab": true,
-    "focus": false
-  },
-  {
-    "group": "winkelwerking",
     "label": "Minimax Analyse",
     "href": "minimax/index.html",
     "keywords": "minimax minimum maximum winkelvoorraad stock assortiment csv",
     "newTab": false,
+    "focus": false
+  },
+  {
+    "group": "winkelwerking",
+    "label": "Installatiegids Demo's MM",
+    "href": "https://drive.google.com/file/d/1p0utww9sGEqB7F9GhqfcvHC7bqOR271h/edit",
+    "keywords": "Merchandising multimedia smartphone tablet chromebook ebook gsm Apple Samsung Lenovo Motorola Kobo Xiaomi tablet",
+    "newTab": true,
     "focus": false
   },
   {
@@ -729,17 +729,17 @@
   },
   {
     "group": "winkelwerking",
-    "label": "Installatiegids Demo's MM",
-    "href": "https://drive.google.com/file/d/1p0utww9sGEqB7F9GhqfcvHC7bqOR271h/edit",
-    "keywords": "Merchandising multimedia smartphone tablet chromebook ebook gsm Apple Samsung Lenovo Motorola Kobo Xiaomi tablet",
+    "label": "Ecolabels",
+    "href": "https://eprel.ec.europa.eu/screen/home",
+    "keywords": "energie label eprel",
     "newTab": true,
     "focus": false
   },
   {
     "group": "winkelwerking",
-    "label": "Segmentatie Etiketten",
-    "href": "https://groupefnac-my.sharepoint.com/:f:/r/personal/mgr_208_vandenborre_be/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmgr%5F208%5Fvandenborre%5Fbe%2FDocuments%2FMerchandising&share=cgpu17D7alWFQbxAUTqdZDCTEgUDyRGpu6ma5x2QQF1Ov4zodQ",
-    "keywords": "Merchandising segmentatie labels",
+    "label": "Marketing Materiaal (MGR Acc)",
+    "href": "https://groupefnac.sharepoint.com/:f:/r/sites/BE-Marketing-Shops/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FBE%2DMarketing%2DShops%2FShared%20Documents%2FG%C3%A9n%C3%A9ral&p=true&share=cgqyJOxxS6RNRaCnLm0XkKtAEgUDobl59Lm8c%5FE24hZMLc%2DmRw",
+    "keywords": "Marketing",
     "newTab": true,
     "focus": false
   },
@@ -753,9 +753,9 @@
   },
   {
     "group": "winkelwerking",
-    "label": "Marketing Materiaal",
-    "href": "https://groupefnac.sharepoint.com/:f:/r/sites/BE-Marketing-Shops/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FBE%2DMarketing%2DShops%2FShared%20Documents%2FG%C3%A9n%C3%A9ral&p=true&share=cgqyJOxxS6RNRaCnLm0XkKtAEgUDobl59Lm8c%5FE24hZMLc%2DmRw",
-    "keywords": "Marketing",
+    "label": "Segmentatie Etiketten",
+    "href": "https://groupefnac-my.sharepoint.com/:f:/r/personal/mgr_208_vandenborre_be/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmgr%5F208%5Fvandenborre%5Fbe%2FDocuments%2FMerchandising&share=cgpu17D7alWFQbxAUTqdZDCTEgUDyRGpu6ma5x2QQF1Ov4zodQ",
+    "keywords": "Merchandising segmentatie labels",
     "newTab": true,
     "focus": false
   }
