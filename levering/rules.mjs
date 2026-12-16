@@ -36,10 +36,13 @@ const codics = {
 
 const yesNo = [["yes", "Ja"], ["no", "Nee"], ["unknown", "Nog te controleren"]];
 const question = (id, title, options) => ({ id, title, options });
-const receipt = (title, items = [], notes = [], details = {}) => ({ title, codes: items.map(item => codics[item]), notes, ...details });
+const receipt = (title, items = [], notes = [], details = {}) => ({
+  title, codes: items.map(item => codics[item]), notes, delivery: items.includes("delivery"), ...details
+});
 
 const appointment = "De technieker komt na levering of afhaling. De dienst na verkoop neemt contact op voor een afspraak.";
-const postDelivery = "EDD (bpost) en afhaling in de winkel zijn mogelijk. LDD is voor deze installatie niet vereist.";
+const ladderTiming = "Geen D+1 of D+2";
+const ladderNote = "Lever via een raam met ladderlift in L1. De ladderlift is verplicht vanaf de vierde verdieping zonder lift en bij side-by-side of French Doors met meer dan tien treden.";
 const tvEligibility = "Gebruik LDD bij Vanden Borre-levering of LMM in I2 voor installatie op de leveringsdag.";
 
 function tvAdvice(answers) {
@@ -109,12 +112,46 @@ function tvAdvice(answers) {
 }
 
 export function deliveryStep(answers) {
-  if (!answers.product) return question("product", "Voor welk toestel zoekt de klant een installatiedienst?", [
-    ["tv", "Tv"], ["appliances", "Groot huishoudtoestel of inbouwapparaat"], ["pc", "Pc of wifi-netwerk"],
-    ["dreame", "Dreame-robotstofzuiger"], ["other", "Tv-meubel, Home Cinema, pakje of bijzondere levering"]
+  const step = serviceStep(answers);
+  if (!step.delivery) return step;
+
+  if (answers.product === "tv" && !answers.furniture) {
+    return question("furniture", "Moet Vanden Borre ook een tv-meubel monteren?", [["yes", "Ja, ook het tv-meubel monteren"], ["no", "Nee"]]);
+  }
+  if (!answers.ladderlift) {
+    return question("ladderlift", step.requiresLadder
+      ? "Voor meer dan 10 treden is een ladderlift verplicht. Kan de levering via een raam?"
+      : "Is een ladderlift nodig voor deze levering?", [
+      ["yes", "Ja, leveren met ladderlift"], ["no", "Nee"], ["unknown", "Nog te controleren"]
+    ]);
+  }
+  if (answers.ladderlift === "unknown" || (step.requiresLadder && answers.ladderlift === "no")) {
+    return receipt("Controleer eerst de leveringsroute", [], [ladderNote, "Bevestig de toegang en de mogelijkheid van de ladderlift voordat je een leverdatum afspreekt."]);
+  }
+
+  const withFurniture = answers.furniture === "yes";
+  if (answers.ladderlift === "yes") return ladderReceipt(step, withFurniture);
+  if (!withFurniture) return step;
+  return {
+    ...step, title: "CODIC’s voor de bestelbon", codes: [...step.codes, codics.tvFurniture],
+    notes: [...step.notes, "Boek de montage van het tv-meubel als aparte dienst in L1."]
+  };
+}
+
+function serviceStep(answers) {
+  if (!answers.product) return question("product", "Waarvoor wil je de bestelbon invullen?", [
+    ["tv", "Tv"], ["appliances", "Groot huishoudtoestel of inbouwapparaat"],
+    ["pc", "Pc of wifi-netwerk"], ["dreame", "Dreame-robotstofzuiger"],
+    ["cinema", "Home Cinema / multiroom"], ["taxipost", "Taxipost"], ["visits", "Voorbezoeken"],
+    ["other", "Andere Vanden Borre-levering"]
   ]);
   if (answers.product === "appliances") return applianceStep(answers);
-  if (answers.product === "other") return otherDeliveryStep(answers);
+  if (answers.product === "cinema") return cinemaAdvice(answers);
+  if (answers.product === "taxipost") return taxipostAdvice(answers);
+  if (answers.product === "visits") return visitAdvice(answers);
+  if (answers.product === "other") return applianceReceipt("L1", [], {
+    notes: ["Controleer op de productpagina of Vanden Borre-levering in L1 voor dit artikel beschikbaar is."]
+  });
   if (!answers.order) return question("order", "Kan de dienst op dezelfde bestelbon als het toestel?", [
     ["same", "Ja, het toestel staat op deze open bestelbon"],
     ["after", "Nee, het toestel is gefactureerd of staat op een andere bestelbon"],
@@ -132,17 +169,15 @@ export function deliveryStep(answers) {
       ["pcTransfer", "Volledige installatie met gegevensoverdracht en begeleiding"],
       ["wifi", "Een nieuw wifi-netwerk installeren en configureren"]
     ]);
-    const notes = [appointment, postDelivery];
-    if (answers.pcService === "pcTransfer") notes.push("Gegevensoverdracht tot 100 GB en één uur uitleg zijn inbegrepen.");
-    return receipt("CODIC voor de bestelbon", [answers.pcService], notes);
+    const notes = answers.pcService === "pcTransfer" ? ["Gegevensoverdracht tot 100 GB en één uur uitleg zijn inbegrepen."] : [];
+    return postDeliveryAdvice(answers, answers.pcService, notes);
   }
 
   if (!answers.floor) return question("floor", "Gaat het om één verdieping zonder niveauverschillen?", yesNo);
   if (answers.floor !== "yes") return receipt("Controleer of de Dreame-installatie mogelijk is", [], [
     "Deze dienst is uitsluitend geldig voor één verdieping zonder niveauverschillen."
   ]);
-  return receipt("CODIC voor de bestelbon", ["dreame"], [
-    appointment, postDelivery,
+  return postDeliveryAdvice(answers, "dreame", [
     "Vraag de klant om het wifi-wachtwoord en toegang tot e-mail klaar te houden en de vloer vooraf vrij te maken."
   ]);
 }
@@ -192,11 +227,10 @@ function sbsAdvice(a) {
     ["few", "0 tot 2 treden"], ["three", "Exact 3 treden"], ["more", "4 tot 10 treden"], ["ladder", "Meer dan 10 treden"], ["unknown", "Nog te controleren"]
   ]);
   if (a.stairs === "unknown") return receipt("Controleer eerst de leveringsroute", [], ["Vraag naar het aantal treden en of het toestel door de deuropening kan."]);
-  if (a.stairs === "ladder") return applianceReceipt("L1", ["ladder"], {
-    timing: "Geen D+1 of D+2",
-    checks: ["Boek de ladderlift voor levering via een raam. Stem een eventuele installatie apart af met de planning."],
-    comments: ["Side-by-side of French Doors, meer dan 10 treden."]
-  });
+  if (a.stairs === "ladder") {
+    const step = applianceReceipt("L1", [], { comments: ["Side-by-side of French Doors, meer dan 10 treden."] });
+    return { ...step, requiresLadder: true, separateInstallation: a.install === "yes" };
+  }
   const extra = a.stairs === "more" ? ["sbsStairs"] : [];
   const checks = a.stairs === "three" ? ["De Rode Teksten noemen maximaal 3 treden en een toeslag tussen 3 en 10 treden. Controleer specifiek voor 3 treden of 122076 nodig is."] : [];
   const comments = a.stairs === "more" ? ["Side-by-side of French Doors, 4 tot 10 treden."] : [];
@@ -272,7 +306,7 @@ function applianceStep(a) {
     if (a.install === "yes") items.push("accessory");
     return receipt(items.length ? "CODIC’s voor de bestelbon" : "Gecombineerde levering", items, [
       a.together === "yes" ? "Bij gezamenlijke levering is er geen extra leverings-CODIC voor het accessoire." : "Reken levering aan voor het afzonderlijk geleverde accessoire."
-    ], { mode: a.install === "yes" ? connectedModes.I2 : connectedModes.L1 });
+    ], { mode: a.install === "yes" ? connectedModes.I2 : connectedModes.L1, delivery: true });
   }
   if (a.install === "no") return applianceReceipt("L1");
   if (a.appliance === "hood") return hoodAdvice(a);
@@ -324,40 +358,82 @@ function applianceStep(a) {
   });
 }
 
-function otherDeliveryStep(a) {
-  if (!a.otherService) return question("otherService", "Waarvoor wil je de bestelbon invullen?", [
-    ["parcel", "Pakjeslevering (PEM, audio, multimedia, telefonie of accessoires)"],
-    ["tvFurniture", "Tv-meubel"], ["cinema", "Home Cinema of multiroom"], ["ladder", "Levering met ladderlift"]
+const visitTypes = {
+  washer: ["Inbouwwasmachine", "84840", "84845"],
+  dishwasher: ["Inbouwvaatwasser", "84859", "84864"],
+  dryer: ["Inbouwdroogkast", "84867", "84872"],
+  wine: ["Inbouwwijnkast", "84875", "84880"],
+  fridge: ["Inbouwkoelkast of -diepvriezer", "84883", "84888"],
+  oven: ["Inbouwmicrogolfoven, stoomoven of oven", "84891", "84896"],
+  cooktop: ["Inbouwkookplaat", "84905", "84910"],
+  hood: ["Dampkap", "84832", "84837"],
+  worktop: ["Dampkap in het werkblad (verplicht voorbezoek)", "84835"],
+  tv: ["Tv", "84824", "84829"],
+  wired: ["Bedraad multimediasysteem", "84816", "84821"],
+  wireless: ["Draadloos multimediasysteem", "84808", "84813"]
+};
+
+function visitAdvice(a) {
+  if (!a.visitProduct) return question("visitProduct", "Voor welk toestel wil je een voorbezoek boeken?",
+    Object.entries(visitTypes).map(([id, [label]]) => [id, label]));
+  const [label, first, extra] = visitTypes[a.visitProduct];
+  if (extra && !a.visitOrder) return question("visitOrder", "Is dit het eerste toestel van het voorbezoek of een extra toestel?", [
+    ["first", "Eerste of enige toestel"], ["extra", "Extra toestel tijdens hetzelfde voorbezoek"]
   ]);
-  if (a.otherService === "ladder") return applianceReceipt("L1", ["ladder"], {
-    timing: "Geen D+1 of D+2", notes: ["Voor levering via een raam. Volgens de Rode Teksten verplicht vanaf de vierde verdieping zonder lift en bij side-by-side of French Doors met meer dan tien treden."]
+  const code = a.visitOrder === "extra" ? extra : first;
+  const step = receipt("CODIC voor het voorbezoek", [], [], { mode: "I1 · voorbezoek" });
+  return { ...step, codes: [[code, "Voorbezoek · " + label]] };
+}
+
+function ladderReceipt(step, withFurniture) {
+  const deliveryCode = step.codes.includes(codics.delivery) ? [codics.delivery] : [];
+  const deferredCodes = step.afterDelivery ? step.codes.filter(code => code !== codics.delivery) : [];
+  const toConfirm = step.afterDelivery ? [] : step.codes.filter(code => code !== codics.delivery && code !== codics.sbsStairs);
+  const checks = toConfirm.map(([code, label]) => "Apart afstemmen met de planning: " + code + " · " + label + ".");
+  if (step.separateInstallation) checks.push("Stem de gewenste installatie apart af met de planning.");
+  const notes = [ladderNote, ...(step.afterDelivery ? step.notes : [])];
+  const furnitureCode = withFurniture ? [codics.tvFurniture] : [];
+  if (withFurniture) notes.push("Boek de montage van het tv-meubel als aparte dienst in L1.");
+  return {
+    ...receipt("CODIC’s voor levering met ladderlift", [], notes, {
+      mode: connectedModes.L1, timing: ladderTiming, checks,
+      comments: ["Levering via een raam met ladderlift.", ...(step.requiresLadder ? step.comments : [])]
+    }),
+    codes: [...deliveryCode, codics.ladder, ...deferredCodes, ...furnitureCode]
+  };
+}
+
+function postDeliveryAdvice(a, service, details) {
+  if (!a.fulfilment) return question("fulfilment", "Hoe ontvangt de klant het toestel vóór de installatie?", [
+    ["vdb", "Levering door Vanden Borre"], ["taxipost", "Levering via Taxipost (EDD)"],
+    ["pickup", "Afhaling in de winkel"], ["none", "Geen nieuwe levering nodig of levering al geboekt"]
+  ]);
+  const notes = [appointment, ...details];
+  if (a.fulfilment === "taxipost") return taxipostAdvice(a, [service], notes);
+  if (a.fulfilment === "vdb") return { ...applianceReceipt("L1", [service], { notes }), afterDelivery: true };
+  return receipt("CODIC voor de bestelbon", [service], notes);
+}
+
+function cinemaAdvice(a) {
+  if (!a.cinema) return question("cinema", "Welke dienst wil de klant?", [
+    ["delivery", "Alleen leveren in de verpakking"], ["basic", "Aansluiten en afstellen"], ["full", "Installeren en luidsprekers bevestigen"],
+    ["smart", "Installatie met Smart Connection voor Bose of Sonos"]
+  ]);
+  if (a.cinema === "delivery") return applianceReceipt("L1");
+  if (a.cinema === "basic") return applianceReceipt("L3");
+  return applianceReceipt("I2", a.cinema === "smart" ? ["cinema", "smartEquipment"] : ["cinema"], {
+    notes: a.cinema === "smart" ? ["Controleer of het Bose- of Sonos-toestel een app nodig heeft en op het bestaande netwerk kan worden aangesloten."] : []
   });
-  if (a.otherService === "tvFurniture") {
-    if (!a.install) return question("install", "Moet het tv-meubel gemonteerd worden?", [["yes", "Ja"], ["no", "Nee"]]);
-    return applianceReceipt("L1", a.install === "yes" ? ["tvFurniture"] : []);
-  }
-  if (a.otherService === "cinema") {
-    if (!a.cinema) return question("cinema", "Welke dienst wil de klant?", [
-      ["delivery", "Alleen leveren in de verpakking"], ["basic", "Aansluiten en afstellen"], ["full", "Installeren en luidsprekers bevestigen"],
-      ["smart", "Installatie met Smart Connection voor Bose of Sonos"]
-    ]);
-    if (a.cinema === "delivery") return applianceReceipt("L1");
-    if (a.cinema === "basic") return applianceReceipt("L3");
-    return applianceReceipt("I2", a.cinema === "smart" ? ["cinema", "smartEquipment"] : ["cinema"], {
-      notes: a.cinema === "smart" ? ["Controleer of het Bose- of Sonos-toestel een app nodig heeft en op het bestaande netwerk kan worden aangesloten."] : []
-    });
-  }
-  if (!a.parcel) return question("parcel", "Welke leveringswijze is beschikbaar op de productpagina?", [
-    ["depot", "Taxipost uit het depot (EDD)"], ["store", "Taxipost uit de winkel (EDM)"],
-    ["vdb", "Vanden Borre-levering in L1"], ["unknown", "Nog te controleren"]
-  ]);
-  if (a.parcel === "vdb") return applianceReceipt("L1");
-  if (a.parcel === "unknown") return receipt("Controleer eerst de leveringswijze", [], ["Kijk op de productpagina welke leveringswijze voor het toestel aangeboden wordt."]);
-  if (!a.parcelEligible) return question("parcelEligible", "Is de zending volledig betaald, minder dan € 5.000 waard en binnen de Taxipost-limieten?", [
-    ["yes", "Ja, zwaarste pak < 30 kg en doosomtrek < 300 cm"], ["no", "Nee of nog te controleren"]
+}
+
+function taxipostAdvice(a, services = [], notes = []) {
+  if (!a.parcelEligible) return question("parcelEligible", "Komt de zending in aanmerking voor Taxipost via EDD?", [
+    ["yes", "Ja, depotvoorraad, vooraf betaald, onder € 5.000, zwaarste pak < 30 kg en doosomtrek < 300 cm"],
+    ["no", "Nee of nog te controleren"]
   ]);
   if (a.parcelEligible !== "yes") return receipt("Taxipost eerst controleren", [], ["Gebruik deze route pas als aan alle voorwaarden is voldaan."]);
-  return receipt("CODIC voor de bestelbon", ["parcel"], [
-    "Verwittig de klant dat Taxipost levert en noteer het e-mailadres op de bestelbon. Taxipost sluit het toestel niet aan en neemt geen oud toestel terug."
-  ], { mode: a.parcel === "depot" ? "EDD · depotvoorraad" : "EDM · winkelvoorraad", timing: a.parcel === "depot" ? "D+1 volgens de Rode Teksten" : "D+3 volgens de Rode Teksten" });
+  return receipt(services.length ? "CODIC’s voor de bestelbon" : "CODIC voor de bestelbon", ["parcel", ...services], [
+    "Verwittig de klant dat Taxipost levert en noteer het e-mailadres op de bestelbon. Taxipost sluit het toestel niet aan en neemt geen oud toestel terug.",
+    ...notes
+  ], { mode: "EDD · depotvoorraad", timing: "D+1 volgens de Rode Teksten" });
 }
