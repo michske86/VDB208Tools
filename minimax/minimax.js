@@ -11,6 +11,40 @@ const numericColumns = new Set([5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20]);
 const hiddenColumns = new Set([5, 6, 8, 9, 11, 15, 16, 17, 18, 19, 20, 21]);
 const pageSize = 100;
 const numberFormat = new Intl.NumberFormat("nl-BE");
+const groupOrder = new Intl.Collator("nl-BE", { numeric: true });
+const fields = { group: 0, name: 2, status: 3, gamma: 4, price: 7, shop: 10, dynamicMinimax: 12, minimax: 13 };
+
+function code(value) {
+  // The export marks leaders with .*** L. and wraps the other codes in periods.
+  return value.replace(/^[.*\s]+|[.*\s]+$/g, "").toUpperCase();
+}
+
+function shopStock(article) {
+  const value = article[fields.shop];
+  return value === "." ? 0 : Number(value);
+}
+
+function price(article) {
+  const value = article[fields.price];
+  const amount = Number(value.replace(",", "."));
+  return value && Number.isFinite(amount) ? amount : -Infinity;
+}
+
+function hasMinimax(value) {
+  return value !== "" && value !== ".";
+}
+
+const listFilters = {
+  stock: (article) => selectedGroups.has(article[fields.group])
+    && (shopStock(article) > 0 || hasMinimax(article[fields.dynamicMinimax]) || hasMinimax(article[fields.minimax])),
+  "shop-s": (article) => code(article[fields.status]) === "S" && shopStock(article) > 0,
+  "packed-s": (article) => code(article[fields.status]) === "S" && shopStock(article) > 1,
+  "return-de": (article) => ["D", "E"].includes(code(article[fields.gamma])) && shopStock(article) > 0,
+  demo: (article) => shopStock(article) > 0
+    && /(?<![\p{L}\p{N}])(?:demo|display)(?![\p{L}\p{N}])/iu.test(article[fields.name]),
+  "leader-stock": (article) => code(article[fields.status]) === "L" && shopStock(article) > 0,
+  "leader-empty": (article) => code(article[fields.status]) === "L" && shopStock(article) < 1,
+};
 
 const status = document.querySelector("#status");
 const instructions = document.querySelector("#stappenplan");
@@ -20,10 +54,20 @@ const header = document.querySelector("#kolommen");
 const body = document.querySelector("#artikelen");
 const pagination = document.querySelector("#paginering");
 const range = document.querySelector("#bereik");
+const pageButtons = document.querySelector("#pagina-knoppen");
 const previous = document.querySelector("#vorige");
 const next = document.querySelector("#volgende");
+const filters = document.querySelector("#filters");
+const listFilter = document.querySelector("#lijst-filter");
+const groupPicker = document.querySelector("#groepen-kiezen");
+const groupCount = document.querySelector("#groepen-aantal");
+const groupSearch = document.querySelector("#groepen-zoeken");
+const groupList = document.querySelector("#groepen");
+const noGroups = document.querySelector("#groepen-leeg");
+const selectedGroups = new Set();
 
 let articles = [];
+let filteredArticles = [];
 let visibleColumns = [];
 let page = 0;
 let latestFile;
@@ -89,9 +133,10 @@ function readArticles(bytes) {
 
 function renderPage() {
   const first = page * pageSize;
-  const last = Math.min(first + pageSize, articles.length);
+  const count = filteredArticles.length;
+  const last = Math.min(first + pageSize, count);
   const fragment = document.createDocumentFragment();
-  for (const article of articles.slice(first, last)) {
+  for (const article of filteredArticles.slice(first, last)) {
     const row = fragment.appendChild(document.createElement("tr"));
     for (const index of visibleColumns) {
       const cell = row.insertCell();
@@ -100,15 +145,64 @@ function renderPage() {
     }
   }
   body.replaceChildren(fragment);
-  range.textContent = `${numberFormat.format(first + 1)}–${numberFormat.format(last)} van ${numberFormat.format(articles.length)} artikelen`;
+  region.hidden = count === 0;
+  pageButtons.hidden = count <= pageSize;
+  if (count) {
+    range.textContent = `${numberFormat.format(first + 1)}–${numberFormat.format(last)} van ${numberFormat.format(count)} artikelen`;
+  } else {
+    range.textContent = listFilter.value === "stock" && !selectedGroups.size
+      ? "Kies één of meer productgroepen om de stocklijst te tonen."
+      : "Geen artikelen gevonden voor deze lijst.";
+  }
   previous.disabled = first === 0;
-  next.disabled = last === articles.length;
+  next.disabled = last === count;
   region.scrollTop = 0;
+}
+
+function updateResults() {
+  const filter = listFilters[listFilter.value];
+  filteredArticles = filter ? articles.filter(filter) : articles;
+  if (listFilter.value === "stock") {
+    filteredArticles.sort((left, right) => price(right) - price(left));
+  }
+  groupCount.textContent = `(${numberFormat.format(selectedGroups.size)} geselecteerd)`;
+  page = 0;
+  region.scrollLeft = 0;
+  renderPage();
+}
+
+function searchKey(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+}
+
+function filterGroupOptions() {
+  const query = searchKey(groupSearch.value.trim());
+  let matches = 0;
+  for (const option of groupList.children) {
+    option.hidden = !option.dataset.search.includes(query);
+    if (!option.hidden) matches += 1;
+  }
+  noGroups.hidden = matches > 0;
+}
+
+function resetGroupOptions() {
+  selectedGroups.clear();
+  groupSearch.value = "";
+  const groups = [...new Set(articles.map((article) => article[fields.group]))].sort(groupOrder.compare);
+  groupList.replaceChildren(...groups.map((group) => {
+    const option = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = group;
+    option.dataset.search = searchKey(group);
+    option.append(checkbox, group);
+    return option;
+  }));
+  filterGroupOptions();
 }
 
 function displayArticles(rows) {
   articles = rows;
-  page = 0;
   // The export appends empty CSV fields after the last column.
   const columnCount = rows.reduce((count, row) => {
     let length = row.length;
@@ -125,10 +219,13 @@ function displayArticles(rows) {
     if (numericColumns.has(index)) cell.className = "numeric";
   }
   header.replaceChildren(row);
-  region.hidden = false;
+  resetGroupOptions();
+  listFilter.value = "all";
+  groupPicker.hidden = true;
+  groupPicker.open = false;
+  filters.hidden = false;
   pagination.hidden = false;
-  region.scrollLeft = 0;
-  renderPage();
+  updateResults();
 }
 
 function setStatus(message, error = false) {
@@ -165,6 +262,19 @@ localFile.addEventListener("change", () => {
   const [file] = localFile.files;
   localFile.value = "";
   if (file) load(file);
+});
+listFilter.addEventListener("change", () => {
+  const stockList = listFilter.value === "stock";
+  groupPicker.hidden = !stockList;
+  groupPicker.open = stockList;
+  updateResults();
+});
+groupSearch.addEventListener("input", filterGroupOptions);
+groupList.addEventListener("change", (event) => {
+  const { checked, value } = event.target;
+  if (checked) selectedGroups.add(value);
+  else selectedGroups.delete(value);
+  updateResults();
 });
 previous.addEventListener("click", () => {
   page -= 1;

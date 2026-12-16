@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
-  <link rel="stylesheet" href="minimax.css?v=3">
-  <script defer src="minimax.js?v=4"></script>
+  <link rel="stylesheet" href="minimax.css?v=4">
+  <script defer src="minimax.js?v=5"></script>
 </head>
 <body>
   <header class="topbar" id="boven" tabindex="-1">
@@ -48,6 +48,33 @@
         <p id="status" role="status"></p>
       </div>
 
+      <div class="filter-bar" id="filters" hidden>
+        <div class="filter-field">
+          <label for="lijst-filter">Lijst</label>
+          <select id="lijst-filter">
+            <option value="all">Alle artikelen</option>
+            <option value="stock">Stocklijst</option>
+            <option value="shop-s">S lijst Shop</option>
+            <option value="packed-s">Origineel verpakte S toestellen</option>
+            <option value="return-de">Retour aanvragen D/E</option>
+            <option value="demo">Demo toestellen</option>
+            <option value="leader-stock">Leaderlijst</option>
+            <option value="leader-empty">Leaderlijst - niet in stock</option>
+          </select>
+        </div>
+        <details class="group-picker" id="groepen-kiezen" hidden>
+          <summary>Productgroepen <span id="groepen-aantal"></span></summary>
+          <div class="group-options">
+            <div class="filter-field">
+              <label for="groepen-zoeken">Zoek op productgroep of code</label>
+              <input type="search" id="groepen-zoeken" aria-controls="groepen">
+            </div>
+            <div class="group-list" id="groepen" role="group" aria-label="Productgroepen"></div>
+            <p id="groepen-leeg" role="status" hidden>Geen productgroepen gevonden.</p>
+          </div>
+        </details>
+      </div>
+
       <div class="table-scroll" id="tabelregio" role="region" aria-label="Minimax-tabel" tabindex="0" hidden>
         <table aria-labelledby="overzicht">
           <thead id="kolommen"></thead>
@@ -56,7 +83,7 @@
       </div>
       <nav class="pagination" id="paginering" aria-label="Artikelpagina’s" hidden>
         <p id="bereik" role="status"></p>
-        <div>
+        <div id="pagina-knoppen">
           <button type="button" id="vorige">← Vorige</button>
           <button type="button" id="volgende">Volgende →</button>
         </div>

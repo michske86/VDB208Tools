@@ -12,6 +12,30 @@
 .source-bar p, .pagination p { margin: 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
 .source-bar p:not(:empty) { margin-top: .65rem; }
 .source-bar p[data-error] { color: var(--deep-red); }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; padding: 0 1rem .85rem; }
+.filter-field { display: grid; gap: .25rem; min-width: 0; max-width: 100%; }
+.filter-field label { font-size: .85rem; font-weight: 700; }
+.filter-field select, .filter-field input, .group-picker {
+  min-width: 0;
+  padding: .45rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+}
+.group-picker { flex: 1 1 20rem; margin-block-start: 1.53rem; }
+.group-picker summary { cursor: pointer; font-weight: 700; }
+.group-picker summary::marker { color: var(--red); }
+.group-picker summary span, .group-options p { color: var(--muted); font-size: .875rem; }
+.group-options { margin-top: .6rem; }
+.group-list { display: grid; max-height: 11rem; overflow: auto; margin-block-start: .45rem; }
+.group-list label { display: flex; align-items: flex-start; gap: .45rem; padding: .22rem .15rem; overflow-wrap: anywhere; }
+.group-list input { flex: none; margin-top: .32rem; accent-color: var(--red); }
+@media (max-width: 600px) {
+  .filter-bar > .filter-field { flex-basis: 100%; }
+  .group-picker { margin-block-start: 0; }
+}
 .minimax button {
   padding: .45rem .7rem;
   border: 1px solid var(--line);
