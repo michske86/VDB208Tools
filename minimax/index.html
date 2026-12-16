@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
   <link rel="stylesheet" href="minimax.css?v=4">
-  <script defer src="minimax.js?v=5"></script>
+  <script defer src="minimax.js?v=6"></script>
 </head>
 <body>
   <header class="topbar" id="boven" tabindex="-1">
@@ -49,6 +49,10 @@
       </div>
 
       <div class="filter-bar" id="filters" hidden>
+        <div class="filter-field">
+          <label for="codic-zoeken">Zoek op Codic</label>
+          <input type="search" id="codic-zoeken" inputmode="numeric" autocomplete="off" spellcheck="false">
+        </div>
         <div class="filter-field">
           <label for="lijst-filter">Lijst</label>
           <select id="lijst-filter">

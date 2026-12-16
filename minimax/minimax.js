@@ -12,7 +12,7 @@ const hiddenColumns = new Set([5, 6, 8, 9, 11, 15, 16, 17, 18, 19, 20, 21]);
 const pageSize = 100;
 const numberFormat = new Intl.NumberFormat("nl-BE");
 const groupOrder = new Intl.Collator("nl-BE", { numeric: true });
-const fields = { group: 0, name: 2, status: 3, gamma: 4, price: 7, shop: 10, dynamicMinimax: 12, minimax: 13 };
+const fields = { group: 0, codic: 1, name: 2, status: 3, gamma: 4, price: 7, shop: 10, dynamicMinimax: 12, minimax: 13 };
 
 function code(value) {
   // The export marks leaders with .*** L. and wraps the other codes in periods.
@@ -58,6 +58,7 @@ const pageButtons = document.querySelector("#pagina-knoppen");
 const previous = document.querySelector("#vorige");
 const next = document.querySelector("#volgende");
 const filters = document.querySelector("#filters");
+const codicSearch = document.querySelector("#codic-zoeken");
 const listFilter = document.querySelector("#lijst-filter");
 const groupPicker = document.querySelector("#groepen-kiezen");
 const groupCount = document.querySelector("#groepen-aantal");
@@ -147,8 +148,12 @@ function renderPage() {
   body.replaceChildren(fragment);
   region.hidden = count === 0;
   pageButtons.hidden = count <= pageSize;
-  if (count) {
+  if (count === 1) {
+    range.textContent = "1 artikel";
+  } else if (count > 1) {
     range.textContent = `${numberFormat.format(first + 1)}–${numberFormat.format(last)} van ${numberFormat.format(count)} artikelen`;
+  } else if (codicSearch.value.trim()) {
+    range.textContent = "Geen artikelen gevonden voor deze Codic.";
   } else {
     range.textContent = listFilter.value === "stock" && !selectedGroups.size
       ? "Kies één of meer productgroepen om de stocklijst te tonen."
@@ -159,10 +164,23 @@ function renderPage() {
   region.scrollTop = 0;
 }
 
+function findCodic(query) {
+  const exact = articles.filter((article) => article[fields.codic] === query);
+  return exact.length ? exact : articles.filter((article) => article[fields.codic].startsWith(query));
+}
+
 function updateResults() {
+  const query = codicSearch.value.trim();
+  const stockList = listFilter.value === "stock";
   const filter = listFilters[listFilter.value];
-  filteredArticles = filter ? articles.filter(filter) : articles;
-  if (listFilter.value === "stock") {
+  listFilter.disabled = Boolean(query);
+  groupPicker.hidden = Boolean(query) || !stockList;
+  if (query) {
+    filteredArticles = findCodic(query);
+  } else {
+    filteredArticles = filter ? articles.filter(filter) : articles;
+  }
+  if (!query && stockList) {
     filteredArticles.sort((left, right) => price(right) - price(left));
   }
   groupCount.textContent = `(${numberFormat.format(selectedGroups.size)} geselecteerd)`;
@@ -220,8 +238,8 @@ function displayArticles(rows) {
   }
   header.replaceChildren(row);
   resetGroupOptions();
+  codicSearch.value = "";
   listFilter.value = "all";
-  groupPicker.hidden = true;
   groupPicker.open = false;
   filters.hidden = false;
   pagination.hidden = false;
@@ -263,10 +281,9 @@ localFile.addEventListener("change", () => {
   localFile.value = "";
   if (file) load(file);
 });
+codicSearch.addEventListener("input", updateResults);
 listFilter.addEventListener("change", () => {
-  const stockList = listFilter.value === "stock";
-  groupPicker.hidden = !stockList;
-  groupPicker.open = stockList;
+  groupPicker.open = listFilter.value === "stock";
   updateResults();
 });
 groupSearch.addEventListener("input", filterGroupOptions);
