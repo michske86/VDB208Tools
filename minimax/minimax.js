@@ -60,6 +60,7 @@ const next = document.querySelector("#volgende");
 const filters = document.querySelector("#filters");
 const codicSearch = document.querySelector("#codic-zoeken");
 const listFilter = document.querySelector("#lijst-filter");
+const listSort = document.querySelector("#lijst-sorteren");
 const printButton = document.querySelector("#lijst-afdrukken");
 const printTitle = document.querySelector("#print-titel");
 const printMeta = document.querySelector("#print-meta");
@@ -189,8 +190,12 @@ function updateResults() {
   } else {
     filteredArticles = filter ? articles.filter(filter) : articles;
   }
-  if (!query && stockList) {
-    filteredArticles.sort((left, right) => price(right) - price(left));
+  if (listSort.value === "group") {
+    filteredArticles = [...filteredArticles].sort((left, right) =>
+      groupOrder.compare(left[fields.group], right[fields.group]),
+    );
+  } else if (listSort.value === "price" || (listSort.value === "default" && !query && stockList)) {
+    filteredArticles = [...filteredArticles].sort((left, right) => price(right) - price(left));
   }
   groupCount.textContent = `(${numberFormat.format(selectedGroups.size)} geselecteerd)`;
   page = 0;
@@ -249,6 +254,7 @@ function displayArticles(rows) {
   resetGroupOptions();
   codicSearch.value = "";
   listFilter.value = "all";
+  listSort.value = "default";
   groupPicker.open = false;
   filters.hidden = false;
   pagination.hidden = false;
@@ -302,6 +308,7 @@ localFile.addEventListener("change", () => {
   if (file) load(file);
 });
 codicSearch.addEventListener("input", updateResults);
+listSort.addEventListener("change", updateResults);
 printButton.addEventListener("click", () => window.print());
 window.addEventListener("beforeprint", preparePrint);
 window.addEventListener("afterprint", () => printTable.tBodies[0].replaceChildren());
