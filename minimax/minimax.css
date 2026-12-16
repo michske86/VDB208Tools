@@ -125,6 +125,28 @@
 .minimax td:nth-child(2) { color: var(--deep-red); font-weight: 700; }
 .minimax .numeric { text-align: right; }
 
+.trend-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; padding: .55rem .8rem; border-bottom: 1px solid var(--quiet-line); }
+.trend-bar p { margin: 0; color: var(--muted); font-size: .83rem; }
+.trend-level { display: flex; gap: .15rem; min-width: 0; margin: 0; padding: .15rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--section-head); }
+.trend-level label { position: relative; }
+.trend-level input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.trend-level span { display: block; padding: .25rem .55rem; border-radius: .3rem; font-size: .83rem; font-weight: 700; cursor: pointer; }
+.trend-level input:checked + span { background: var(--white); color: var(--deep-red); }
+.trend-level input:focus-visible + span { outline: 2px solid var(--red); }
+.trend-rules { margin-inline-start: auto; font-size: .83rem; }
+.trend-rules[open] { flex: 1 1 100%; }
+.trend-rules summary { cursor: pointer; font-weight: 700; }
+.trend-rules p { margin-top: .3rem; }
+.trend-results td { padding-block: .52rem; vertical-align: top; white-space: normal; }
+.trend-results td:is(:first-child, :nth-child(3)) { min-width: 0; }
+.trend-results td:first-child { width: 28%; }
+.trend-results td:nth-child(2) { color: var(--ink); font-weight: 400; }
+.trend-results td:last-child { width: 30%; }
+.minimax .trend-results .trend-pace { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trend-pace strong { color: var(--deep-red); }
+.trend-results small, .print-report small { display: block; margin-top: .15rem; }
+.trend-results small { color: var(--muted); }
+
 .group-dialog {
   width: min(38rem, calc(100% - 1.5rem));
   max-width: none;
@@ -163,6 +185,18 @@
   .filter-bar, .source-bar, .pagination { padding-inline: .5rem; }
   .codic-field { flex-basis: 100%; }
 }
+@media screen and (max-width: 650px) {
+  .trend-rules { margin-inline-start: 0; }
+  .trend-results thead { position: absolute; clip-path: inset(50%); }
+  .trend-results tbody { display: block; }
+  .trend-results tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .6rem; padding: .6rem .8rem; border-bottom: 1px solid var(--quiet-line); }
+  .trend-results td, .trend-results td:first-child, .trend-results td:last-child { width: auto; min-width: 0; border: 0; padding: 0; overflow-wrap: anywhere; }
+  .trend-results td:is(:first-child, :nth-child(4), :last-child) { grid-column: 1 / -1; }
+  .trend-results .trend-pace::before { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; }
+  .trend-results td:nth-child(2)::before { content: "Diest"; }
+  .trend-results td:nth-child(3)::before { content: "Firma"; }
+  .trend-results td:nth-child(4) { color: var(--muted); font-size: .79rem; }
+}
 .print-report { display: none; }
 
 @page { size: A4 landscape; margin: 12mm; }
@@ -185,4 +219,5 @@
   }
   .print-report th { border-bottom-color: #222; white-space: nowrap; }
   .print-report .numeric { text-align: right; }
+  .print-report .trend-pace { white-space: nowrap; }
 }

@@ -11,8 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
-  <link rel="stylesheet" href="minimax.css?v=6">
-  <script defer src="minimax.js?v=10"></script>
+  <link rel="stylesheet" href="minimax.css?v=7">
+  <script defer src="trends.js?v=1"></script>
+  <script defer src="minimax.js?v=11"></script>
 </head>
 <body>
   <header class="topbar" id="boven" tabindex="-1">
@@ -69,6 +70,11 @@
               <button type="button" data-list="leader-stock" aria-pressed="false">Leaderlijst</button>
               <button type="button" data-list="leader-empty" aria-pressed="false">Leaderlijst - niet in stock</button>
             </div>
+            <div class="list-category" role="group" aria-label="Verkooptrends">
+              <p>Verkooptrends</p>
+              <button type="button" data-list="trending-diest" aria-pressed="false">Trending in Diest</button>
+              <button type="button" data-list="firma-groeit" aria-pressed="false">Firma groeit, Diest blijft achter</button>
+            </div>
           </div>
         </details>
         <button type="button" class="group-button" id="groepen-openen" aria-haspopup="dialog" hidden>
@@ -89,6 +95,18 @@
           </label>
           <button type="button" class="print-button" id="lijst-afdrukken" disabled>Afdrukken / PDF</button>
         </div>
+      </div>
+
+      <div class="trend-bar" id="trend-bar" hidden>
+        <fieldset class="trend-level" aria-label="Niveau verkooptrend">
+          <label><input type="radio" name="trend-niveau" value="article" checked><span>Artikelen</span></label>
+          <label><input type="radio" name="trend-niveau" value="group"><span>Productgroepen</span></label>
+        </fieldset>
+        <p id="trend-periode">Verkoop in stuks: weektempo in de vorige 23 dagen → laatste 7 dagen</p>
+        <details class="trend-rules">
+          <summary>Selectieregels</summary>
+          <p id="trend-regels"></p>
+        </details>
       </div>
 
       <nav class="pagination" id="paginering" aria-label="Artikelpagina’s" hidden>
@@ -138,6 +156,7 @@
   <section class="print-report" aria-labelledby="print-titel">
     <h1 id="print-titel">Minimax Analyse</h1>
     <p id="print-meta"></p>
+    <p id="print-trend" hidden></p>
     <table id="print-tabel" aria-labelledby="print-titel" hidden>
       <thead></thead>
       <tbody></tbody>

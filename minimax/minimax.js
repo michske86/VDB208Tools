@@ -12,7 +12,11 @@ const hiddenColumns = new Set([5, 6, 8, 9, 11, 15, 16, 17, 18, 19, 20, 21]);
 const pageSize = 100;
 const numberFormat = new Intl.NumberFormat("nl-BE");
 const groupOrder = new Intl.Collator("nl-BE", { numeric: true });
-const fields = { group: 0, codic: 1, name: 2, status: 3, gamma: 4, price: 7, shop: 10, dynamicMinimax: 12, minimax: 13 };
+const fields = {
+  group: 0, codic: 1, name: 2, status: 3, gamma: 4, firmTotal: 5, firmRecent: 6, price: 7,
+  shopTotal: 8, shopRecent: 9, shop: 10, dynamicMinimax: 12, minimax: 13, depot: 14,
+};
+const trendLists = new Set(["trending-diest", "firma-groeit"]);
 
 function code(value) {
   // The export marks leaders with .*** L. and wraps the other codes in periods.
@@ -65,9 +69,13 @@ const listSummary = listMenu.querySelector("summary");
 const listLabel = document.querySelector("#lijst-label");
 const listChoices = [...listMenu.querySelectorAll("button[data-list]")];
 const listSort = document.querySelector("#lijst-sorteren");
+const trendBar = document.querySelector("#trend-bar");
+const trendRules = document.querySelector("#trend-regels");
+const trendPeriod = document.querySelector("#trend-periode");
 const printButton = document.querySelector("#lijst-afdrukken");
 const printTitle = document.querySelector("#print-titel");
 const printMeta = document.querySelector("#print-meta");
+const printTrend = document.querySelector("#print-trend");
 const printTable = document.querySelector("#print-tabel");
 const groupButton = document.querySelector("#groepen-openen");
 const groupDialog = document.querySelector("#groepen-kiezen");
@@ -81,6 +89,9 @@ const selectedGroups = new Set();
 
 let activeList = listChoices[0];
 let articles = [];
+let salesTrends;
+let trendMode = "";
+let trendLevel = "article";
 let filteredArticles = [];
 let visibleColumns = [];
 let page = 0;
@@ -149,6 +160,10 @@ function createRows(articlesToRender) {
   const fragment = document.createDocumentFragment();
   for (const article of articlesToRender) {
     const row = fragment.appendChild(document.createElement("tr"));
+    if (trendMode) {
+      renderTrendRow(row, article);
+      continue;
+    }
     for (const index of visibleColumns) {
       const cell = row.insertCell();
       cell.textContent = article[index] ?? "";
@@ -156,6 +171,31 @@ function createRows(articlesToRender) {
     }
   }
   return fragment;
+}
+
+function renderTrendRow(row, article) {
+  const identity = row.insertCell();
+  identity.appendChild(document.createElement("strong")).textContent = article.name;
+  if (article.codic) {
+    const detail = identity.appendChild(document.createElement("small"));
+    detail.textContent = `Codic ${article.codic} · ${article.group}`;
+  }
+  for (const [weekly, recent] of [[article.shopWeekly, article.shopRecent], [article.firmWeekly, article.firmRecent]]) {
+    const pace = row.insertCell();
+    pace.className = "trend-pace";
+    pace.append(`${minimaxTrends.decimal.format(weekly)} → `);
+    pace.appendChild(document.createElement("strong")).textContent = numberFormat.format(recent);
+  }
+  const stock = row.insertCell();
+  stock.textContent = article.codic
+    ? `Shop ${article.inShop} · Depot ${article.inDepot}`
+    : `${numberFormat.format(article.stockedArticles)} ${article.stockedArticles === 1 ? "artikel" : "artikelen"} in shop`;
+  row.insertCell().textContent = article.reason;
+}
+
+function resultNoun(count) {
+  if (trendMode && trendLevel === "group") return count === 1 ? "productgroep" : "productgroepen";
+  return count === 1 ? "artikel" : "artikelen";
 }
 
 function renderPage() {
@@ -167,11 +207,13 @@ function renderPage() {
   region.hidden = count === 0;
   pageButtons.hidden = count <= pageSize;
   if (count === 1) {
-    range.textContent = "1 artikel";
+    range.textContent = `1 ${resultNoun(count)}`;
   } else if (count > 1) {
-    range.textContent = `${numberFormat.format(first + 1)}–${numberFormat.format(last)} van ${numberFormat.format(count)} artikelen`;
+    range.textContent = `${numberFormat.format(first + 1)}–${numberFormat.format(last)} van ${numberFormat.format(count)} ${resultNoun(count)}`;
   } else if (codicSearch.value.trim()) {
     range.textContent = "Geen artikelen gevonden voor deze Codic.";
+  } else if (trendMode) {
+    range.textContent = `Geen ${resultNoun(count)} die aan de selectieregels voldoen.`;
   } else {
     range.textContent = activeList.dataset.list === "stock" && !selectedGroups.size
       ? "Kies één of meer productgroepen om de stocklijst te tonen."
@@ -192,18 +234,27 @@ function updateResults() {
   const list = activeList.dataset.list;
   const stockList = list === "stock";
   const filter = listFilters[list];
+  trendMode = !query && trendLists.has(list) ? list : "";
+  trendBar.hidden = !trendMode;
+  region.classList.toggle("trend-results", Boolean(trendMode));
+  const priceOption = listSort.querySelector('option[value="price"]');
+  priceOption.disabled = Boolean(trendMode);
+  if (trendMode && listSort.value === "price") listSort.value = "default";
   listSummary.setAttribute("aria-disabled", String(Boolean(query)));
   listLabel.textContent = query ? "Codic-resultaten" : activeList.textContent;
   if (query) listMenu.open = false;
   groupButton.hidden = Boolean(query) || !stockList;
   if (query) {
     filteredArticles = findCodic(query);
+  } else if (trendMode) {
+    filteredArticles = minimaxTrends.select(salesTrends[trendLevel], trendMode, trendLevel);
+    trendRules.textContent = minimaxTrends.explain(trendMode, trendLevel);
   } else {
     filteredArticles = filter ? articles.filter(filter) : articles;
   }
   if (listSort.value === "group") {
     filteredArticles = [...filteredArticles].sort((left, right) =>
-      groupOrder.compare(left[fields.group], right[fields.group]),
+      trendMode ? groupOrder.compare(left.group, right.group) : groupOrder.compare(left[fields.group], right[fields.group]),
     );
   } else if (listSort.value === "price" || (listSort.value === "default" && !query && stockList)) {
     filteredArticles = [...filteredArticles].sort((left, right) => price(right) - price(left));
@@ -214,6 +265,7 @@ function updateResults() {
   clearGroups.disabled = !selectedGroups.size;
   page = 0;
   region.scrollLeft = 0;
+  renderHeader();
   renderPage();
 }
 
@@ -256,6 +308,7 @@ function selectList(choice) {
 
 function displayArticles(rows) {
   articles = rows;
+  salesTrends = minimaxTrends.summarize(rows, fields);
   // The export appends empty CSV fields after the last column.
   const columnCount = rows.reduce((count, row) => {
     let length = row.length;
@@ -264,14 +317,6 @@ function displayArticles(rows) {
   }, columns.length);
   visibleColumns = Array.from({ length: columnCount }, (_, index) => index)
     .filter((index) => !hiddenColumns.has(index));
-  const row = document.createElement("tr");
-  for (const index of visibleColumns) {
-    const cell = row.appendChild(document.createElement("th"));
-    cell.scope = "col";
-    cell.textContent = columns[index] ?? `Kolom ${index + 1}`;
-    if (numericColumns.has(index)) cell.className = "numeric";
-  }
-  header.replaceChildren(row);
   resetGroupOptions();
   codicSearch.value = "";
   listSort.value = "default";
@@ -282,12 +327,28 @@ function displayArticles(rows) {
   selectList(listChoices[0]);
 }
 
+function renderHeader() {
+  const row = document.createElement("tr");
+  const headings = trendMode
+    ? [trendLevel === "group" ? "Productgroep" : "Artikel", "Diest", "Firma", "Voorraad bij export", "Waarom op de lijst?"]
+    : visibleColumns.map((index) => columns[index] ?? `Kolom ${index + 1}`);
+  for (const [index, heading] of headings.entries()) {
+    const cell = row.appendChild(document.createElement("th"));
+    cell.scope = "col";
+    cell.textContent = heading;
+    if (!trendMode && numericColumns.has(visibleColumns[index])) cell.className = "numeric";
+  }
+  header.replaceChildren(row);
+}
+
 function preparePrint() {
   const query = codicSearch.value.trim();
   const label = query ? `Codic ${query}` : activeList.textContent;
   const count = filteredArticles.length;
   printTitle.textContent = `Minimax Analyse · ${label}`;
-  printMeta.textContent = `Diest (208) · ${numberFormat.format(count)} ${count === 1 ? "artikel" : "artikelen"}`;
+  printMeta.textContent = `Diest (208) · ${numberFormat.format(count)} ${resultNoun(count)}`;
+  printTrend.hidden = !trendMode;
+  printTrend.textContent = trendMode ? `${trendPeriod.textContent}. ${trendRules.textContent}` : "";
   printTable.hidden = count === 0;
   printTable.tHead.replaceChildren(...Array.from(header.children, (row) => row.cloneNode(true)));
   printTable.tBodies[0].replaceChildren(createRows(filteredArticles));
@@ -332,6 +393,10 @@ localFile.addEventListener("change", () => {
 });
 codicSearch.addEventListener("input", updateResults);
 listSort.addEventListener("change", updateResults);
+trendBar.addEventListener("change", (event) => {
+  trendLevel = event.target.value;
+  updateResults();
+});
 printButton.addEventListener("click", () => window.print());
 window.addEventListener("beforeprint", preparePrint);
 window.addEventListener("afterprint", () => printTable.tBodies[0].replaceChildren());
