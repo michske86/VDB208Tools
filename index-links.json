@@ -489,11 +489,11 @@
   },
   {
     "group": "winkelwerking",
-    "label": "Minimax Analyse",
+    "label": "Minimax en Stocklijst Tool",
     "href": "minimax/index.html",
     "keywords": "minimax minimum maximum winkelvoorraad stock assortiment csv",
     "newTab": false,
-    "focus": false
+    "focus": true
   },
   {
     "group": "winkelwerking",
