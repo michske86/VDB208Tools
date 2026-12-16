@@ -46,6 +46,15 @@ const ladderNote = "Lever via een raam met ladderlift in L1. De ladderlift is ve
 const tvEligibility = "Gebruik LDD bij Vanden Borre-levering of LMM in I2 voor installatie op de leveringsdag.";
 
 function tvAdvice(answers) {
+  if (!answers.tvSize) return question("tvSize", "Hoe groot is de tv?", [
+    ["small", "32 inch of kleiner"], ["large", "Groter dan 32 inch"], ["unknown", "Nog te controleren"]
+  ]);
+  if (answers.tvSize === "unknown") return receipt("Controleer eerst het schermformaat", [], [
+    "Tv’s van 32 inch of kleiner worden uitsluitend via Taxipost geleverd."
+  ]);
+  if (answers.tvSize === "small") return taxipostAdvice(answers, [], [
+    "Voor tv’s van 32 inch of kleiner is Taxipost de leveringswijze."
+  ]);
   if (!answers.tvService) return question("tvService", "Welke tv-dienst wil de klant?", [
     ["newMount", "Wandmontage met een nieuwe muurbeugel"],
     ["existingMount", "Wandmontage op een bestaande muurbeugel"],
