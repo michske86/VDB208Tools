@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
-  <link rel="stylesheet" href="minimax.css?v=5">
-  <script defer src="minimax.js?v=8"></script>
+  <link rel="stylesheet" href="minimax.css?v=6">
+  <script defer src="minimax.js?v=9"></script>
 </head>
 <body>
   <header class="topbar" id="boven" tabindex="-1">
@@ -26,13 +26,12 @@
   </header>
 
   <main class="wrap minimax">
-    <section class="showroom-intro minimax-intro" aria-labelledby="titel">
+    <header class="minimax-intro">
       <h1 id="titel">Minimax Analyse</h1>
-      <p>Winkelvoorraad en minimaxen voor Diest (208).</p>
-    </section>
+      <p>Diest · Winkel 208</p>
+    </header>
 
-    <section class="minimax-panel" aria-labelledby="overzicht">
-      <h2 class="panel-heading" id="overzicht">Artikeloverzicht</h2>
+    <section class="minimax-panel" aria-labelledby="titel">
       <div class="source-bar">
         <details id="stappenplan" open>
           <summary>Stappenplan</summary>
@@ -46,62 +45,86 @@
         </details>
         <input type="file" id="bestand" accept=".csv,.mmx,text/csv" hidden>
         <p id="status" role="status"></p>
+        <button type="button" class="source-button" id="bestand-vervangen" hidden>Nieuw bestand</button>
       </div>
 
-      <div class="filter-bar" id="filters" hidden>
-        <div class="filter-field">
-          <label for="codic-zoeken">Zoek op Codic</label>
-          <input type="search" id="codic-zoeken" inputmode="numeric" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="filter-field">
-          <label for="lijst-filter">Lijst</label>
-          <select id="lijst-filter">
-            <option value="all">Alle artikelen</option>
-            <option value="stock">Stocklijst</option>
-            <option value="shop-s">S lijst Shop</option>
-            <option value="packed-s">Origineel verpakte S toestellen</option>
-            <option value="return-de">Retour aanvragen D/E</option>
-            <option value="demo">Demo toestellen</option>
-            <option value="leader-stock">Leaderlijst</option>
-            <option value="leader-empty">Leaderlijst - niet in stock</option>
-          </select>
-        </div>
-        <div class="filter-field">
-          <label for="lijst-sorteren">Sorteren op</label>
-          <select id="lijst-sorteren">
-            <option value="default">Standaard</option>
-            <option value="price">Verkoopprijs (hoog naar laag)</option>
-            <option value="group">Productgroep (op code)</option>
-          </select>
-        </div>
-        <button type="button" class="print-button" id="lijst-afdrukken" disabled>Afdrukken / PDF</button>
-        <details class="group-picker" id="groepen-kiezen" hidden>
-          <summary>Productgroepen <span id="groepen-aantal"></span></summary>
-          <div class="group-options">
-            <div class="filter-field">
-              <label for="groepen-zoeken">Zoek op productgroep of code</label>
-              <input type="search" id="groepen-zoeken" aria-controls="groepen">
+      <div class="filter-bar" id="filters" aria-label="Lijsten en filters" role="group" hidden>
+        <details class="list-menu" id="lijst-menu">
+          <summary><span class="control-label">Lijst</span><strong id="lijst-label">Alle artikelen</strong></summary>
+          <div class="list-options">
+            <div class="list-category" role="group" aria-label="Voorraad">
+              <p>Voorraad</p>
+              <button type="button" data-list="all" aria-pressed="true">Alle artikelen</button>
+              <button type="button" data-list="stock" aria-pressed="false">Stocklijst</button>
+              <button type="button" data-list="demo" aria-pressed="false">Demo toestellen</button>
             </div>
-            <div class="group-list" id="groepen" role="group" aria-label="Productgroepen"></div>
-            <p id="groepen-leeg" role="status" hidden>Geen productgroepen gevonden.</p>
+            <div class="list-category" role="group" aria-label="S en retour">
+              <p>S en retour</p>
+              <button type="button" data-list="shop-s" aria-pressed="false">S lijst Shop</button>
+              <button type="button" data-list="packed-s" aria-pressed="false">Origineel verpakte S toestellen</button>
+              <button type="button" data-list="return-de" aria-pressed="false">Retour aanvragen D/E</button>
+            </div>
+            <div class="list-category" role="group" aria-label="Leaders">
+              <p>Leaders</p>
+              <button type="button" data-list="leader-stock" aria-pressed="false">Leaderlijst</button>
+              <button type="button" data-list="leader-empty" aria-pressed="false">Leaderlijst - niet in stock</button>
+            </div>
           </div>
         </details>
+        <button type="button" class="group-button" id="groepen-openen" aria-haspopup="dialog" hidden>
+          Productgroepen <span class="group-count" id="groepen-aantal">0</span>
+        </button>
+        <div class="toolbar-end">
+          <div class="codic-field">
+            <label class="sr-only" for="codic-zoeken">Zoek op Codic</label>
+            <input type="search" id="codic-zoeken" placeholder="Zoek op Codic" inputmode="numeric" autocomplete="off" spellcheck="false">
+          </div>
+          <label class="sort-field" for="lijst-sorteren">
+            <span class="control-label">Sorteren op</span>
+            <select id="lijst-sorteren">
+              <option value="default">Standaard</option>
+              <option value="price">Verkoopprijs (hoog naar laag)</option>
+              <option value="group">Productgroep (op code)</option>
+            </select>
+          </label>
+          <button type="button" class="print-button" id="lijst-afdrukken" disabled>Afdrukken / PDF</button>
+        </div>
       </div>
 
+      <nav class="pagination" id="paginering" aria-label="Artikelpagina’s" hidden>
+        <p id="bereik" role="status"></p>
+        <div id="pagina-knoppen">
+          <button type="button" id="vorige" aria-label="Vorige pagina" title="Vorige pagina">←</button>
+          <button type="button" id="volgende" aria-label="Volgende pagina" title="Volgende pagina">→</button>
+        </div>
+      </nav>
       <div class="table-scroll" id="tabelregio" role="region" aria-label="Minimax-tabel" tabindex="0" hidden>
-        <table aria-labelledby="overzicht">
+        <table aria-label="Artikelen">
           <thead id="kolommen"></thead>
           <tbody id="artikelen"></tbody>
         </table>
       </div>
-      <nav class="pagination" id="paginering" aria-label="Artikelpagina’s" hidden>
-        <p id="bereik" role="status"></p>
-        <div id="pagina-knoppen">
-          <button type="button" id="vorige">← Vorige</button>
-          <button type="button" id="volgende">Volgende →</button>
-        </div>
-      </nav>
     </section>
+
+    <dialog class="group-dialog" id="groepen-kiezen" aria-labelledby="groepen-titel">
+      <div class="group-picker">
+        <header class="group-heading">
+          <h2 id="groepen-titel">Productgroepen</h2>
+          <form method="dialog"><button class="close-button" aria-label="Sluiten">×</button></form>
+        </header>
+        <div class="group-options">
+          <label class="sr-only" for="groepen-zoeken">Zoek op productgroep of code</label>
+          <input type="search" id="groepen-zoeken" placeholder="Zoek op productgroep of code" aria-controls="groepen" autofocus>
+          <div class="group-list" id="groepen" role="group" aria-label="Productgroepen"></div>
+          <p id="groepen-leeg" role="status" hidden>Geen productgroepen gevonden.</p>
+        </div>
+        <footer class="group-footer">
+          <p id="groepen-selectie" role="status"></p>
+          <button type="button" id="groepen-wissen">Wis selectie</button>
+          <form method="dialog"><button class="primary">Toon lijst</button></form>
+        </footer>
+      </div>
+    </dialog>
   </main>
 
   <footer class="bottom-bar">

@@ -49,6 +49,7 @@ const listFilters = {
 const status = document.querySelector("#status");
 const instructions = document.querySelector("#stappenplan");
 const localFile = document.querySelector("#bestand");
+const replaceFileButton = document.querySelector("#bestand-vervangen");
 const region = document.querySelector("#tabelregio");
 const header = document.querySelector("#kolommen");
 const body = document.querySelector("#artikelen");
@@ -59,19 +60,26 @@ const previous = document.querySelector("#vorige");
 const next = document.querySelector("#volgende");
 const filters = document.querySelector("#filters");
 const codicSearch = document.querySelector("#codic-zoeken");
-const listFilter = document.querySelector("#lijst-filter");
+const listMenu = document.querySelector("#lijst-menu");
+const listSummary = listMenu.querySelector("summary");
+const listLabel = document.querySelector("#lijst-label");
+const listChoices = [...listMenu.querySelectorAll("button[data-list]")];
 const listSort = document.querySelector("#lijst-sorteren");
 const printButton = document.querySelector("#lijst-afdrukken");
 const printTitle = document.querySelector("#print-titel");
 const printMeta = document.querySelector("#print-meta");
 const printTable = document.querySelector("#print-tabel");
-const groupPicker = document.querySelector("#groepen-kiezen");
+const groupButton = document.querySelector("#groepen-openen");
+const groupDialog = document.querySelector("#groepen-kiezen");
 const groupCount = document.querySelector("#groepen-aantal");
+const groupSelection = document.querySelector("#groepen-selectie");
+const clearGroups = document.querySelector("#groepen-wissen");
 const groupSearch = document.querySelector("#groepen-zoeken");
 const groupList = document.querySelector("#groepen");
 const noGroups = document.querySelector("#groepen-leeg");
 const selectedGroups = new Set();
 
+let activeList = listChoices[0];
 let articles = [];
 let filteredArticles = [];
 let visibleColumns = [];
@@ -165,7 +173,7 @@ function renderPage() {
   } else if (codicSearch.value.trim()) {
     range.textContent = "Geen artikelen gevonden voor deze Codic.";
   } else {
-    range.textContent = listFilter.value === "stock" && !selectedGroups.size
+    range.textContent = activeList.dataset.list === "stock" && !selectedGroups.size
       ? "Kies één of meer productgroepen om de stocklijst te tonen."
       : "Geen artikelen gevonden voor deze lijst.";
   }
@@ -181,10 +189,13 @@ function findCodic(query) {
 
 function updateResults() {
   const query = codicSearch.value.trim();
-  const stockList = listFilter.value === "stock";
-  const filter = listFilters[listFilter.value];
-  listFilter.disabled = Boolean(query);
-  groupPicker.hidden = Boolean(query) || !stockList;
+  const list = activeList.dataset.list;
+  const stockList = list === "stock";
+  const filter = listFilters[list];
+  listSummary.setAttribute("aria-disabled", String(Boolean(query)));
+  listLabel.textContent = query ? "Codic-resultaten" : activeList.textContent;
+  if (query) listMenu.open = false;
+  groupButton.hidden = Boolean(query) || !stockList;
   if (query) {
     filteredArticles = findCodic(query);
   } else {
@@ -197,7 +208,10 @@ function updateResults() {
   } else if (listSort.value === "price" || (listSort.value === "default" && !query && stockList)) {
     filteredArticles = [...filteredArticles].sort((left, right) => price(right) - price(left));
   }
-  groupCount.textContent = `(${numberFormat.format(selectedGroups.size)} geselecteerd)`;
+  const count = numberFormat.format(selectedGroups.size);
+  groupCount.textContent = count;
+  groupSelection.textContent = `${count} geselecteerd`;
+  clearGroups.disabled = !selectedGroups.size;
   page = 0;
   region.scrollLeft = 0;
   renderPage();
@@ -233,6 +247,13 @@ function resetGroupOptions() {
   filterGroupOptions();
 }
 
+function selectList(choice) {
+  activeList.setAttribute("aria-pressed", "false");
+  activeList = choice;
+  activeList.setAttribute("aria-pressed", "true");
+  updateResults();
+}
+
 function displayArticles(rows) {
   articles = rows;
   // The export appends empty CSV fields after the last column.
@@ -253,17 +274,17 @@ function displayArticles(rows) {
   header.replaceChildren(row);
   resetGroupOptions();
   codicSearch.value = "";
-  listFilter.value = "all";
   listSort.value = "default";
-  groupPicker.open = false;
+  listMenu.open = false;
   filters.hidden = false;
   pagination.hidden = false;
-  updateResults();
+  replaceFileButton.hidden = false;
+  selectList(listChoices[0]);
 }
 
 function preparePrint() {
   const query = codicSearch.value.trim();
-  const label = query ? `Codic ${query}` : listFilter.selectedOptions[0].textContent;
+  const label = query ? `Codic ${query}` : activeList.textContent;
   const count = filteredArticles.length;
   printTitle.textContent = `Minimax Analyse · ${label}`;
   printMeta.textContent = `Diest (208) · ${numberFormat.format(count)} ${count === 1 ? "artikel" : "artikelen"}`;
@@ -301,7 +322,9 @@ async function load(file) {
   }
 }
 
-document.querySelector("#bestand-kiezen").addEventListener("click", () => localFile.click());
+for (const button of [document.querySelector("#bestand-kiezen"), replaceFileButton]) {
+  button.addEventListener("click", () => localFile.click());
+}
 localFile.addEventListener("change", () => {
   const [file] = localFile.files;
   localFile.value = "";
@@ -312,9 +335,36 @@ listSort.addEventListener("change", updateResults);
 printButton.addEventListener("click", () => window.print());
 window.addEventListener("beforeprint", preparePrint);
 window.addEventListener("afterprint", () => printTable.tBodies[0].replaceChildren());
-listFilter.addEventListener("change", () => {
-  groupPicker.open = listFilter.value === "stock";
+listSummary.addEventListener("click", (event) => {
+  if (codicSearch.value.trim()) event.preventDefault();
+});
+listMenu.addEventListener("click", (event) => {
+  const choice = event.target.closest("button[data-list]");
+  if (!choice) return;
+  listMenu.open = false;
+  selectList(choice);
+  if (choice.dataset.list === "stock" && !selectedGroups.size) {
+    groupButton.focus();
+    groupDialog.showModal();
+  } else {
+    listSummary.focus();
+  }
+});
+listMenu.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && listMenu.open) {
+    listMenu.open = false;
+    listSummary.focus();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (listMenu.open && !listMenu.contains(event.target)) listMenu.open = false;
+});
+groupButton.addEventListener("click", () => groupDialog.showModal());
+clearGroups.addEventListener("click", () => {
+  for (const checkbox of groupList.querySelectorAll("input:checked")) checkbox.checked = false;
+  selectedGroups.clear();
   updateResults();
+  groupSearch.focus();
 });
 groupSearch.addEventListener("input", filterGroupOptions);
 groupList.addEventListener("change", (event) => {
