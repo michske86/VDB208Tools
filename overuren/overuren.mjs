@@ -325,6 +325,11 @@ $("export").addEventListener("click", () => {
   document.title = title;
 });
 
+$("back-to-top").addEventListener("click", () => {
+  $("boven").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
+
 $("lock-admin").addEventListener("click", () => {
   lockAdmin();
   $("admin-password").focus();

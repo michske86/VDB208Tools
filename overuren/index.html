@@ -6,19 +6,28 @@
   <meta name="theme-color" content="#faf8f3">
   <meta name="robots" content="noindex">
   <title>Overuren | VDB208Tools</title>
-  <link rel="stylesheet" href="overuren.css?v=3">
-  <script type="module" src="overuren.mjs?v=4"></script>
+  <link rel="icon" href="../Diestroyers/assets/Logo_Diestroyers_Full.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=1">
+  <link rel="stylesheet" href="overuren.css?v=4">
+  <script type="module" src="overuren.mjs?v=5"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="brand" href="../" aria-label="Terug naar VDB208Tools"><span class="brand-mark">208</span> VDB208Tools</a>
+  <header class="topbar" id="boven" tabindex="-1">
+    <div class="wrap masthead">
+      <div class="brand">
+        <img src="../Diestroyers/assets/Logo_Diestroyers_Full.png" width="40" height="40" alt="">
+        <span class="brand-wordmark">Diestroyers</span>
+      </div>
+      <a class="launchpad-link" href="../">← Launchpad</a>
     </div>
   </header>
   <main class="wrap" id="app">
     <div id="status" role="status" aria-live="polite"></div>
     <section id="overview">
-      <div class="summary">
+      <div class="summary brush-underline">
         <div>
           <p class="eyebrow">Diestroyers · Diest</p>
           <h1 id="overview-title" tabindex="-1">Overuren</h1>
@@ -29,29 +38,31 @@
         </div>
       </div>
       <section class="panel" aria-labelledby="team-title">
-        <div class="section-title">
+        <div class="panel-heading section-title">
           <h2 id="team-title">Personeelsleden</h2>
           <span class="muted" id="team-count"></span>
         </div>
-        <div id="team"></div>
+        <div id="team" class="panel-body"></div>
       </section>
       <details class="panel admin" id="admin">
-        <summary>Adminmodule</summary>
-        <form class="login-form" id="admin-login">
-          <label for="admin-password">Adminwachtwoord</label>
-          <input id="admin-password" name="code" type="password" maxlength="200" autocomplete="current-password" required>
-          <button class="primary">Ontgrendelen</button>
-        </form>
-        <div id="admin-content" hidden>
-          <div class="admin-heading"><h2>Personeel beheren</h2><button id="lock-admin" type="button">Vergrendelen</button></div>
-          <form id="add-person" class="inline-form">
-            <div class="field"><label for="person-name">Naam personeelslid</label>
-              <input id="person-name" name="name" type="text" maxlength="100" required></div>
-            <button class="primary">Toevoegen</button>
+        <summary class="panel-heading">Adminmodule</summary>
+        <div class="panel-body">
+          <form class="login-form" id="admin-login">
+            <label for="admin-password">Adminwachtwoord</label>
+            <input id="admin-password" name="code" type="password" maxlength="200" autocomplete="current-password" required>
+            <button class="primary">Ontgrendelen</button>
           </form>
-          <div class="admin-lists">
-            <section aria-labelledby="active-title"><h3 id="active-title">Actieve personeelsleden</h3><div id="manage-team"></div></section>
-            <section aria-labelledby="archived-title"><h3 id="archived-title" tabindex="-1">Gearchiveerd</h3><div id="archived-team"></div></section>
+          <div id="admin-content" hidden>
+            <div class="admin-heading"><h2>Personeel beheren</h2><button id="lock-admin" type="button">Vergrendelen</button></div>
+            <form id="add-person" class="inline-form">
+              <div class="field"><label for="person-name">Naam personeelslid</label>
+                <input id="person-name" name="name" type="text" maxlength="100" required></div>
+              <button class="primary">Toevoegen</button>
+            </form>
+            <div class="admin-lists">
+              <section aria-labelledby="active-title"><h3 id="active-title">Actieve personeelsleden</h3><div id="manage-team"></div></section>
+              <section aria-labelledby="archived-title"><h3 id="archived-title" tabindex="-1">Gearchiveerd</h3><div id="archived-team"></div></section>
+            </div>
           </div>
         </div>
       </details>
@@ -62,33 +73,44 @@
         <button id="export" type="button">Exporteer naar PDF</button>
       </div>
       <p class="print-brand">VDB208Tools · Diestroyers Diest · Overurenkaart</p>
-      <div class="summary">
+      <div class="summary brush-underline">
         <div><p class="eyebrow" id="card-type">Overurenkaart</p><h1 id="card-name" tabindex="-1"></h1></div>
         <div class="balance-block"><span>Huidig saldo</span><strong id="person-balance"></strong></div>
       </div>
       <p id="print-date" class="print-brand"></p>
-      <form id="add-movement" class="panel movement-form">
-        <h2>Uren boeken</h2>
-        <div class="movement-fields">
-          <div class="field"><label for="direction">Wijziging</label><select name="direction" id="direction">
-            <option value="1">Uren toevoegen</option><option value="-1">Uren verminderen</option>
-          </select></div>
-          <div class="field"><label for="hours">Uren</label><input id="hours" name="hours" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
-          <div class="field"><label for="minutes">Minuten</label><input id="minutes" name="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0"></div>
+      <form id="add-movement" class="panel">
+        <h2 class="panel-heading">Uren boeken</h2>
+        <div class="panel-body movement-form">
+          <div class="movement-fields">
+            <div class="field"><label for="direction">Wijziging</label><select name="direction" id="direction">
+              <option value="1">Uren toevoegen</option><option value="-1">Uren verminderen</option>
+            </select></div>
+            <div class="field"><label for="hours">Uren</label><input id="hours" name="hours" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0"></div>
+            <div class="field"><label for="minutes">Minuten</label><input id="minutes" name="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0"></div>
+          </div>
+          <div class="field"><label for="reason">Reden</label><textarea id="reason" name="reason" maxlength="500" rows="2" required></textarea></div>
+          <button class="primary">Wijziging opslaan</button>
         </div>
-        <div class="field"><label for="reason">Reden</label><textarea id="reason" name="reason" maxlength="500" rows="2" required></textarea></div>
-        <button class="primary">Wijziging opslaan</button>
       </form>
       <section class="panel history" aria-labelledby="history-title">
-        <h2 id="history-title">Wijzigingsarchief</h2>
-        <p id="no-movements" class="muted" hidden>Er zijn nog geen wijzigingen geboekt.</p>
-        <table id="movements" hidden>
-          <thead><tr><th scope="col">Geboekt op</th><th scope="col">Wijziging</th><th scope="col">Reden</th></tr></thead>
-          <tbody id="history"></tbody>
-        </table>
+        <h2 id="history-title" class="panel-heading">Wijzigingsarchief</h2>
+        <div class="panel-body">
+          <p id="no-movements" class="muted" hidden>Er zijn nog geen wijzigingen geboekt.</p>
+          <table id="movements" hidden>
+            <thead><tr><th scope="col">Geboekt op</th><th scope="col">Wijziging</th><th scope="col">Reden</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
       </section>
     </section>
   </main>
+  <footer class="bottom-bar">
+    <div class="wrap bottom-bar-inner">
+      <button class="back-to-top" id="back-to-top" type="button" aria-label="Naar boven" title="Naar boven">
+        <span class="back-to-top-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </footer>
   <dialog id="person-dialog" aria-labelledby="person-dialog-title" aria-describedby="person-dialog-message">
     <form method="dialog">
       <h2 id="person-dialog-title"></h2>

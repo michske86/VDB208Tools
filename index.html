@@ -10,46 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Diestroyers/assets/launchpad-theme.css?v=1">
   <style>
-    :root {
-      color-scheme: light;
-      --paper: #faf8f3;
-      --white: #fffdf9;
-      --ink: #202027;
-      --muted: #605b60;
-      --line: #ded8d1;
-      --quiet-line: #ebe4dc;
-      --section-head: #f3efe9;
-      --tile: #fcfaf6;
-      --red: #a91623;
-      --deep-red: #88111b;
-      --brush-edge: url("Diestroyers/assets/brush-edge.png");
-      --soft-red: #fbebeb;
-      --rose-line: #e4c4c6;
-      --headline: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-      --body: "DM Sans", system-ui, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-      margin: 0;
-      background: var(--paper) url("Diestroyers/assets/launchpad-paper.png") repeat;
-      color: var(--ink);
-      font: 1rem/1.5 var(--body);
-    }
-    @media (prefers-contrast: more), (forced-colors: active) {
-      body { background-image: none; }
-    }
-    a { color: inherit; }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
-    :focus:not(:focus-visible) { outline: none; }
-    [hidden] { display: none !important; }
-    .wrap { width: min(100% - 3rem, 86rem); margin-inline: auto; }
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -69,25 +31,6 @@
       transform: translateY(-160%);
     }
     .skip:focus { transform: none; }
-    .topbar, .bottom-bar { position: relative; background: #17171b; color: var(--white); }
-    .topbar { padding-bottom: 4px; }
-    .topbar :focus-visible, .bottom-bar :focus-visible { outline-color: var(--white); }
-    .topbar::after, .bottom-bar::before, .panel-heading::before, .procedure-search::before, .dumpingbox-banner a::before {
-      content: "";
-      position: absolute;
-      inset: auto .45rem 0;
-      height: .3rem;
-      background: var(--red);
-      mask: var(--brush-edge) left center / 20rem 100% repeat-x;
-      opacity: .31;
-      pointer-events: none;
-    }
-    .topbar::after, .bottom-bar::before { inset-inline: 0; height: .42rem; opacity: 1; }
-    .bottom-bar::before { top: 0; bottom: auto; }
-    .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 4rem; }
-    .brand { display: flex; align-items: center; gap: .7rem; margin: 0; }
-    .brand img { width: 2.45rem; height: 2.45rem; object-fit: cover; border-radius: 50%; }
-    .brand-wordmark { font: italic 800 clamp(1.35rem, 4vw, 2rem)/1 var(--headline); letter-spacing: .045em; text-transform: uppercase; }
     .masthead-actions { position: relative; display: flex; align-items: center; gap: .9rem; }
     .teamblik-button { min-height: 2.45rem; padding: .25rem .45rem; border: 0; border-radius: .3rem; background: transparent; color: #d8d1d1; font: 700 .88rem/1 var(--headline); letter-spacing: .06em; }
     .teamblik-button:hover, .teamblik-button[aria-expanded="true"] { background: #ffffff10; color: var(--white); }
@@ -167,7 +110,6 @@
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group-empty { margin: 0; padding: .55rem .85rem; }
-    .panel-heading, .sidebar .panel-heading { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 3rem; margin: 0; padding: .48rem .7rem .48rem 1.05rem; border-radius: .6rem .6rem 0 0; background: linear-gradient(var(--red), var(--red)) .48rem center / 3px calc(100% - 1.54rem) no-repeat var(--section-head); color: var(--ink); font: 800 1.4rem/1.15 var(--headline); }
     .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list li { display: flex; min-width: 0; }
     .directory-list a { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: .6rem; min-width: 0; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--quiet-line); border-radius: .38rem; background: var(--tile); font-weight: 650; text-decoration: none; }
@@ -243,36 +185,20 @@
     }
     .sleep-dialog button:hover { background: var(--deep-red); }
     .sleep-dialog button:focus-visible { outline-color: var(--white); }
-    .bottom-bar { margin-top: auto; padding-top: 4px; }
-    .bottom-bar-inner { display: flex; align-items: center; justify-content: flex-end; min-height: 3.65rem; }
-    .back-to-top { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .35rem; text-decoration: none; }
-    .back-to-top:hover { background: #ffffff10; }
-    .back-to-top-icon { position: relative; width: 1.125rem; height: 1.125rem; }
-    .back-to-top-icon::before, .back-to-top-icon::after { content: ""; position: absolute; }
-    .back-to-top-icon::before { top: .19rem; left: .255rem; width: .62rem; height: .62rem; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
-    .back-to-top-icon::after { inset: .15rem 0 0 calc(50% - 1px); border-left: 2px solid currentColor; }
     .launchpad-main { padding-bottom: 1.6rem; }
 
     @media (max-width: 720px) {
-      .wrap { width: calc(100% - 1.5rem); }
       .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
       .sections .sidebar-body { display: flex; flex-wrap: wrap; gap: .12rem; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
     }
     @media (max-width: 450px) {
-      .masthead { min-height: 3.65rem; gap: .35rem; }
       .masthead-actions { gap: .4rem; }
       .teamblik-button { min-height: 2.3rem; padding-inline: .4rem; }
-      .brand { gap: .42rem; }
-      .brand img { width: 1.9rem; height: 1.9rem; }
       .header-clock-date { font-size: .72rem; }
       .header-clock-time { font-size: .88rem; }
       .search button { flex-basis: 3rem; }
       .directory-list { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 360px) {
-      .brand-wordmark { font-size: 1.05rem; letter-spacing: .025em; }
-      .brand img { width: 1.65rem; height: 1.65rem; }
     }
   </style>
   <link rel="stylesheet" href="todo/todo.css?v=9">
