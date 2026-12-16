@@ -734,5 +734,13 @@
     "keywords": "Merchandising segmentatie labels",
     "newTab": true,
     "focus": false
+  },
+  {
+    "group": "portaal",
+    "label": "Contactpersonen",
+    "href": "https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr%5F208%5Fvandenborre%5Fbe%2FDocuments%2FDiest%2FWho%20is%20Who%20Algemeen%2Epdf&parent=%2Fpersonal%2Fmgr%5F208%5Fvandenborre%5Fbe%2FDocuments%2FDiest&ga=1&share=cQr%2DMXfBOAYlTbOhcjqsnkfAEgUDj2GRyJxnjAVuoPZywmu%2Drw",
+    "keywords": "Who is who contactpersonen wie contacteren problemen",
+    "newTab": true,
+    "focus": true
   }
 ]
