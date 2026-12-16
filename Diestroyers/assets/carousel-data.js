@@ -1,12 +1,8 @@
 window.DIESTROYERS_CAROUSEL_DATA = {
-  "version": "2026-12-14T17:20:57.791Z",
+  "version": "2026-12-16T15:31:37.939Z",
   "entries": [
     {
       "name": "zDiestroyersLogo.png",
-      "active": false
-    },
-    {
-      "name": "kerstgroep.png",
       "active": false
     },
     {
@@ -15,7 +11,7 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     },
     {
       "name": "kerstkaart.png",
-      "active": false
+      "active": true
     },
     {
       "name": "samenwerkenstrip.png",
@@ -36,10 +32,6 @@ window.DIESTROYERS_CAROUSEL_DATA = {
     {
       "name": "Advents-incentive.png",
       "active": false
-    },
-    {
-      "name": "66889.png",
-      "active": true
     }
   ]
 };
