@@ -152,15 +152,6 @@ function serviceStep(answers) {
   if (answers.product === "other") return applianceReceipt("L1", [], {
     notes: ["Controleer op de productpagina of Vanden Borre-levering in L1 voor dit artikel beschikbaar is."]
   });
-  if (!answers.order) return question("order", "Kan de dienst op dezelfde bestelbon als het toestel?", [
-    ["same", "Ja, het toestel staat op deze open bestelbon"],
-    ["after", "Nee, het toestel is gefactureerd of staat op een andere bestelbon"],
-    ["unknown", "Nog te controleren"]
-  ]);
-  if (answers.order !== "same") return receipt(
-    answers.order === "after" ? "Verwijs de klant naar het Contact Center" : "Controleer eerst de bestelbon", [],
-    ["Voor een gefactureerd toestel of een toestel op een andere bestelbon opent het Contact Center een dossier en geeft het de juiste CODIC door. De dienst na verkoop voert de installatie uit."]
-  );
   if (answers.product === "tv") return tvAdvice(answers);
 
   if (answers.product === "pc") {
