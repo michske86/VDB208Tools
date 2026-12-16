@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-12-16T08:39:12.648Z",
+  "version": "2026-12-16T08:40:13.065Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -4240,6 +4240,24 @@ window.DIESTROYERS_CONFIG_DATA = {
       "AccessoiresTargetPct": 10,
       "LinkTargetPct": 40,
       "MonsterTarget": 2500,
+      "NPSTarget": 65
+    },
+    {
+      "Periode": "2026-12",
+      "EntiteitType": "Verkoper",
+      "Naam": "Sabrina",
+      "ShopNr": "208",
+      "OmzetTarget": 10000,
+      "LifeTarget": 1,
+      "InsuranceTargetPct": 13,
+      "AboTargetPct": 12,
+      "DSPTargetPct": 45,
+      "SPGTargetPct": 22,
+      "SRPTargetPct": 24,
+      "AccessoiresTargetPct": 10,
+      "LinkTargetPct": 40,
+      "MonsterTarget": 250,
+      "BuyWayTarget": 2,
       "NPSTarget": 65
     }
   ],
