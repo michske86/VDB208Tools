@@ -25,6 +25,7 @@
   font: inherit;
 }
 .group-picker { flex: 1 1 20rem; margin-block-start: 1.53rem; }
+.print-button { margin-block-start: 1.53rem; }
 .group-picker summary { cursor: pointer; font-weight: 700; }
 .group-picker summary::marker { color: var(--red); }
 .group-picker summary span, .group-options p { color: var(--muted); font-size: .875rem; }
@@ -34,7 +35,7 @@
 .group-list input { flex: none; margin-top: .32rem; accent-color: var(--red); }
 @media (max-width: 600px) {
   .filter-bar > .filter-field { flex-basis: 100%; }
-  .group-picker { margin-block-start: 0; }
+  .group-picker, .print-button { margin-block-start: 0; }
 }
 .minimax button {
   padding: .45rem .7rem;
@@ -58,3 +59,27 @@
 .minimax td:nth-child(2) { color: var(--deep-red); font-weight: 700; }
 .minimax .numeric { text-align: right; }
 .pagination { justify-content: space-between; }
+
+.print-report { display: none; }
+
+@page { size: A4 landscape; margin: 12mm; }
+
+@media print {
+  body { display: block; min-height: 0; background: #fff; }
+  body > :not(.print-report) { display: none !important; }
+  .print-report { display: block; color: #141414; font: 9pt/1.35 Arial, sans-serif; }
+  .print-report h1 { margin: 0; font-size: 16pt; line-height: 1.2; }
+  .print-report p { margin: 1.5mm 0 4mm; }
+  .print-report table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .print-report thead { display: table-header-group; }
+  .print-report tr { break-inside: avoid; }
+  .print-report th, .print-report td {
+    padding: 1.15mm 1.6mm;
+    border-bottom: .2mm solid #bbb;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .print-report th { border-bottom-color: #222; white-space: nowrap; }
+  .print-report .numeric { text-align: right; }
+}

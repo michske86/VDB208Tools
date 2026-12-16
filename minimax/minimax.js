@@ -60,6 +60,10 @@ const next = document.querySelector("#volgende");
 const filters = document.querySelector("#filters");
 const codicSearch = document.querySelector("#codic-zoeken");
 const listFilter = document.querySelector("#lijst-filter");
+const printButton = document.querySelector("#lijst-afdrukken");
+const printTitle = document.querySelector("#print-titel");
+const printMeta = document.querySelector("#print-meta");
+const printTable = document.querySelector("#print-tabel");
 const groupPicker = document.querySelector("#groepen-kiezen");
 const groupCount = document.querySelector("#groepen-aantal");
 const groupSearch = document.querySelector("#groepen-zoeken");
@@ -132,12 +136,9 @@ function readArticles(bytes) {
   );
 }
 
-function renderPage() {
-  const first = page * pageSize;
-  const count = filteredArticles.length;
-  const last = Math.min(first + pageSize, count);
+function createRows(articlesToRender) {
   const fragment = document.createDocumentFragment();
-  for (const article of filteredArticles.slice(first, last)) {
+  for (const article of articlesToRender) {
     const row = fragment.appendChild(document.createElement("tr"));
     for (const index of visibleColumns) {
       const cell = row.insertCell();
@@ -145,7 +146,15 @@ function renderPage() {
       if (numericColumns.has(index)) cell.className = "numeric";
     }
   }
-  body.replaceChildren(fragment);
+  return fragment;
+}
+
+function renderPage() {
+  const first = page * pageSize;
+  const count = filteredArticles.length;
+  const last = Math.min(first + pageSize, count);
+  body.replaceChildren(createRows(filteredArticles.slice(first, last)));
+  printButton.disabled = count === 0;
   region.hidden = count === 0;
   pageButtons.hidden = count <= pageSize;
   if (count === 1) {
@@ -246,6 +255,17 @@ function displayArticles(rows) {
   updateResults();
 }
 
+function preparePrint() {
+  const query = codicSearch.value.trim();
+  const label = query ? `Codic ${query}` : listFilter.selectedOptions[0].textContent;
+  const count = filteredArticles.length;
+  printTitle.textContent = `Minimax Analyse · ${label}`;
+  printMeta.textContent = `Diest (208) · ${numberFormat.format(count)} ${count === 1 ? "artikel" : "artikelen"}`;
+  printTable.hidden = count === 0;
+  printTable.tHead.replaceChildren(...Array.from(header.children, (row) => row.cloneNode(true)));
+  printTable.tBodies[0].replaceChildren(createRows(filteredArticles));
+}
+
 function setStatus(message, error = false) {
   status.textContent = message;
   status.toggleAttribute("data-error", error);
@@ -282,6 +302,9 @@ localFile.addEventListener("change", () => {
   if (file) load(file);
 });
 codicSearch.addEventListener("input", updateResults);
+printButton.addEventListener("click", () => window.print());
+window.addEventListener("beforeprint", preparePrint);
+window.addEventListener("afterprint", () => printTable.tBodies[0].replaceChildren());
 listFilter.addEventListener("change", () => {
   groupPicker.open = listFilter.value === "stock";
   updateResults();

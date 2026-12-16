@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
-  <link rel="stylesheet" href="minimax.css?v=4">
-  <script defer src="minimax.js?v=6"></script>
+  <link rel="stylesheet" href="minimax.css?v=5">
+  <script defer src="minimax.js?v=7"></script>
 </head>
 <body>
   <header class="topbar" id="boven" tabindex="-1">
@@ -66,6 +66,7 @@
             <option value="leader-empty">Leaderlijst - niet in stock</option>
           </select>
         </div>
+        <button type="button" class="print-button" id="lijst-afdrukken" disabled>Afdrukken / PDF</button>
         <details class="group-picker" id="groepen-kiezen" hidden>
           <summary>Productgroepen <span id="groepen-aantal"></span></summary>
           <div class="group-options">
@@ -102,5 +103,14 @@
       </a>
     </div>
   </footer>
+
+  <section class="print-report" aria-labelledby="print-titel">
+    <h1 id="print-titel">Minimax Analyse</h1>
+    <p id="print-meta"></p>
+    <table id="print-tabel" aria-labelledby="print-titel" hidden>
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </section>
 </body>
 </html>
