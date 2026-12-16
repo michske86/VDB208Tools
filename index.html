@@ -30,7 +30,18 @@
     }
 
     * { box-sizing: border-box; }
-    body { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--body); }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      margin: 0;
+      background: var(--paper) url("Diestroyers/assets/launchpad-paper.png") repeat;
+      color: var(--ink);
+      font: 1rem/1.5 var(--body);
+    }
+    @media (prefers-contrast: more), (forced-colors: active) {
+      body { background-image: none; }
+    }
     a { color: inherit; }
     button, input { font: inherit; }
     button { cursor: pointer; }
