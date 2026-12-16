@@ -24,6 +24,7 @@
       --red: #a91623;
       --deep-red: #88111b;
       --soft-red: #fbebeb;
+      --rose-line: #e4c4c6;
       --headline: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
       --body: "DM Sans", system-ui, sans-serif;
     }
@@ -118,9 +119,10 @@
       .directory { grid-template: "sidebar work" "sidebar catalogue" 1fr / minmax(11rem, 13rem) minmax(0, 1fr); gap: .85rem; }
     }
     .sidebar { display: grid; align-content: start; gap: .75rem; }
-    .sidebar .sidebar-card { min-width: 0; padding: .45rem; border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); }
-    .sidebar .sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.125rem; margin: 0; padding: .3rem .55rem; font: 800 1.2rem/1.1 var(--headline); }
-    .overtime-sidebar summary { cursor: pointer; list-style: none; }
+    .sidebar .sidebar-card { min-width: 0; padding: 0; border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); }
+    .sidebar-body { padding: .45rem; }
+    .overtime-sidebar summary { justify-content: space-between; cursor: pointer; list-style: none; }
+    .overtime-sidebar:not([open]) summary { border-radius: .6rem; }
     .overtime-sidebar summary::-webkit-details-marker { display: none; }
     .overtime-sidebar summary::after { content: ""; flex: 0 0 auto; width: .42rem; height: .42rem; margin-top: -.18rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
     .overtime-sidebar[open] summary::after { margin-top: .18rem; transform: rotate(225deg); }
@@ -141,23 +143,20 @@
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
     .group-empty { margin: 0; padding: .55rem .85rem; }
-    .group h2 { margin: 0; font: 800 1.4rem/1.15 var(--headline); }
-    .group > h2, .procedure-heading { position: relative; border-radius: .6rem .6rem 0 0; background: var(--section-head); }
-    .group > h2, .procedure-toggle { padding: .48rem .7rem .48rem 1.05rem; }
-    .group > h2::before, .procedure-heading::before { content: ""; position: absolute; inset: .72rem auto .72rem .48rem; width: 3px; border-radius: 2px; background: var(--red); pointer-events: none; }
+    .panel-heading, .sidebar .panel-heading { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 3rem; margin: 0; padding: .48rem .7rem .48rem 1.05rem; border-radius: .6rem .6rem 0 0; background: var(--section-head); color: var(--ink); font: 800 1.4rem/1.15 var(--headline); }
+    .panel-heading::before { content: ""; position: absolute; inset: .77rem auto .77rem .48rem; width: 3px; border-radius: 2px; background: var(--red); pointer-events: none; }
     .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list li { display: flex; min-width: 0; }
     .directory-list a { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: .6rem; min-width: 0; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--quiet-line); border-radius: .38rem; background: var(--tile); font-weight: 650; text-decoration: none; }
-    .directory-list a:hover { border-color: #e4c4c6; background: var(--soft-red); color: var(--deep-red); }
+    .directory-list a:hover, .directory-list a.link-focus { border-color: var(--rose-line); background: var(--soft-red); color: var(--deep-red); }
     .link-action { flex: 0 0 auto; color: var(--muted); font-size: .85rem; line-height: 1; }
     .form-trigger .link-action { color: var(--red); font-weight: 700; }
-    .directory-list a.link-focus { border-color: var(--red); background: var(--red); color: var(--white); font-weight: 700; }
+    .directory-list a.link-focus { font-weight: 700; }
     .directory-list a.link-focus .link-action { color: currentColor; }
-    .directory-list a.link-focus:is(:hover, :focus-visible) { background: var(--white); color: var(--red); }
-    .procedure-heading { display: flex; align-items: center; gap: .4rem; padding-right: .55rem; }
+    .directory-list a.link-focus:is(:hover, :focus-visible) { border-color: var(--red); background: var(--white); }
     .procedure-heading:has([aria-expanded="false"]) { border-radius: .6rem; }
-    .procedure-heading h2 { flex: 1; min-width: 0; }
-    .procedure-toggle { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; border: 0; border-radius: .6rem 0 0 .6rem; background: transparent; color: inherit; text-align: left; }
+    .procedure-heading h2 { flex: 1; min-width: 0; margin: 0; font: inherit; }
+    .procedure-toggle { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; padding: 0 .45rem 0 0; border: 0; border-radius: .3rem; background: transparent; color: inherit; text-align: left; }
     .procedure-toggle:hover { background: #eae3db; }
     .procedure-toggle:focus-visible { outline-offset: -3px; }
     .procedure-toggle::after { content: ""; flex: 0 0 auto; width: .43rem; height: .43rem; margin-top: -.2rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
@@ -233,8 +232,7 @@
     @media (max-width: 720px) {
       .wrap { width: calc(100% - 1.5rem); }
       .directory { grid-template: "work" "sidebar" "catalogue" / minmax(0, 1fr); gap: .8rem; }
-      .sections { display: flex; flex-wrap: wrap; gap: .12rem; }
-      .sections .sidebar-heading { flex-basis: 100%; }
+      .sections .sidebar-body { display: flex; flex-wrap: wrap; gap: .12rem; }
       .sections a { min-height: 2.5rem; padding-inline: .5rem; font-size: .85rem; }
     }
     @media (max-width: 450px) {
@@ -253,7 +251,7 @@
       .brand img { width: 1.65rem; height: 1.65rem; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=7">
+  <link rel="stylesheet" href="todo/todo.css?v=8">
   <link rel="stylesheet" href="meldingen/meldingen.css?v=5">
 </head>
 <body>
@@ -293,23 +291,27 @@
     <div class="directory">
       <aside class="sidebar" aria-label="Snelkoppelingen en formulieren">
         <nav class="sections sidebar-card" aria-labelledby="rubrieken-kop">
-          <h2 class="sidebar-heading" id="rubrieken-kop">Rubrieken</h2>
-          <a href="#portaal">Portaal</a>
-          <a href="#verkoop">Services</a>
-          <a href="#kassa">Kassa</a>
-          <a href="#winkelwerking">Winkelwerking</a>
-          <a href="#management">Management</a>
-          <a href="#varia">Varia</a>
-          <a id="procedure-nav" href="#procedures">Procedures</a>
+          <h2 class="panel-heading sidebar-heading" id="rubrieken-kop">Rubrieken</h2>
+          <div class="sidebar-body">
+            <a href="#portaal">Portaal</a>
+            <a href="#verkoop">Services</a>
+            <a href="#kassa">Kassa</a>
+            <a href="#winkelwerking">Winkelwerking</a>
+            <a href="#management">Management</a>
+            <a href="#varia">Varia</a>
+            <a id="procedure-nav" href="#procedures">Procedures</a>
+          </div>
         </nav>
         <section class="meld-sidebar sidebar-card" id="meldingen-sidebar" aria-labelledby="meldingen-sidebar-heading" hidden>
-          <h2 class="sidebar-heading" id="meldingen-sidebar-heading">Meldingen doen</h2>
-          <div id="meldingen-links" data-meldingen-links></div>
+          <h2 class="panel-heading sidebar-heading" id="meldingen-sidebar-heading">Meldingen doen</h2>
+          <div id="meldingen-links" class="sidebar-body" data-meldingen-links></div>
         </section>
         <details class="sidebar-card overtime-sidebar" id="overuren-sidebar">
-          <summary class="sidebar-heading">Overuren</summary>
-          <p class="meld-note overtime-status" id="overuren-status" role="status"></p>
-          <ul class="overtime-people" id="overuren-personen" aria-label="Overurensaldi" hidden></ul>
+          <summary class="panel-heading sidebar-heading">Overuren</summary>
+          <div class="sidebar-body">
+            <p class="meld-note overtime-status" id="overuren-status" role="status"></p>
+            <ul class="overtime-people" id="overuren-personen" aria-label="Overurensaldi" hidden></ul>
+          </div>
         </details>
       </aside>
 
@@ -325,38 +327,38 @@
         </section>
 
         <section class="group" id="portaal" aria-labelledby="portaal-kop" data-keywords="support">
-          <h2 id="portaal-kop">Portaal</h2>
+          <h2 class="panel-heading" id="portaal-kop">Portaal</h2>
           <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="verkoop" aria-labelledby="verkoop-kop" data-keywords="verkoop">
-          <h2 id="verkoop-kop">Services</h2>
+          <h2 class="panel-heading" id="verkoop-kop">Services</h2>
           <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="kassa" aria-labelledby="kassa-kop">
-          <h2 id="kassa-kop">Kassa</h2>
+          <h2 class="panel-heading" id="kassa-kop">Kassa</h2>
           <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="winkelwerking" aria-labelledby="winkelwerking-kop">
-          <h2 id="winkelwerking-kop">Winkelwerking</h2>
+          <h2 class="panel-heading" id="winkelwerking-kop">Winkelwerking</h2>
           <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="management" aria-labelledby="management-kop" data-keywords="planning">
-          <h2 id="management-kop">Management</h2>
+          <h2 class="panel-heading" id="management-kop">Management</h2>
           <ul class="directory-list"></ul>
         </section>
 
         <section class="group" id="varia" aria-labelledby="varia-kop">
-          <h2 id="varia-kop">Varia</h2>
+          <h2 class="panel-heading" id="varia-kop">Varia</h2>
           <p id="varia-empty" class="search-status group-empty">Nog geen links in deze rubriek.</p>
           <ul class="directory-list" hidden></ul>
         </section>
 
         <section class="group" id="procedures" aria-labelledby="procedures-kop">
-          <div class="procedure-heading">
+          <div class="panel-heading procedure-heading">
             <h2 id="procedures-kop"><button class="procedure-toggle" id="procedures-toggle" type="button" aria-expanded="false" aria-controls="procedure-content">Procedures</button></h2>
             <a href="https://groupefnac-my.sharepoint.com/my?id=%2Fpersonal%2Fmgr_208_vandenborre_be%2FDocuments%2FProcedures" target="_blank" rel="noopener">Open in OneDrive <span class="link-action" aria-hidden="true">↗</span></a>
           </div>
@@ -369,7 +371,7 @@
       <aside class="work-panel" aria-label="Taken en meldingen">
         <div id="dumpingbox-banner" class="dumpingbox-banner" hidden></div>
         <details class="todo-panel" id="diestroyers-todo" data-api="https://diestroyers-208-todo.michske86.workers.dev">
-          <summary class="todo-heading">
+          <summary class="panel-heading todo-heading">
             <span>To Do lijst</span>
             <span id="todo-open-count" class="todo-open-count" hidden></span>
           </summary>
