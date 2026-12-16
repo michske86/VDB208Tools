@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-12-16T08:40:13.065Z",
+  "version": "2026-12-16T08:40:30.651Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
