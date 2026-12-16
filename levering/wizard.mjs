@@ -1,5 +1,5 @@
 import { node } from "../meldingen/ui.mjs";
-import { deliveryStep } from "./rules.mjs?v=6";
+import { deliveryStep } from "./rules.mjs?v=7";
 
 const launch = document.querySelector("#levering-open");
 const dialog = document.querySelector("#leveringswizard");
@@ -7,6 +7,7 @@ const title = dialog.querySelector("#levering-vraag");
 const choices = dialog.querySelector("#levering-opties");
 const lines = dialog.querySelector("#levering-codics");
 const notes = dialog.querySelector("#levering-notities");
+const gasForm = dialog.querySelector("#levering-gas-formulier");
 const overview = dialog.querySelector("#levering-overzicht");
 const comments = dialog.querySelector("#levering-opmerkingen");
 const commentText = dialog.querySelector("#levering-opmerkingstekst");
@@ -43,6 +44,7 @@ function render() {
   codes = step.codes ?? [];
   lines.hidden = copy.hidden = codes.length === 0;
   notes.hidden = !step.notes?.length;
+  gasForm.hidden = !step.gasQuestionnaire;
   if (step.options) {
     for (const [value, label] of step.options) {
       const button = node("button", label, "meld-button levering-option");

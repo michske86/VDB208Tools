@@ -35,7 +35,7 @@ const codics = {
 };
 
 const yesNo = [["yes", "Ja"], ["no", "Nee"], ["unknown", "Nog te controleren"]];
-const question = (id, title, options) => ({ id, title, options });
+const question = (id, title, options, details = {}) => ({ id, title, options, ...details });
 const receipt = (title, items = [], notes = [], details = {}) => ({
   title, codes: items.map(item => codics[item]), notes, delivery: items.includes("delivery"), ...details
 });
@@ -132,10 +132,10 @@ export function deliveryStep(answers) {
       ? "Voor meer dan 10 treden is een ladderlift verplicht. Kan de levering via een raam?"
       : "Is een ladderlift nodig voor deze levering?", [
       ["yes", "Ja, leveren met ladderlift"], ["no", "Nee"], ["unknown", "Nog te controleren"]
-    ]);
+    ], { gasQuestionnaire: step.gasQuestionnaire });
   }
   if (answers.ladderlift === "unknown" || (step.requiresLadder && answers.ladderlift === "no")) {
-    return receipt("Controleer eerst de leveringsroute", [], [ladderNote, "Bevestig de toegang en de mogelijkheid van de ladderlift voordat je een leverdatum afspreekt."]);
+    return receipt("Controleer eerst de leveringsroute", [], [ladderNote, "Bevestig de toegang en de mogelijkheid van de ladderlift voordat je een leverdatum afspreekt."], { gasQuestionnaire: step.gasQuestionnaire });
   }
 
   const withFurniture = answers.furniture === "yes";
@@ -196,28 +196,28 @@ const applianceGroups = {
 const standardConnection = "Controleer of de bestaande aansluiting conform is en binnen de afstand uit de Rode Teksten ligt. Voor L3 geldt normaal maximaal 1 meter.";
 const connectedModes = { L1: "L1 · leveren in de verpakking", L3: "L3 · uitpakken en aansluiten", I2: "I2 · aansluiten en inbouwen" };
 
-function applianceReceipt(mode, extra = [], { notes = [], timing = "", comments = [], checks = [], title } = {}) {
+function applianceReceipt(mode, extra = [], { notes = [], timing = "", comments = [], checks = [], title, gasQuestionnaire } = {}) {
   const keys = ["delivery", ...extra];
   return receipt(title ?? (keys.length > 1 ? "CODIC’s voor de bestelbon" : "CODIC voor de bestelbon"), keys, notes, {
-    mode: connectedModes[mode] ?? mode, timing, comments, checks
+    mode: connectedModes[mode] ?? mode, timing, comments, checks, gasQuestionnaire
   });
 }
 
 function gasAdvice(a, mode, extra = [], details = {}) {
   if (!a.gasType) return question("gasType", "Welke gasaansluiting heeft de klant?", [
     ["Aardgas", "Aardgas"], ["Butaan", "Butaan"], ["Propaan", "Propaan"], ["unknown", "Nog te controleren"]
-  ]);
+  ], { gasQuestionnaire: true });
   if (a.gasType === "unknown") return receipt("Controleer eerst de gasaansluiting", [], [
     "Laat de Vragenlijst Klant GAS invullen en controleer het gastype vóór je de installatie boekt."
-  ]);
-  if (!a.jets) return question("jets", "Zijn optionele gassproeiers nodig?", yesNo);
+  ], { gasQuestionnaire: true });
+  if (!a.jets) return question("jets", "Zijn optionele gassproeiers nodig?", yesNo, { gasQuestionnaire: true });
   const notes = [...(details.notes ?? []), "Laat de Vragenlijst Klant GAS invullen en laat de juiste aansluitset controleren."];
   const comments = [...(details.comments ?? []), "Gastype: " + a.gasType];
   const checks = [...(details.checks ?? [])];
   if (a.jets === "yes") comments.push("Optionele gassproeiers vereist.");
   if (a.jets === "unknown") checks.push("Controleer of optionele gassproeiers nodig zijn.");
   return applianceReceipt(mode, extra, {
-    notes, comments, checks,
+    notes, comments, checks, gasQuestionnaire: true,
     timing: a.jets === "no" ? "Geen D+1 of D+2 volgens de Rode Teksten" : "Spreek nog geen leverdatum af"
   });
 }
@@ -396,7 +396,7 @@ function ladderReceipt(step, withFurniture) {
   if (withFurniture) notes.push("Boek de montage van het tv-meubel als aparte dienst in L1.");
   return {
     ...receipt("CODIC’s voor levering met ladderlift", [], notes, {
-      mode: connectedModes.L1, timing: ladderTiming, checks,
+      mode: connectedModes.L1, timing: ladderTiming, checks, gasQuestionnaire: step.gasQuestionnaire,
       comments: ["Levering via een raam met ladderlift.", ...(step.requiresLadder ? step.comments : [])]
     }),
     codes: [...deliveryCode, codics.ladder, ...deferredCodes, ...furnitureCode]

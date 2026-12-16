@@ -81,6 +81,7 @@
     .levering-codics strong { color: var(--deep-red); font-variant-numeric: tabular-nums; }
     .levering-notities { margin: 0; padding-inline-start: 1.15rem; color: var(--muted); font-size: .9rem; }
     .levering-notities li + li { margin-top: .35rem; }
+    #levering-gas-formulier { gap: .35rem; }
     .levering-overzicht { display: grid; gap: .3rem; margin: 0; font-size: .9rem; }
     .levering-overzicht div { display: grid; grid-template-columns: minmax(7.25rem, 27%) minmax(0, 1fr); gap: .5rem; }
     .levering-overzicht dt { font-weight: 700; }
@@ -426,6 +427,7 @@
       <dl id="levering-overzicht" class="levering-overzicht" hidden></dl>
       <ul id="levering-codics" class="levering-codics" hidden></ul>
       <ul id="levering-notities" class="levering-notities" hidden></ul>
+      <a id="levering-gas-formulier" class="meld-button" href="https://groupefnac-my.sharepoint.com/:b:/r/personal/mgr_208_vandenborre_be/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmgr%5F208%5Fvandenborre%5Fbe%2FDocuments%2FProcedures%2Fgas%20procedure%2Fvragenlijst%20gas%20klanten%2Epdf&amp;parent=%2Fpersonal%2Fmgr%5F208%5Fvandenborre%5Fbe%2FDocuments%2FProcedures%2Fgas%20procedure&amp;share=cQpWLa171kBmQ7nIxctF1khPEgUD99U3MJLFAK%2DudMgeo9ZVzw" target="_blank" rel="noopener noreferrer" hidden>Open Vragenlijst GAS (pdf) <span aria-hidden="true">↗</span></a>
       <section id="levering-opmerkingen" class="levering-opmerkingen" aria-labelledby="levering-opmerkingen-kop" hidden>
         <h4 id="levering-opmerkingen-kop">Opmerkingen op de bestelbon</h4>
         <p id="levering-opmerkingstekst"></p>
@@ -453,7 +455,7 @@
   <script type="module" src="todo/client.js?v=10"></script>
   <script type="module" src="meldingen/launch.mjs?v=4"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
-  <script type="module" src="levering/wizard.mjs?v=6"></script>
+  <script type="module" src="levering/wizard.mjs?v=7"></script>
 
 
   <script>
