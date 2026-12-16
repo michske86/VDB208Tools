@@ -41,7 +41,7 @@ const listFilters = {
   "packed-s": (article) => code(article[fields.status]) === "S" && shopStock(article) > 1,
   "return-de": (article) => ["D", "E"].includes(code(article[fields.gamma])) && shopStock(article) > 0,
   demo: (article) => shopStock(article) > 0
-    && /(?<![\p{L}\p{N}])(?:demo|display)(?![\p{L}\p{N}])/iu.test(article[fields.name]),
+    && /(?<![\p{L}\p{N}])(?:demo|display|dummies)(?![\p{L}\p{N}])/iu.test(article[fields.name]),
   "leader-stock": (article) => code(article[fields.status]) === "L" && shopStock(article) > 0,
   "leader-empty": (article) => code(article[fields.status]) === "L" && shopStock(article) < 1,
 };
