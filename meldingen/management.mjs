@@ -225,7 +225,7 @@ function renderEntry(entry) {
 function renderMonth(key, items, initiallyOpen) {
   const group = node("details", undefined, "meld-card meld-fold meld-month");
   const title = month.format(items[0].at);
-  const heading = node("summary");
+  const heading = node("summary", undefined, "panel-heading");
   heading.append(node("span", title[0].toUpperCase() + title.slice(1) + " –"),
     node("span", items.length + (items.length === 1 ? " melding" : " meldingen"), "meld-count"));
   const body = node("div", undefined, "meld-stack meld-month-items");

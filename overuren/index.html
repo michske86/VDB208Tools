@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8f3">
+  <meta name="theme-color" content="#f7f5f2">
   <meta name="robots" content="noindex">
   <title>Overuren | VDB208Tools</title>
   <link rel="icon" href="../Diestroyers/assets/Logo_Diestroyers_Full.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=1">
-  <link rel="stylesheet" href="overuren.css?v=4">
+  <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
+  <link rel="stylesheet" href="../meldingen/meldingen.css?v=6">
+  <link rel="stylesheet" href="overuren.css?v=5">
   <script type="module" src="overuren.mjs?v=5"></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
   <main class="wrap" id="app">
     <div id="status" role="status" aria-live="polite"></div>
     <section id="overview">
-      <div class="summary brush-underline">
+      <div class="summary showroom-intro">
         <div>
           <p class="eyebrow">Diestroyers · Diest</p>
           <h1 id="overview-title" tabindex="-1">Overuren</h1>
@@ -73,7 +74,7 @@
         <button id="export" type="button">Exporteer naar PDF</button>
       </div>
       <p class="print-brand">VDB208Tools · Diestroyers Diest · Overurenkaart</p>
-      <div class="summary brush-underline">
+      <div class="summary showroom-intro">
         <div><p class="eyebrow" id="card-type">Overurenkaart</p><h1 id="card-name" tabindex="-1"></h1></div>
         <div class="balance-block"><span>Huidig saldo</span><strong id="person-balance"></strong></div>
       </div>
@@ -111,13 +112,15 @@
       </button>
     </div>
   </footer>
-  <dialog id="person-dialog" aria-labelledby="person-dialog-title" aria-describedby="person-dialog-message">
+  <dialog class="meld-dialog person-dialog" id="person-dialog" aria-labelledby="person-dialog-title" aria-describedby="person-dialog-message">
     <form method="dialog">
-      <h2 id="person-dialog-title"></h2>
-      <p id="person-dialog-message"></p>
-      <div class="dialog-actions">
-        <button value="cancel" autofocus>Annuleren</button>
-        <button id="confirm-person-action" class="primary" value="confirm"></button>
+      <div class="meld-dialog-header"><h2 id="person-dialog-title"></h2></div>
+      <div class="meld-dialog-body">
+        <p id="person-dialog-message"></p>
+        <div class="dialog-actions">
+          <button class="meld-button" value="cancel" autofocus>Annuleren</button>
+          <button id="confirm-person-action" class="meld-button primary" value="confirm"></button>
+        </div>
       </div>
     </form>
   </dialog>
