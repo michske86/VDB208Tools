@@ -1,5 +1,5 @@
 import { node } from "../meldingen/ui.mjs";
-import { deliveryStep } from "./rules.mjs?v=2";
+import { deliveryStep } from "./rules.mjs?v=3";
 
 const launch = document.querySelector("#levering-open");
 const dialog = document.querySelector("#leveringswizard");

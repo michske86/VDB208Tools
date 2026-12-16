@@ -1,5 +1,5 @@
 // Bronnen: Installatiediensten - NL, Rode Teksten 06.2026 (doc. 1–6) en NL_Flow_Instalatieoverzicht.
-// Bij verschillen volgen de toestelspecifieke CODIC’s de Rode Teksten. Afwijkingen die de bestelling raken staan bij het resultaat.
+// De Rode Teksten zijn bepalend bij verschillen. De flow vult alleen details aan die daarmee verenigbaar zijn.
 const codics = {
   delivery: ["200", "Levering door Vanden Borre"],
   newMount: ["120146", "Tv aan de muur installeren (beugel apart)"],
@@ -104,10 +104,7 @@ function tvAdvice(answers) {
   return receipt("CODIC’s voor de bestelbon", items, notes, {
     mode: answers.deliveryMode === "i2" ? "I2 (LMM)" : "I2 voor wandmontage (controleer de gekozen VDB-route)",
     timing: "Vanaf D+3 volgens het leveringsschema",
-    comments: ["Type muur: " + wallType],
-    checks: answers.tvService === "existingMount"
-      ? ["De bronnen noemen verschillende prijzen bij 120145. Controleer het actuele tarief in het bestelsysteem."]
-      : []
+    comments: ["Type muur: " + wallType]
   });
 }
 
@@ -163,7 +160,6 @@ const applianceGroups = {
 
 const standardConnection = "Controleer of de bestaande aansluiting conform is en binnen de afstand uit de Rode Teksten ligt. Voor L3 geldt normaal maximaal 1 meter.";
 const connectedModes = { L1: "L1 · leveren in de verpakking", L3: "L3 · uitpakken en aansluiten", I2: "I2 · aansluiten en inbouwen" };
-const doorCheck = "Het leveringsschema noemt D+2 bij deuromkering. De Rode Teksten sluiten D+1 en D+2 uit. Controleer de eerst beschikbare datum in de planning.";
 
 function applianceReceipt(mode, extra = [], { notes = [], timing = "", comments = [], checks = [], title } = {}) {
   const keys = ["delivery", ...extra];
@@ -202,7 +198,7 @@ function sbsAdvice(a) {
     comments: ["Side-by-side of French Doors, meer dan 10 treden."]
   });
   const extra = a.stairs === "more" ? ["sbsStairs"] : [];
-  const checks = a.stairs === "three" ? ["De Rode Teksten noemen zowel maximaal 3 treden als een toeslag vanaf 3 treden. Controleer of 122076 nodig is."] : [];
+  const checks = a.stairs === "three" ? ["De Rode Teksten noemen maximaal 3 treden en een toeslag tussen 3 en 10 treden. Controleer specifiek voor 3 treden of 122076 nodig is."] : [];
   const comments = a.stairs === "more" ? ["Side-by-side of French Doors, 4 tot 10 treden."] : [];
   if (!a.removeDoors) return question("removeDoors", "Moeten de deuren van het nieuwe toestel gedemonteerd worden voor de doorgang?", yesNo);
   if (a.removeDoors === "yes") { extra.push("sbsDoors"); comments.push("Deuren van het nieuwe toestel demonteren voor de doorgang."); }
@@ -239,7 +235,7 @@ function cooktopAdvice(a) {
     ["electric", "Elektrisch, keramisch of inductie"], ["gas", "Gas"], ["extractor", "Met geïntegreerde dampkap"]
   ]);
   if (a.cooktop === "extractor") return applianceReceipt("Controleer de installatie in de bestelapp", [], {
-    checks: ["Het leveringsschema verwijst naar de Rode Teksten. De bronnen geven geen aparte forfaitcode voor een kookplaat met geïntegreerde dampkap. Controleer het toestel vóór je de installatie boekt."]
+    checks: ["De Rode Teksten vermelden geen apart forfait voor een kookplaat met geïntegreerde dampkap. Bevestig de juiste dienst voor dit toestel in de bestelapp."]
   });
   if (!a.worktop) return question("worktop", "Moet het werkblad worden uitgesneden of aangepast?", [
     ["none", "Nee, de bestaande uitsparing past"], ["wood", "Ja, in hout, MDF of multiplex"],
@@ -252,9 +248,8 @@ function cooktopAdvice(a) {
   const extra = a.worktop === "wood" ? ["worktop"] : [];
   if (a.socket === "yes") extra.push("socket");
   const mode = a.worktop === "wood" ? "I2" : "L3";
-  const checks = ["Het flowoverzicht noemt 120073 bij de kookplaat. De Rode Teksten gebruiken die code voor vaatwassers en vermelden 120030 voor het aanpassen van het werkblad. Controleer de installatiekeuze in de bestelapp."];
-  if (a.socket === "unknown") checks.push("Controleer of vervanging van de opbouwcontactdoos nodig is.");
-  const details = { notes: [standardConnection], checks, timing: mode === "I2" ? "Vanaf D+2 volgens het leveringsschema" : "" };
+  const checks = a.socket === "unknown" ? ["Controleer of vervanging van de opbouwcontactdoos nodig is."] : [];
+  const details = { notes: [standardConnection], checks };
   return a.cooktop === "gas" ? gasAdvice(a, mode, extra, details) : applianceReceipt(mode, extra, details);
 }
 
@@ -288,10 +283,10 @@ function applianceStep(a) {
     if (a.appliance !== "washer" && !a.door) return question("door", "Moet de draairichting van de deur worden omgekeerd?", yesNo);
     if (a.appliance !== "fridge" && !a.stack) return question("stack", "Moet de droogkast op de wasmachine worden geplaatst?", [["yes", "Ja"], ["no", "Nee"]]);
     return applianceReceipt("L3", [], {
-      timing: a.door === "yes" ? "Controleer de eerst beschikbare leverdatum" : a.door === "no" ? "Vanaf D+1 volgens het leveringsschema" : "",
+      timing: a.door === "yes" ? "Vanaf D+3 volgens beschikbaarheid" : a.door === "no" ? "Vanaf D+1 volgens het leveringsschema" : "",
       notes: [standardConnection],
       comments: [a.door === "yes" && "Draairichting van de deur omkeren.", a.stack === "yes" && "Droogkast op de wasmachine plaatsen."].filter(Boolean),
-      checks: a.door === "yes" ? [doorCheck] : a.door === "unknown" ? ["Controleer de draairichting vóór je een leverdatum afspreekt."] : []
+      checks: a.door === "unknown" ? ["Controleer de draairichting vóór je een leverdatum afspreekt."] : []
     });
   }
 
@@ -310,8 +305,7 @@ function applianceStep(a) {
       notes: [standardConnection],
       timing: a.oldBuilt === "yes" ? "Vanaf D+2 volgens het leveringsschema" : "",
       comments: a.oldBuilt === "yes" ? ["Oude inbouwvaatwasser en eventuele sierdeur uitbouwen."] : [],
-      checks: a.oldBuilt === "yes" ? ["Gebruik de toestelspecifieke code 120200 uit de Rode Teksten. Het flowoverzicht vermeldt 1202200. Controleer de artikelnaam bij invoer."] :
-        a.oldBuilt === "unknown" ? ["Controleer of een oud inbouwtoestel gedemonteerd moet worden."] : []
+      checks: a.oldBuilt === "unknown" ? ["Controleer of een oud inbouwtoestel gedemonteerd moet worden."] : []
     });
   }
 
@@ -322,12 +316,11 @@ function applianceStep(a) {
   const extra = [a.fridgeDoors || a.appliance];
   if (a.socket === "yes") extra.push("socket");
   const checks = [];
-  if (a.appliance === "oven") checks.push("De Rode Teksten plaatsen de inbouw van een oven of stoomoven in I2. Het flowoverzicht noemt L3. Controleer de modus in de bestelapp.");
   if (a.socket === "unknown") checks.push("Controleer of vervanging van de contactdoos nodig is.");
   return applianceReceipt("I2", extra, {
     notes: [standardConnection],
     checks,
-    timing: ["builtDishwasher", "oven", "microwave"].includes(a.appliance) ? "Vanaf D+2 volgens het leveringsschema" : ""
+    timing: ["builtDishwasher", "microwave"].includes(a.appliance) ? "Vanaf D+2 volgens het leveringsschema" : ""
   });
 }
 
