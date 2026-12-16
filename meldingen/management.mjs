@@ -352,7 +352,6 @@ $("#management-filter-reset").addEventListener("click", () => {
   render(true);
 });
 refresh.addEventListener("click", load);
-$("#management-logout").addEventListener("click", () => showGate("Afgemeld."));
 window.addEventListener("pageshow", event => { if (event.persisted && !board.hidden) load(); });
 if (readSession(managementKey)) showBoard();
 else showGate();
