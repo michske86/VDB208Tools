@@ -70,6 +70,7 @@ const listLabel = document.querySelector("#lijst-label");
 const listChoices = [...listMenu.querySelectorAll("button[data-list]")];
 const listSort = document.querySelector("#lijst-sorteren");
 const trendBar = document.querySelector("#trend-bar");
+const trendLevelControl = trendBar.querySelector(".trend-level");
 const trendRules = document.querySelector("#trend-regels");
 const trendPeriod = document.querySelector("#trend-periode");
 const printButton = document.querySelector("#lijst-afdrukken");
@@ -91,6 +92,7 @@ let activeList = listChoices[0];
 let articles = [];
 let salesTrends;
 let trendMode = "";
+let stockMode = "";
 let trendLevel = "article";
 let filteredArticles = [];
 let visibleColumns = [];
@@ -164,6 +166,10 @@ function createRows(articlesToRender) {
       renderTrendRow(row, article);
       continue;
     }
+    if (stockMode) {
+      renderStockRow(row, article);
+      continue;
+    }
     for (const index of visibleColumns) {
       const cell = row.insertCell();
       cell.textContent = article[index] ?? "";
@@ -173,13 +179,18 @@ function createRows(articlesToRender) {
   return fragment;
 }
 
-function renderTrendRow(row, article) {
+function renderReportIdentity(row, article) {
   const identity = row.insertCell();
   identity.appendChild(document.createElement("strong")).textContent = article.name;
   if (article.codic) {
     const detail = identity.appendChild(document.createElement("small"));
     detail.textContent = `Codic ${article.codic} · ${article.group}`;
+    if (stockMode && article.status) detail.append(` · St. ${code(article.status)}`);
   }
+}
+
+function renderTrendRow(row, article) {
+  renderReportIdentity(row, article);
   for (const [weekly, recent] of [[article.shopWeekly, article.shopRecent], [article.firmWeekly, article.firmRecent]]) {
     const pace = row.insertCell();
     pace.className = "trend-pace";
@@ -190,6 +201,19 @@ function renderTrendRow(row, article) {
   stock.textContent = article.codic
     ? `Shop ${article.inShop} · Depot ${article.inDepot}`
     : `${numberFormat.format(article.stockedArticles)} ${article.stockedArticles === 1 ? "artikel" : "artikelen"} in shop`;
+  row.insertCell().textContent = article.reason;
+}
+
+function renderStockRow(row, article) {
+  renderReportIdentity(row, article);
+  const sales = row.insertCell();
+  sales.textContent = `${numberFormat.format(article.shopRecent)} in 7 d · ${numberFormat.format(article.shopRecent + article.shopPrevious)} in 30 d`;
+  if (article.previousWeekly !== undefined) {
+    sales.appendChild(document.createElement("small")).textContent =
+      `Voordien ${minimaxTrends.decimal.format(article.previousWeekly)} per week`;
+  }
+  row.insertCell().textContent = `Shop ${numberFormat.format(article.inShop)} · Depot ${numberFormat.format(article.inDepot)}`;
+  row.insertCell().textContent = article.minimax || ".";
   row.insertCell().textContent = article.reason;
 }
 
@@ -212,7 +236,7 @@ function renderPage() {
     range.textContent = `${numberFormat.format(first + 1)}–${numberFormat.format(last)} van ${numberFormat.format(count)} ${resultNoun(count)}`;
   } else if (codicSearch.value.trim()) {
     range.textContent = "Geen artikelen gevonden voor deze Codic.";
-  } else if (trendMode) {
+  } else if (trendMode || stockMode) {
     range.textContent = `Geen ${resultNoun(count)} die aan de selectieregels voldoen.`;
   } else {
     range.textContent = activeList.dataset.list === "stock" && !selectedGroups.size
@@ -235,11 +259,17 @@ function updateResults() {
   const stockList = list === "stock";
   const filter = listFilters[list];
   trendMode = !query && trendLists.has(list) ? list : "";
-  trendBar.hidden = !trendMode;
+  stockMode = !query && minimaxStock.has(list) ? list : "";
+  const hasReport = Boolean(trendMode || stockMode);
+  trendBar.hidden = !hasReport;
+  trendLevelControl.hidden = !trendMode;
+  trendPeriod.hidden = !trendMode;
+  region.classList.toggle("analysis-results", hasReport);
   region.classList.toggle("trend-results", Boolean(trendMode));
+  region.classList.toggle("stock-results", Boolean(stockMode));
   const priceOption = listSort.querySelector('option[value="price"]');
-  priceOption.disabled = Boolean(trendMode);
-  if (trendMode && listSort.value === "price") listSort.value = "default";
+  priceOption.disabled = hasReport;
+  if (hasReport && listSort.value === "price") listSort.value = "default";
   listSummary.setAttribute("aria-disabled", String(Boolean(query)));
   listLabel.textContent = query ? "Codic-resultaten" : activeList.textContent;
   if (query) listMenu.open = false;
@@ -249,12 +279,15 @@ function updateResults() {
   } else if (trendMode) {
     filteredArticles = minimaxTrends.select(salesTrends[trendLevel], trendMode, trendLevel);
     trendRules.textContent = minimaxTrends.explain(trendMode, trendLevel);
+  } else if (stockMode) {
+    filteredArticles = minimaxStock.select(salesTrends.article, stockMode);
+    trendRules.textContent = minimaxStock.explain(stockMode);
   } else {
     filteredArticles = filter ? articles.filter(filter) : articles;
   }
   if (listSort.value === "group") {
     filteredArticles = [...filteredArticles].sort((left, right) =>
-      trendMode ? groupOrder.compare(left.group, right.group) : groupOrder.compare(left[fields.group], right[fields.group]),
+      hasReport ? groupOrder.compare(left.group, right.group) : groupOrder.compare(left[fields.group], right[fields.group]),
     );
   } else if (listSort.value === "price" || (listSort.value === "default" && !query && stockList)) {
     filteredArticles = [...filteredArticles].sort((left, right) => price(right) - price(left));
@@ -329,14 +362,19 @@ function displayArticles(rows) {
 
 function renderHeader() {
   const row = document.createElement("tr");
-  const headings = trendMode
-    ? [trendLevel === "group" ? "Productgroep" : "Artikel", "Diest", "Firma", "Voorraad bij export", "Waarom op de lijst?"]
-    : visibleColumns.map((index) => columns[index] ?? `Kolom ${index + 1}`);
+  let headings;
+  if (trendMode) {
+    headings = [trendLevel === "group" ? "Productgroep" : "Artikel", "Diest", "Firma", "Voorraad bij export", "Waarom op de lijst?"];
+  } else if (stockMode) {
+    headings = ["Artikel", "Verkoop Diest", "Voorraad bij export", "MMX", "Waarom op de lijst?"];
+  } else {
+    headings = visibleColumns.map((index) => columns[index] ?? `Kolom ${index + 1}`);
+  }
   for (const [index, heading] of headings.entries()) {
     const cell = row.appendChild(document.createElement("th"));
     cell.scope = "col";
     cell.textContent = heading;
-    if (!trendMode && numericColumns.has(visibleColumns[index])) cell.className = "numeric";
+    if (!trendMode && !stockMode && numericColumns.has(visibleColumns[index])) cell.className = "numeric";
   }
   header.replaceChildren(row);
 }
@@ -347,8 +385,8 @@ function preparePrint() {
   const count = filteredArticles.length;
   printTitle.textContent = `Minimax Analyse · ${label}`;
   printMeta.textContent = `Diest (208) · ${numberFormat.format(count)} ${resultNoun(count)}`;
-  printTrend.hidden = !trendMode;
-  printTrend.textContent = trendMode ? `${trendPeriod.textContent}. ${trendRules.textContent}` : "";
+  printTrend.hidden = !(trendMode || stockMode);
+  printTrend.textContent = trendMode ? `${trendPeriod.textContent}. ${trendRules.textContent}` : trendRules.textContent;
   printTable.hidden = count === 0;
   printTable.tHead.replaceChildren(...Array.from(header.children, (row) => row.cloneNode(true)));
   printTable.tBodies[0].replaceChildren(createRows(filteredArticles));

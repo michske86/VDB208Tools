@@ -26,6 +26,9 @@ const minimaxTrends = (() => {
         shopPrevious: amount(row[fields.shopTotal]) - amount(row[fields.shopRecent]),
         inShop: amount(row[fields.shop]),
         inDepot: amount(row[fields.depot]),
+        status: row[fields.status],
+        minimax: row[fields.minimax],
+        dynamicMinimax: row[fields.dynamicMinimax],
       };
       if (!groups.has(article.group)) {
         groups.set(article.group, {

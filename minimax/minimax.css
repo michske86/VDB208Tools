@@ -134,18 +134,19 @@
 .trend-level input:checked + span { background: var(--white); color: var(--deep-red); }
 .trend-level input:focus-visible + span { outline: 2px solid var(--red); }
 .trend-rules { margin-inline-start: auto; font-size: .83rem; }
+.trend-bar:has(.trend-level[hidden]) .trend-rules { margin-inline-start: 0; }
 .trend-rules[open] { flex: 1 1 100%; }
 .trend-rules summary { cursor: pointer; font-weight: 700; }
 .trend-rules p { margin-top: .3rem; }
-.trend-results td { padding-block: .52rem; vertical-align: top; white-space: normal; }
-.trend-results td:is(:first-child, :nth-child(3)) { min-width: 0; }
-.trend-results td:first-child { width: 28%; }
-.trend-results td:nth-child(2) { color: var(--ink); font-weight: 400; }
-.trend-results td:last-child { width: 30%; }
+.analysis-results td { padding-block: .52rem; vertical-align: top; white-space: normal; }
+.analysis-results td:is(:first-child, :nth-child(3)) { min-width: 0; }
+.analysis-results td:first-child { width: 28%; }
+.analysis-results td:nth-child(2) { color: var(--ink); font-weight: 400; }
+.analysis-results td:last-child { width: 30%; }
 .minimax .trend-results .trend-pace { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .trend-pace strong { color: var(--deep-red); }
-.trend-results small, .print-report small { display: block; margin-top: .15rem; }
-.trend-results small { color: var(--muted); }
+.analysis-results small, .print-report small { display: block; margin-top: .15rem; }
+.analysis-results small { color: var(--muted); }
 
 .group-dialog {
   width: min(38rem, calc(100% - 1.5rem));
@@ -187,15 +188,18 @@
 }
 @media screen and (max-width: 650px) {
   .trend-rules { margin-inline-start: 0; }
-  .trend-results thead { position: absolute; clip-path: inset(50%); }
-  .trend-results tbody { display: block; }
-  .trend-results tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .6rem; padding: .6rem .8rem; border-bottom: 1px solid var(--quiet-line); }
-  .trend-results td, .trend-results td:first-child, .trend-results td:last-child { width: auto; min-width: 0; border: 0; padding: 0; overflow-wrap: anywhere; }
-  .trend-results td:is(:first-child, :nth-child(4), :last-child) { grid-column: 1 / -1; }
-  .trend-results .trend-pace::before { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; }
+  .analysis-results thead { position: absolute; clip-path: inset(50%); }
+  .analysis-results tbody { display: block; }
+  .analysis-results tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .6rem; padding: .6rem .8rem; border-bottom: 1px solid var(--quiet-line); }
+  .analysis-results td, .analysis-results td:first-child, .analysis-results td:last-child { width: auto; min-width: 0; border: 0; padding: 0; overflow-wrap: anywhere; }
+  .analysis-results td:is(:first-child, :nth-child(4), :last-child) { grid-column: 1 / -1; }
+  .analysis-results td::before { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; }
   .trend-results td:nth-child(2)::before { content: "Diest"; }
   .trend-results td:nth-child(3)::before { content: "Firma"; }
-  .trend-results td:nth-child(4) { color: var(--muted); font-size: .79rem; }
+  .analysis-results td:nth-child(4) { color: var(--muted); font-size: .79rem; }
+  .stock-results td:nth-child(2)::before { content: "Verkoop Diest"; }
+  .stock-results td:nth-child(3)::before { content: "Voorraad bij export"; }
+  .stock-results td:nth-child(4)::before { content: "MMX"; display: inline; margin-right: .4rem; }
 }
 .print-report { display: none; }
 
