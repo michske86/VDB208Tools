@@ -12,8 +12,6 @@ const pageSize = 100;
 const numberFormat = new Intl.NumberFormat("nl-BE");
 
 const status = document.querySelector("#status");
-const sourceLink = document.querySelector("#intranet-bron");
-const loadButton = document.querySelector("#intranet-laden");
 const localFile = document.querySelector("#bestand");
 const region = document.querySelector("#tabelregio");
 const header = document.querySelector("#kolommen");
@@ -26,7 +24,7 @@ const next = document.querySelector("#volgende");
 let articles = [];
 let columnCount = columns.length;
 let page = 0;
-let activeLoad;
+let latestFile;
 let currentSource = "";
 
 function decodeCsv(bytes) {
@@ -135,42 +133,27 @@ function setStatus(message, error = false) {
 }
 
 async function load(file) {
-  activeLoad?.abort();
-  const request = new AbortController();
-  activeLoad = request;
-  const source = file ? file.name : "Intranet";
-  loadButton.disabled = !file;
-  setStatus(file ? `${source} inlezen…` : "CSV ophalen van het intranet…");
+  latestFile = file;
+  const source = file.name;
+  setStatus(`${source} inlezen…`);
 
   try {
-    let response = file;
-    if (!file) {
-      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(60000)]);
-      response = await fetch(sourceLink.href, { cache: "no-store", credentials: "include", signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    }
-    const bytes = await response.arrayBuffer();
-    if (request.signal.aborted) return;
+    const bytes = await file.arrayBuffer();
+    if (latestFile !== file) return;
     const rows = readArticles(bytes);
     if (!rows.length) throw new Error("Geen artikelregels gevonden");
     displayArticles(rows);
     currentSource = source;
     setStatus(`${source} · ${numberFormat.format(rows.length)} artikelen ingelezen`);
   } catch {
-    if (request.signal.aborted) return;
-    const message = file
-      ? "Geen geldige minimaxexport gevonden. Kies het bestand WSH_MM_SHOP.csv."
-      : "CSV ophalen mislukt. Open de CSV via het intranet en kies het gedownloade bestand hier.";
+    if (latestFile !== file) return;
+    const message = "Geen geldige minimaxexport gevonden. Kies de MMX file die je bij stap 2 hebt gedownload.";
     setStatus(currentSource ? `${message} De tabel toont nog de gegevens uit ${currentSource}.` : message, true);
   } finally {
-    if (activeLoad === request) {
-      activeLoad = undefined;
-      loadButton.disabled = false;
-    }
+    if (latestFile === file) latestFile = undefined;
   }
 }
 
-loadButton.addEventListener("click", () => load());
 document.querySelector("#bestand-kiezen").addEventListener("click", () => localFile.click());
 localFile.addEventListener("change", () => {
   const [file] = localFile.files;
@@ -185,5 +168,3 @@ next.addEventListener("click", () => {
   page += 1;
   renderPage();
 });
-
-if (location.protocol !== "file:") load();
