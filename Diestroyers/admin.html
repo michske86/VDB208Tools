@@ -55,6 +55,7 @@
           <option value="datakwaliteit">Datakwaliteit</option>
           <option value="carousel">Carrousel</option>
           <option value="index-links">208Tools-links</option>
+          <option value="newsticker">Newsticker</option>
           <option value="meldingbeheer">Meldingenbeheer</option>
           <option value="tv-incentives">Incentives</option>
           <option value="validatie">Validatie</option>
@@ -208,6 +209,21 @@
           </div>
         </template>
       </section>
+      <section id="newsticker" class="admin-section" hidden aria-labelledby="newsTitle">
+        <h2 id="newsTitle">Newsticker</h2>
+        <p class="score-muted">Aankondigingen verschijnen tijdens de gekozen periode op Launchpad, inclusief de start- en einddatum.</p>
+        <p id="newsStatus" role="status"></p>
+        <div id="newsEditor" class="admin-editor" hidden>
+          <div class="admin-actions"><button type="button" class="score-button primary" id="newsPublish">Publiceren</button><button type="button" class="score-button" id="newsAdd">+ Aankondiging</button></div>
+          <div id="newsSaveStatus" role="status"></div>
+          <div id="newsRows"></div>
+        </div>
+        <template id="newsRow"><div class="admin-record admin-editor">
+          <label class="score-field">Aankondiging<textarea name="text" maxlength="300" rows="2"></textarea></label>
+          <div class="admin-grid"><label class="score-field">Startdatum<input type="date" name="start"></label><label class="score-field">Einddatum<input type="date" name="end"></label></div>
+          <div class="admin-actions"><button type="button" class="score-button">Verwijderen</button></div>
+        </div></template>
+      </section>
       <section id="meldingbeheer" class="admin-section" aria-labelledby="meld-admin-title" hidden>
         <h2 id="meld-admin-title">Meldingenbeheer</h2>
         <div class="meld-row"><a href="../meldingen/" class="meld-button">Management Opvolging</a></div>
@@ -282,7 +298,8 @@
   <script src="assets/carousel-data.js"></script>
   <script src="assets/admin-carousel.js?v=2"></script>
   <script src="assets/admin-index-links.js?v=7"></script>
-  <script type="module" src="assets/admin.js?v=26"></script>
+  <script src="assets/admin-newsticker.js?v=1"></script>
+  <script type="module" src="assets/admin.js?v=27"></script>
   <script type="module" src="../meldingen/admin.mjs?v=2"></script>
 </body>
 </html>

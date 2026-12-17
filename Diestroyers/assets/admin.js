@@ -32,7 +32,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
   const targetIdentity = new Set(["Periode","periode","EntiteitType","entiteitType","Naam","naam","ShopNr","shopNr"]);
   const sellerDrafts = new WeakSet();
   let carouselAdmin;
-  let indexLinksAdmin;
+  let indexLinksAdmin; let newsAdmin;
   let published = JSON.stringify(base);
   let publishedCorrections = base?.resultaatCorrecties || [];
   let sessionToken = "";
@@ -49,7 +49,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       const section = $("adminSection");
       section.focus();
       if (section.value === "carousel") carouselAdmin.show();
-      if (section.value === "index-links") indexLinksAdmin.show();
+      if (section.value === "index-links") indexLinksAdmin.show(); if (section.value === "newsticker") newsAdmin.show();
     };
     const form = $("adminEntryForm"), input = $("adminPassword"), message = $("adminEntryMessage");
     const submit = form.querySelector("button");
@@ -842,20 +842,20 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     state.archiefVersie=next.versie;
   }
   async function save(event) {
-    const buttons=[$("saveConfig"),$("saveData"),$("forgetGithubToken"),$("indexLinksPublish")];
+    const buttons=[$("saveConfig"),$("saveData"),$("forgetGithubToken"),$("indexLinksPublish"),$("newsPublish")];
     if (buttons.some(button=>button.disabled)) return;
     const carousel=$("adminSection").value==="carousel";
     const indexLinks=$("adminSection").value==="index-links";
-    const output=indexLinks?$("indexLinksSaveStatus"):event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
+    const news=$("adminSection").value==="newsticker"; const output=news?$("newsSaveStatus"):indexLinks?$("indexLinksSaveStatus"):event?.currentTarget?.id==="saveData"?$("editorSaveStatus"):$("saveStatus");
     if (carousel && !carouselAdmin.hasChanges()) { status(output,["Er zijn geen carrouselwijzigingen om op te slaan."],true); return; }
-    const errors=indexLinks?indexLinksAdmin.validationErrors():carousel?[]:validate();
+    const errors=news?newsAdmin.validationErrors():indexLinks?indexLinksAdmin.validationErrors():carousel?[]:validate();
     if (indexLinks && !errors.length && !indexLinksAdmin.hasChanges()) { status(output,["Er zijn geen linkwijzigingen om op te slaan."],true); return; }
     if (errors.length) { status(output,errors); return; }
     buttons.forEach(button=>{button.disabled=true;});
     $("targetEditor").inert=true;
     $("targetCopy").inert=true;
     if (carousel) carouselAdmin.lock(true);
-    if (indexLinks) indexLinksAdmin.lock(true);
+    if (indexLinks) indexLinksAdmin.lock(true); if (news) newsAdmin.lock(true);
     try {
       const storedToken=readToken();
       const {token,persistent}=storedToken?{token:storedToken}:await requestToken();
@@ -864,6 +864,12 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
         ? ["De browser kon de token alleen voor dit tabblad onthouden."] : [];
       output.textContent=indexLinks?"208Tools-links opslaan op GitHub…":"Configuratie wordt opgeslagen op GitHub…";
       const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+      if (news) {
+        if (!newsAdmin.hasChanges()) { status(output,["Geen wijzigingen."],true); return; }
+        await newsAdmin.save(headers);
+        status(output,["Aankondigingen opgeslagen. GitHub Pages publiceert de wijzigingen.",...tokenNotes()],true);
+        return;
+      }
       if (indexLinks) {
         await indexLinksAdmin.save(headers);
         status(output,["Links opgeslagen op GitHub. GitHub Pages publiceert de wijzigingen op 208Tools.",...tokenNotes()],true);
@@ -906,7 +912,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       $("targetEditor").inert=false;
       $("targetCopy").inert=false;
       if (carousel) carouselAdmin.lock(false);
-      if (indexLinks) indexLinksAdmin.lock(false);
+      if (indexLinks) indexLinksAdmin.lock(false); if (news) newsAdmin.lock(false);
       buttons.forEach(button=>{button.disabled=false;});
     }
   }
@@ -1097,7 +1103,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     const editor=current==="targets" || current==="resultaten";
     const carousel=current==="carousel";
     const indexLinks=current==="index-links";
-    const ownPublish=indexLinks || current==="meldingbeheer";
+    const ownPublish=indexLinks || current==="meldingbeheer" || current==="newsticker";
     for (const panel of document.querySelectorAll(".admin-section")) panel.hidden=panel.id!==(editor?"targets":current);
     $("saveConfig").hidden=editor || ownPublish || ["datakwaliteit","archief"].includes(current);
     $("saveConfig").textContent=carousel?"Carrousel opslaan":"Wijzigingen opslaan";
@@ -1110,7 +1116,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     if (current==="datakwaliteit") renderQuality();
     if (current==="archief") renderArchive();
     if (carousel && !$("adminApp").inert) carouselAdmin.show();
-    if (indexLinks && !$("adminApp").inert) indexLinksAdmin.show();
+    if (indexLinks && !$("adminApp").inert) indexLinksAdmin.show(); if (current==="newsticker" && !$("adminApp").inert) newsAdmin.show();
     if (current==="tv-incentives") { updateShop(); showIncentives(); }
     if (current==="validatie") validate();
   }
@@ -1135,7 +1141,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       renderRecords("district",state.district.length-1);
     };
     carouselAdmin=window.createCarouselAdmin({escape,readToken,checkResponse,base64});
-    indexLinksAdmin=window.createIndexLinksAdmin({checkResponse,base64});
+    indexLinksAdmin=window.createIndexLinksAdmin({checkResponse,base64}); newsAdmin=window.createNewsAdmin({checkResponse,base64});
     $("addTvIncentive").onclick=addIncentive;
     const date=new Date();
     const latest=(window.DIESTROYERS_RESULTATEN || [])
@@ -1161,7 +1167,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     $("copyPreviousYear").onclick=()=>copyTargets(true);
     $("copyJanuaryTargets").onclick=()=>copyTargets(false);
     $("saveConfig").onclick=save;
-    $("indexLinksPublish").onclick=save;
+    $("indexLinksPublish").onclick=save; $("newsPublish").onclick=save;
     $("forgetGithubToken").onclick=()=>{
       const cleared=forgetToken();
       status($("saveStatus"),[cleared?"GitHub-token gewist op dit toestel.":"De browser kon de opgeslagen token niet volledig wissen."],cleared);
@@ -1172,7 +1178,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     renderRecords("district");
     bindDecember();
     const section=new URLSearchParams(location.search).get("sectie");
-    if (["archief","carousel","index-links","meldingbeheer"].includes(section)) $("adminSection").value=section;
+    if (["archief","carousel","index-links","meldingbeheer","newsticker"].includes(section)) $("adminSection").value=section;
     showSection();
     showEntry();
   }

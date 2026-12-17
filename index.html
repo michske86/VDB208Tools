@@ -226,6 +226,15 @@
       .launch { grid-template-columns: minmax(0, 1fr); }
       .launch .levering-trigger { width: fit-content; }
     }
+  .news-ticker { overflow:hidden; background:#f6e8e7; color:#8c1824; border-bottom:1px solid #e1c4c4; font-weight:650; font-size:.85rem; }
+    .news-ticker[hidden] { display:none; }
+    .news-track { display:flex; width:max-content; animation:news-scroll var(--news-duration,20s) linear infinite; }
+    .news-group { display:flex; align-items:center; flex-shrink:0; gap:2.5rem; padding:.45rem 2.5rem .45rem 1rem; min-width:100vw; }
+    .news-group span { white-space:nowrap; }
+    .news-group span::before { content:"◆"; font-size:.65em; margin-right:.65rem; }
+    .news-ticker:hover .news-track { animation-play-state:paused; }
+    @keyframes news-scroll { to { transform:translateX(-50%); } }
+    @media (prefers-reduced-motion:reduce) { .news-track { animation:none; width:100%; } .news-group { min-width:0; flex-wrap:wrap; gap:.3rem 1rem; } .news-group span { white-space:normal; } .news-group[aria-hidden] {display:none;} }
   </style>
   <link rel="stylesheet" href="todo/todo.css?v=12">
   <link rel="stylesheet" href="meldingen/meldingen.css?v=6">
@@ -252,6 +261,7 @@
       </div>
     </div>
   </header>
+  <aside id="news-ticker" class="news-ticker" aria-label="Aankondigingen" hidden><div class="news-track"></div></aside>
 
   <main class="wrap launchpad-main">
     <div class="launch">
@@ -466,6 +476,7 @@
   </dialog>
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
+  <script type="module" src="Diestroyers/assets/newsticker.mjs?v=1"></script>
   <script type="module" src="todo/client.js?v=12"></script>
   <script type="module" src="meldingen/launch.mjs?v=6"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
