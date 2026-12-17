@@ -437,3 +437,24 @@ function taxipostAdvice(a, services = [], notes = []) {
     ...notes
   ], { mode: "EDD · depotvoorraad", timing: "D+1 volgens de Rode Teksten" });
 }
+
+const applianceSearchAliases = {
+  washer: "wasautomaat", dryer: "droger wasdroger", builtLaundry: "wasmachine droogkast ingebouwd",
+  fridge: "ijskast vriezer koel-vriescombinatie", builtFridge: "inbouw ijskast vriezer ingebouwd",
+  sbs: "amerikaanse koelkast sbs", dishwasher: "afwasmachine vaatwas onderbouw", builtDishwasher: "inbouw afwasmachine vaatwas",
+  gasRange: "gas fornuis", oven: "bakoven stoomoven", microwave: "magnetron microgolf",
+  cooktop: "inductie gaskookplaat", hood: "afzuigkap dampkap", espresso: "koffiezetapparaat koffiemachine"
+};
+
+export const deliverySearchRoutes = [
+  ["Leveringswizard", [], "levering installatie bestelbon codic"],
+  ["Tv", ["tv"], "televisie tv-beugel wandmontage smart connectie tv-meubel"],
+  ["Pc of wifi-netwerk", ["pc"], "computer laptop wifi data gegevensoverdracht"],
+  ["Dreame-robotstofzuiger", ["dreame"], "dreame robotstofzuiger robot"],
+  ["Home Cinema / multiroom", ["cinema"], "sonos bose homecinema"],
+  ["Taxipost", ["taxipost"], "edd bpost pakjeslevering"],
+  ["Voorbezoeken", ["visits"], "voorbezoek i1"],
+  ["Andere Vanden Borre-levering", ["other"], "ladderlift l1"],
+  ...Object.entries(applianceGroups).flatMap(([group, devices]) =>
+    devices.map(([id, label]) => [label, ["appliances", group, id], applianceSearchAliases[id] || ""]))
+];

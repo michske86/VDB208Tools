@@ -139,6 +139,8 @@
     .group-empty { margin: 0; padding: .55rem .85rem; }
     .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0; padding: .55rem; list-style: none; }
     .directory-list li { display: flex; min-width: 0; }
+    .directory-list .search-result-action { flex: 1; justify-content: space-between; gap: .55rem; min-width: 0; min-height: 2.8rem; padding: .45rem .7rem; border-color: var(--rose-line); background: var(--soft-red); color: var(--deep-red); text-align: left; }
+    .directory-list .search-result-action:hover { border-color: var(--red); background: var(--white); }
     .directory-list a { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: .6rem; min-width: 0; min-height: 2.8rem; padding: .45rem .7rem; overflow-wrap: anywhere; border: 1px solid var(--quiet-line); border-radius: .38rem; background: var(--tile); font-weight: 650; text-decoration: none; }
     .directory-list a:hover, .directory-list a.link-focus { border-color: var(--rose-line); background: var(--soft-red); color: var(--deep-red); }
     .link-action { flex: 0 0 auto; color: var(--muted); font-size: .85rem; line-height: 1; }
@@ -224,7 +226,7 @@
       .launch .levering-trigger { width: fit-content; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=10">
+  <link rel="stylesheet" href="todo/todo.css?v=11">
   <link rel="stylesheet" href="meldingen/meldingen.css?v=6">
 </head>
 <body>
@@ -293,6 +295,10 @@
       <div class="catalogue">
         <p id="linkstatus" class="search-status" role="status" hidden>Links laden…</p>
         <p id="zoekstatus" class="search-status" role="status" tabindex="-1" hidden></p>
+        <section class="group" id="beste-zoekresultaten" aria-labelledby="beste-zoekkop" hidden>
+          <h2 id="beste-zoekkop" class="panel-heading">Beste resultaten</h2>
+          <ul class="directory-list" id="beste-zoeklinks"></ul>
+        </section>
         <noscript><p>Schakel JavaScript in voor de linkrubrieken. <a href="https://groupefnac.sharepoint.com/sites/208_Diest/SitePages/Page.aspx">Open SharePoint</a>.</p></noscript>
         <section id="procedure-zoekresultaten" class="procedure-search" aria-labelledby="procedure-zoekkop" hidden>
           <h2 id="procedure-zoekkop">Procedures</h2>
@@ -458,10 +464,9 @@
   </dialog>
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
-  <script type="module" src="todo/client.js?v=10"></script>
-  <script type="module" src="meldingen/launch.mjs?v=5"></script>
+  <script type="module" src="todo/client.js?v=11"></script>
+  <script type="module" src="meldingen/launch.mjs?v=6"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
-  <script type="module" src="levering/wizard.mjs?v=7"></script>
 
 
   <script>
@@ -524,12 +529,18 @@
       });
       checkSleep();
     })();
+  </script>
+
+  <script type="module">
+    import { deliverySearchRoutes, openDeliveryWizard } from "./levering/wizard.mjs?v=8";
 
     const searchForm = document.querySelector(".search");
     const searchInput = document.querySelector("#zoeken");
     const dumpingboxBanner = document.querySelector("#dumpingbox-banner");
     const linkStatus = document.querySelector("#linkstatus");
     const searchStatus = document.querySelector("#zoekstatus");
+    const bestResults = document.querySelector("#beste-zoekresultaten");
+    const bestLinks = document.querySelector("#beste-zoeklinks");
     const procedureSearch = document.querySelector("#procedure-zoekresultaten");
     const procedureSearchLink = document.querySelector("#procedure-zoeklink");
     const procedureDirectory = document.querySelector("#procedures");
@@ -540,7 +551,7 @@
     const procedureEmpty = document.querySelector("#procedure-geen-resultaten");
     const procedureNav = document.querySelector("#procedure-nav");
     const variaEmpty = document.querySelector("#varia-empty");
-    const groups = new Map(Array.from(document.querySelectorAll(".group:has(.directory-list)"), section => [
+    const groups = new Map(Array.from(document.querySelectorAll(".group:not(#beste-zoekresultaten):has(.directory-list)"), section => [
       section.id,
       {
         section,
@@ -566,7 +577,7 @@
       return url.href;
     }
 
-    function createLink(link, href) {
+    function createLink(link, href, showBadge = true) {
       const anchor = document.createElement("a");
       anchor.textContent = link.label;
       anchor.href = href;
@@ -592,7 +603,7 @@
       const isManagement = anchor.origin === managementUrl.origin &&
         [managementUrl.pathname, managementUrl.pathname.slice(0, -1), managementUrl.pathname + "index.html"].includes(anchor.pathname);
       let actionArea = anchor;
-      if (isManagement) {
+      if (isManagement && showBadge) {
         actionArea = document.createElement("span");
         actionArea.className = "link-end";
         const badge = document.createElement("span");
@@ -632,7 +643,10 @@
           anchor.classList.toggle("link-focus", link.focus ?? (link.shortcut > 0));
           row.append(anchor);
           group.list.append(row);
-          group.entries.push({ row, searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title + " " + group.keywords) });
+          group.entries.push({
+            row, link, href: url.href, title: normalize(link.label),
+            searchText: normalize(link.label + " " + (link.keywords || "") + " " + group.title + " " + group.keywords)
+          });
           if (link.embed === "microsoft-forms" && dumpingboxBanner.hidden && embeddedFormUrl(link, url.href)) {
             dumpingboxBanner.replaceChildren(createLink(link, url.href));
             dumpingboxBanner.hidden = false;
@@ -650,19 +664,68 @@
       return value.toLocaleLowerCase("nl-BE").normalize("NFD").replace(/\p{M}/gu, "");
     }
 
+    function searchRank(entry, query, terms) {
+      if (!terms.every(term => entry.searchText.includes(term))) return Infinity;
+      if (entry.title === query) return 0;
+      if (entry.title.startsWith(query)) return 1;
+      if (terms.every(term => entry.title.includes(term))) return 2;
+      return 3;
+    }
+
+    const wizardActions = deliverySearchRoutes.map(([name, path, keywords]) => ({
+      title: normalize(name), searchText: normalize("Leveringswizard " + name + " " + keywords),
+      label: path.length ? "Leveringswizard – " + name : name,
+      run: () => openDeliveryWizard(path)
+    }));
+
+    function renderBestResults(matches, query, terms) {
+      const forms = [...document.querySelectorAll("#meldingen-links [data-search-label]")].map(control => ({
+        title: normalize(control.dataset.searchLabel),
+        searchText: normalize("Melding doen formulier " + control.dataset.searchLabel),
+        label: "Melding doen – " + control.dataset.searchLabel,
+        run: () => control.click()
+      }));
+      const actions = [...wizardActions, ...forms].map(entry => ({ entry, rank: searchRank(entry, query, terms) }))
+        .filter(match => Number.isFinite(match.rank));
+      const best = [...actions, ...matches].sort((a, b) => a.rank - b.rank).slice(0, 6);
+      bestLinks.replaceChildren(...best.map(({ entry }) => {
+        const row = document.createElement("li");
+        if (entry.run) {
+          const control = document.createElement("button");
+          control.type = "button";
+          control.className = "meld-button search-result-action";
+          control.setAttribute("aria-haspopup", "dialog");
+          control.textContent = entry.label;
+          control.addEventListener("click", entry.run);
+          row.append(control);
+        } else {
+          const anchor = createLink(entry.link, entry.href, false);
+          anchor.classList.toggle("link-focus", entry.link.focus ?? (entry.link.shortcut > 0));
+          row.append(anchor);
+        }
+        return row;
+      }));
+      bestResults.hidden = !best.length;
+      return actions.length;
+    }
+
     function updateSearch() {
       const query = searchInput.value.trim();
-      const terms = normalize(query).split(/\s+/).filter(Boolean);
+      const normalizedQuery = normalize(query).replace(/\s+/g, " ");
+      const terms = normalizedQuery.split(" ").filter(Boolean);
       const searching = terms.length > 0;
       let matches = 0;
       let procedureMatches = 0;
+      const rankedLinks = [];
 
       for (const [id, { section, list, nav, entries }] of groups) {
         let groupMatches = 0;
-        for (const { row, searchText } of entries) {
-          const match = terms.every(term => searchText.includes(term));
-          row.hidden = !match;
+        for (const entry of entries) {
+          const rank = searchRank(entry, normalizedQuery, terms);
+          const match = Number.isFinite(rank);
+          entry.row.hidden = !match;
           groupMatches += Number(match);
+          if (searching && match) rankedLinks.push({ entry, rank });
         }
         if (id === "procedures") {
           procedureMatches = groupMatches;
@@ -687,14 +750,20 @@
       searchStatus.hidden = !searching || !linkStatus.hidden;
 
       if (searching) {
+        const actionCount = renderBestResults(rankedLinks, normalizedQuery, terms);
         const procedureCount = procedureMatches === 1 ? "1 procedurelink" : procedureMatches + " procedurelinks";
         const toolCount = matches === 1 ? "1 tool of link" : matches + " tools of links";
-        searchStatus.textContent = procedureCount + " · " + toolCount;
+        const parts = [procedureCount, toolCount];
+        if (actionCount) parts.unshift(actionCount === 1 ? "1 actie" : actionCount + " acties");
+        searchStatus.textContent = parts.join(" · ");
         const searchParams = new URLSearchParams(new FormData(searchForm));
         searchParams.set("q", query);
         const oneDriveSearch = new URL(searchForm.action);
         oneDriveSearch.search = searchParams;
         procedureSearchLink.href = oneDriveSearch.href;
+      } else {
+        bestLinks.replaceChildren();
+        bestResults.hidden = true;
       }
     }
 
@@ -726,6 +795,7 @@
       updateSearch();
       if (!searchStatus.hidden) searchStatus.focus();
     });
+    document.addEventListener("launchpad-forms-loaded", updateSearch);
     window.addEventListener("pageshow", updateSearch);
     updateSearch();
     openProceduresFromHash();

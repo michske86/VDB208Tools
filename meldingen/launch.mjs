@@ -107,12 +107,14 @@ call("/meldingen/types").then(({ types }) => {
   if (!types.length) return;
   typesList.replaceChildren(...types.map(type => {
     const control = button(type.name, () => openForm(type), "meld-nav-link");
+    control.dataset.searchLabel = type.name;
     const icon = node("span", "+", "meld-nav-icon");
     icon.setAttribute("aria-hidden", "true");
     control.append(icon);
     return control;
   }));
   sidebar.hidden = false;
+  document.dispatchEvent(new Event("launchpad-forms-loaded"));
 }).catch(() => {
   typesList.replaceChildren(node("p", "Meldingen tijdelijk niet bereikbaar.", "meld-note"));
   sidebar.hidden = false;

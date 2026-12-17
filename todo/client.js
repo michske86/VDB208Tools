@@ -1,4 +1,4 @@
-import { formatTaskDate } from "./date.mjs";
+import { formatTaskDate, taskCalendarDays, taskDeadlineGroup } from "./date.mjs?v=2";
 
 const panel = document.querySelector("#diestroyers-todo");
 const taskForm = panel.querySelector("#todo-form");
@@ -15,12 +15,12 @@ const add = panel.querySelector("#todo-add");
 const compactLayout = window.matchMedia("(max-width: 62rem)");
 const apiBase = panel.dataset.api;
 const compareText = new Intl.Collator("nl-BE", { sensitivity: "base" }).compare;
-const dateInBelgium = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Brussels", dateStyle: "short" });
 
 let tasks = [];
 let editing = null;
 let newId = null;
 let busy = false;
+let renderedDay = null;
 
 async function api(path, options = {}) {
   const headers = {};
@@ -59,14 +59,15 @@ function appendDeadlineGroup(deadline) {
   group.className = "todo-deadline-group";
   const heading = document.createElement("h3");
   heading.className = "todo-deadline-heading";
-  heading.id = "todo-deadline-" + (deadline || "none");
-  if (deadline) {
+  heading.id = "todo-deadline-" + deadline.id;
+  heading.classList.toggle("todo-overdue", deadline.id === "overdue");
+  if (deadline.date) {
     const date = document.createElement("time");
-    date.dateTime = deadline;
-    date.textContent = "Deadline: " + formatTaskDate(deadline);
+    date.dateTime = deadline.date;
+    date.textContent = deadline.title;
     heading.append(date);
   } else {
-    heading.textContent = "Geen deadline, maar hoe sneller hoe liever";
+    heading.textContent = deadline.title;
   }
   const groupList = document.createElement("ul");
   groupList.className = "todo-list";
@@ -76,15 +77,13 @@ function appendDeadlineGroup(deadline) {
   return groupList;
 }
 
-function highlightOverdue() {
-  const today = dateInBelgium.format(new Date());
-  for (const deadline of list.querySelectorAll(".todo-deadline-heading time")) {
-    const group = deadline.closest(".todo-deadline-group");
-    deadline.classList.toggle("todo-overdue", deadline.dateTime < today && Boolean(group.querySelector(".todo-task:not(.todo-done)")));
-  }
+function refreshDeadlineGroups() {
+  if (renderedDay && taskCalendarDays().today !== renderedDay) render();
 }
 
 function render() {
+  const days = taskCalendarDays();
+  renderedDay = days.today;
   list.replaceChildren();
   openCount.textContent = tasks.filter(task => !task.done).length + " open";
   openCount.hidden = false;
@@ -97,10 +96,11 @@ function render() {
   const selected = assigneeFilter.value;
   const shown = tasks.filter(task => (completed.checked || !task.done) &&
     (selected === "all" || (selected === "none" ? !task.assignee : selected === "person:" + task.assignee)))
-    .sort((a, b) => Number(!a.deadline) - Number(!b.deadline) ||
-      compareText(a.deadline || "", b.deadline || "") ||
-      Number(!a.assignee) - Number(!b.assignee) ||
-      compareText(a.assignee, b.assignee) || compareText(a.title, b.title));
+    .map(task => ({ task, deadline: taskDeadlineGroup(task, days) }))
+    .sort((a, b) => a.deadline.rank - b.deadline.rank ||
+      compareText(a.task.deadline || "", b.task.deadline || "") ||
+      Number(!a.task.assignee) - Number(!b.task.assignee) ||
+      compareText(a.task.assignee, b.task.assignee) || compareText(a.task.title, b.task.title));
   if (!shown.length) {
     const row = document.createElement("li");
     row.className = "todo-empty";
@@ -110,10 +110,9 @@ function render() {
   }
   let groupDeadline;
   let groupList;
-  for (const task of shown) {
-    const deadline = task.deadline || "";
-    if (deadline !== groupDeadline) {
-      groupDeadline = deadline;
+  for (const { task, deadline } of shown) {
+    if (deadline.id !== groupDeadline) {
+      groupDeadline = deadline.id;
       groupList = appendDeadlineGroup(deadline);
     }
     const row = document.createElement("li");
@@ -128,10 +127,10 @@ function render() {
     const title = document.createElement("strong");
     title.textContent = task.title;
     description.append(title);
-    if (task.assignee) {
-      const owner = document.createElement("small");
-      owner.textContent = task.assignee;
-      description.append(owner);
+    if (task.assignee || deadline.id === "overdue") {
+      const detail = document.createElement("small");
+      detail.textContent = [task.assignee, deadline.id === "overdue" && formatTaskDate(task.deadline)].filter(Boolean).join(" · ");
+      description.append(detail);
     }
     entry.append(toggle, description);
     const editButton = editButtonTemplate.content.firstElementChild.cloneNode(true);
@@ -145,7 +144,6 @@ function render() {
     row.append(entry, editButton);
     groupList.append(row);
   }
-  highlightOverdue();
 }
 
 async function loadTasks() {
@@ -261,5 +259,5 @@ window.addEventListener("hashchange", () => {
 });
 updateLayout();
 if (panel.open) reload();
-window.addEventListener("pageshow", highlightOverdue);
-setInterval(highlightOverdue, 60_000);
+window.addEventListener("pageshow", refreshDeadlineGroups);
+setInterval(refreshDeadlineGroups, 60_000);

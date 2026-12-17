@@ -1,5 +1,5 @@
 import { node } from "../meldingen/ui.mjs";
-import { deliveryStep } from "./rules.mjs?v=7";
+import { deliverySearchRoutes, deliveryStep } from "./rules.mjs?v=8";
 
 const launch = document.querySelector("#levering-open");
 const dialog = document.querySelector("#leveringswizard");
@@ -69,12 +69,22 @@ function render() {
   }
 }
 
-launch.addEventListener("click", () => {
+export { deliverySearchRoutes };
+
+export function openDeliveryWizard(path = []) {
   history = [{}];
+  for (const value of path) {
+    const answers = history.at(-1);
+    const step = deliveryStep(answers);
+    if (!step.options?.some(([option]) => option === value)) break;
+    history.push({ ...answers, [step.id]: value });
+  }
   render();
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   title.focus();
-});
+}
+
+launch.addEventListener("click", () => openDeliveryWizard());
 back.addEventListener("click", () => {
   if (history.length > 1) history.pop();
   render();
