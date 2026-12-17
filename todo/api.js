@@ -1,9 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
 import { handleReports, initReports, isDay } from "../meldingen/storage.mjs";
 import { handleFollowup, initFollowup } from "../meldingen/followup.mjs";
+import { nextRecurringDeadline, recurrenceLabels } from "./date.mjs";
 
 const SESSION_SECONDS = 12 * 60 * 60;
-const TASK_FIELDS = "id, title, assignee, done, version, deadline";
+const TASK_FIELDS = "id, title, assignee, done, version, deadline, recurrence";
 const COMPLETED_PAGE_SIZE = 40;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
@@ -153,7 +154,9 @@ function taskFields(data) {
   if (!title || title.length > 180 || assignee.length > 60) return null;
   const { deadline } = data;
   if (deadline !== undefined && deadline !== null && deadline !== "" && !isDay(deadline)) return null;
-  return { title, assignee, done: Number(data.done), deadline: deadline === undefined ? undefined : deadline || null };
+  const recurrence = data.recurrence;
+  if (recurrence !== undefined && recurrence !== "" && (typeof recurrence !== "string" || !Object.hasOwn(recurrenceLabels, recurrence))) return null;
+  return { title, assignee, done: Number(data.done), deadline: deadline === undefined ? undefined : deadline || null, recurrence };
 }
 
 export class StoreTasks extends DurableObject {
@@ -169,10 +172,45 @@ export class StoreTasks extends DurableObject {
     const columns = new Set(this.sql.exec("PRAGMA table_info(tasks)").toArray().map(column => column.name));
     if (!columns.has("deadline")) this.sql.exec("ALTER TABLE tasks ADD COLUMN deadline TEXT");
     if (!columns.has("completed_at")) this.sql.exec("ALTER TABLE tasks ADD COLUMN completed_at INTEGER");
+    if (!columns.has("recurrence")) this.sql.exec("ALTER TABLE tasks ADD COLUMN recurrence TEXT NOT NULL DEFAULT ''");
+    if (!columns.has("recurrence_anchor")) this.sql.exec("ALTER TABLE tasks ADD COLUMN recurrence_anchor INTEGER");
+    if (!columns.has("next_id")) this.sql.exec("ALTER TABLE tasks ADD COLUMN next_id TEXT");
   }
 
   task(id) {
     return this.sql.exec("SELECT " + TASK_FIELDS + " FROM tasks WHERE id = ?", id).toArray()[0];
+  }
+
+  insertTask(id, fields, now, anchor = null) {
+    this.sql.exec("INSERT INTO tasks (id, title, assignee, done, created_at, deadline, completed_at, recurrence, recurrence_anchor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      id, fields.title, fields.assignee, fields.done, now, fields.deadline, fields.done ? now : null, fields.recurrence, anchor);
+  }
+
+  scheduleNext(task, now) {
+    if (!task.recurrence) return null;
+    const deadline = nextRecurringDeadline(task.deadline, task.recurrence, now, task.recurrence_anchor);
+    if (!isDay(deadline)) throw new Error("Ongeldige herhaalde deadline");
+    const id = crypto.randomUUID();
+    this.insertTask(id, { ...task, done: 0, deadline }, now, task.recurrence_anchor);
+    this.sql.exec("UPDATE tasks SET next_id = ? WHERE id = ?", id, task.id);
+    return this.task(id);
+  }
+
+  async taskFromReport(request) {
+    const id = new URL(request.url).pathname.split("/").at(-2);
+    const input = await body(request);
+    const fields = taskFields({ ...input, done: false, recurrence: "" });
+    if (!uuid.test(id) || !fields) return json({ message: "Controleer de taakgegevens." }, 400);
+    return this.ctx.storage.transactionSync(() => {
+      const existing = this.sql.exec("SELECT task_id FROM report_tasks WHERE report_id = ?", id).toArray()[0];
+      if (existing) return json({ task: this.task(existing.task_id) });
+      const report = this.sql.exec("SELECT id FROM reports WHERE id = ? AND done_at IS NULL", id).toArray()[0];
+      if (!report) return json({ message: "Deze melding is intussen afgewerkt of werd niet gevonden." }, 409);
+      const taskId = crypto.randomUUID();
+      this.insertTask(taskId, { ...fields, deadline: fields.deadline ?? null }, Date.now());
+      this.sql.exec("INSERT INTO report_tasks (report_id, task_id) VALUES (?, ?)", id, taskId);
+      return json({ task: this.task(taskId) }, 201);
+    });
   }
 
   async fetch(request) {
@@ -193,6 +231,7 @@ export class StoreTasks extends DurableObject {
         initFollowup(this.sql);
         this.reportsReady = true;
       }
+      if (request.method === "POST" && /^\/management\/meldingen\/[^/]+\/task$/.test(path)) return this.taskFromReport(request);
       if (path === "/management/opvolging") return handleFollowup(request, this.sql, this.overtime, json, body);
       return handleReports(request, this.sql, json, body);
     }
@@ -204,33 +243,55 @@ export class StoreTasks extends DurableObject {
       const data = await body(request);
       const fields = taskFields(data);
       if (!fields || typeof data.id !== "string" || !uuid.test(data.id)) return json({ error: "fields" }, 400);
-      const now = Date.now();
-      this.sql.exec(
-        "INSERT INTO tasks (id, title, assignee, done, created_at, deadline, completed_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
-        data.id, fields.title, fields.assignee, fields.done, now, fields.deadline ?? null, fields.done ? now : null
-      );
-      const task = this.task(data.id);
-      if (task.title !== fields.title || task.assignee !== fields.assignee || task.done !== fields.done ||
-          (fields.deadline !== undefined && task.deadline !== fields.deadline)) {
-        return json({ error: "conflict", task }, 409);
-      }
-      return json({ task }, 201);
+      fields.deadline ??= null;
+      fields.recurrence ??= "";
+      if (fields.recurrence && !fields.deadline) return json({ error: "deadline" }, 400);
+      return this.ctx.storage.transactionSync(() => {
+        const previous = this.task(data.id);
+        if (previous) {
+          if (previous.title !== fields.title || previous.assignee !== fields.assignee || previous.done !== fields.done ||
+              previous.deadline !== fields.deadline || previous.recurrence !== fields.recurrence) {
+            return json({ error: "conflict", task: previous }, 409);
+          }
+          const { next_id } = this.sql.exec("SELECT next_id FROM tasks WHERE id = ?", data.id).one();
+          return json({ task: previous, nextTask: next_id ? this.task(next_id) : null }, 201);
+        }
+        const now = Date.now();
+        const anchor = fields.recurrence === "monthly" ? Number(fields.deadline.slice(-2)) : null;
+        this.insertTask(data.id, fields, now, anchor);
+        const nextTask = fields.done ? this.scheduleNext({ ...fields, id: data.id, recurrence_anchor: anchor }, now) : null;
+        return json({ task: this.task(data.id), nextTask }, 201);
+      });
     }
     if (request.method === "PATCH" && path.startsWith("/tasks/")) {
       const id = path.slice("/tasks/".length);
       const data = await body(request);
       const fields = taskFields(data);
       if (!uuid.test(id) || !fields || !Number.isSafeInteger(data.version) || data.version < 1) return json({ error: "fields" }, 400);
-      const changed = this.sql.exec(
-        "UPDATE tasks SET title = ?, assignee = ?, done = ?, " +
-        "deadline = CASE WHEN ? THEN ? ELSE deadline END, " +
-        "completed_at = CASE WHEN ? = 0 THEN NULL WHEN done = 0 THEN ? ELSE completed_at END, " +
-        "version = version + 1 WHERE id = ? AND version = ? RETURNING " + TASK_FIELDS,
-        fields.title, fields.assignee, fields.done, Number(fields.deadline !== undefined), fields.deadline ?? null,
-        fields.done, Date.now(), id, data.version
-      ).toArray()[0];
-      if (!changed) return json({ error: "conflict", task: this.task(id) }, 409);
-      return json({ task: changed });
+      return this.ctx.storage.transactionSync(() => {
+        const current = this.sql.exec("SELECT * FROM tasks WHERE id = ?", id).toArray()[0];
+        if (!current || current.version !== data.version) return json({ error: "conflict", task: this.task(id) }, 409);
+        const deadline = fields.deadline === undefined ? current.deadline : fields.deadline;
+        const recurrence = fields.recurrence ?? current.recurrence;
+        if (recurrence && !deadline) return json({ error: "deadline" }, 400);
+        const anchor = recurrence === "monthly"
+          ? (current.recurrence === recurrence && current.deadline === deadline ? current.recurrence_anchor : Number(deadline.slice(-2)))
+          : null;
+        const reopening = current.done && !fields.done;
+        let removedTaskId = null;
+        if (reopening && current.next_id) {
+          const next = this.task(current.next_id);
+          if (!next || next.done || next.version !== 1) return json({ error: "successor-changed" }, 409);
+          this.sql.exec("DELETE FROM tasks WHERE id = ?", next.id);
+          removedTaskId = next.id;
+        }
+        const now = Date.now();
+        const completedAt = fields.done ? (current.done ? current.completed_at : now) : null;
+        this.sql.exec("UPDATE tasks SET title = ?, assignee = ?, done = ?, deadline = ?, recurrence = ?, recurrence_anchor = ?, completed_at = ?, next_id = ?, version = version + 1 WHERE id = ?",
+          fields.title, fields.assignee, fields.done, deadline, recurrence, anchor, completedAt, reopening ? null : current.next_id, id);
+        const nextTask = !current.done && fields.done ? this.scheduleNext({ id, ...fields, deadline, recurrence, recurrence_anchor: anchor }, now) : null;
+        return json({ task: this.task(id), nextTask, removedTaskId });
+      });
     }
     return json({ error: "path" }, 404);
   }

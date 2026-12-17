@@ -133,6 +133,7 @@
     .overtime-amount.negative { color: var(--red); }
     .sections a { display: block; min-height: 2.55rem; padding: .55rem; border-radius: .35rem; font-weight: 650; font-size: .88rem; text-decoration: none; }
     .sections a:hover { background: var(--section-head); color: var(--red); }
+    .sections a[aria-current="location"] { background: var(--soft-red); color: var(--deep-red); }
     .sections a[href="#procedure-zoekresultaten"] { color: var(--red); }
     .catalogue { display: grid; gap: 1rem; min-width: 0; }
     .group { border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); scroll-margin-top: 1rem; }
@@ -226,7 +227,7 @@
       .launch .levering-trigger { width: fit-content; }
     }
   </style>
-  <link rel="stylesheet" href="todo/todo.css?v=11">
+  <link rel="stylesheet" href="todo/todo.css?v=12">
   <link rel="stylesheet" href="meldingen/meldingen.css?v=6">
 </head>
 <body>
@@ -375,7 +376,8 @@
               <form class="todo-form todo-editor" id="todo-form" hidden>
                 <label>Taak<input name="title" maxlength="180" required></label>
                 <label>Wie neemt dit op?<input name="assignee" maxlength="60" placeholder="Optioneel"></label>
-                <label>Deadline (optioneel)<input name="deadline" type="date"></label>
+                <label><span>Deadline <span id="todo-deadline-optioneel">(optioneel)</span></span><input name="deadline" type="date"></label>
+                <label>Herhalen<select name="recurrence"><option value="">Eenmalig</option><option value="daily">Dagelijks</option><option value="weekly">Wekelijks</option><option value="monthly">Maandelijks</option></select></label>
                 <div class="todo-editor-actions">
                   <button class="todo-primary" type="submit" id="todo-save">Taak toevoegen</button>
                   <button type="button" id="todo-cancel-edit">Annuleren</button>
@@ -464,7 +466,7 @@
   </dialog>
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
-  <script type="module" src="todo/client.js?v=11"></script>
+  <script type="module" src="todo/client.js?v=12"></script>
   <script type="module" src="meldingen/launch.mjs?v=6"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
 
@@ -709,6 +711,26 @@
       return actions.length;
     }
 
+    let activeFrame = 0;
+    function updateActiveSection() {
+      const shown = [...groups].filter(([id, group]) => !group.nav.hidden && !(id === "procedures" ? procedureSearch.hidden && group.section.hidden : group.section.hidden))
+        .map(([id, group]) => ({ nav: group.nav, section: id === "procedures" && !procedureSearch.hidden ? procedureSearch : group.section }));
+      shown.sort((a, b) => a.section.getBoundingClientRect().top - b.section.getBoundingClientRect().top);
+      const position = Math.min(innerHeight * .25, 150);
+      const reached = shown.filter(item => item.section.getBoundingClientRect().top <= position);
+      const atEnd = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 3;
+      const active = atEnd ? shown.at(-1) : reached.at(-1) || shown[0];
+      for (const { nav } of groups.values()) {
+        if (nav === active?.nav) nav.setAttribute("aria-current", "location");
+        else nav.removeAttribute("aria-current");
+      }
+    }
+
+    function requestActiveSection() {
+      if (activeFrame) return;
+      activeFrame = requestAnimationFrame(() => { activeFrame = 0; updateActiveSection(); });
+    }
+
     function updateSearch() {
       const query = searchInput.value.trim();
       const normalizedQuery = normalize(query).replace(/\s+/g, " ");
@@ -765,6 +787,7 @@
         bestLinks.replaceChildren();
         bestResults.hidden = true;
       }
+      requestActiveSection();
     }
 
     function setProceduresOpen(open) {
@@ -781,6 +804,10 @@
       if (!procedureDirectory.hidden) setProceduresOpen(true);
     });
     window.addEventListener("hashchange", openProceduresFromHash);
+    window.addEventListener("hashchange", requestActiveSection);
+    window.addEventListener("scroll", requestActiveSection, { passive: true });
+    window.addEventListener("resize", requestActiveSection);
+    new ResizeObserver(requestActiveSection).observe(document.querySelector(".catalogue"));
     searchInput.addEventListener("input", updateSearch);
     searchInput.addEventListener("keydown", event => {
       if (event.key === "Escape" && searchInput.value) {

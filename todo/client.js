@@ -1,4 +1,4 @@
-import { formatTaskDate, taskCalendarDays, taskDeadlineGroup } from "./date.mjs?v=2";
+import { formatTaskDate, taskCalendarDays, taskDeadlineGroup, recurrenceLabels } from "./date.mjs?v=3";
 
 const panel = document.querySelector("#diestroyers-todo");
 const taskForm = panel.querySelector("#todo-form");
@@ -38,6 +38,7 @@ function resetEditor() {
   editing = null;
   newId = null;
   taskForm.reset();
+  updateRecurrence();
   save.textContent = "Taak toevoegen";
   taskForm.hidden = true;
   add.hidden = false;
@@ -48,11 +49,21 @@ function edit(task) {
   taskForm.elements.title.value = task.title;
   taskForm.elements.assignee.value = task.assignee;
   taskForm.elements.deadline.value = task.deadline || "";
+  taskForm.elements.recurrence.value = task.recurrence || "";
+  updateRecurrence();
   save.textContent = "Wijziging opslaan";
   taskForm.hidden = false;
   add.hidden = true;
   taskForm.elements.title.focus();
 }
+
+function updateRecurrence() {
+  const repeats = Boolean(taskForm.elements.recurrence.value);
+  taskForm.elements.deadline.required = repeats;
+  panel.querySelector("#todo-deadline-optioneel").hidden = repeats;
+}
+
+taskForm.elements.recurrence.addEventListener("change", updateRecurrence);
 
 function appendDeadlineGroup(deadline) {
   const group = document.createElement("li");
@@ -127,9 +138,10 @@ function render() {
     const title = document.createElement("strong");
     title.textContent = task.title;
     description.append(title);
-    if (task.assignee || deadline.id === "overdue") {
+    if (task.assignee || deadline.id === "overdue" || task.recurrence) {
       const detail = document.createElement("small");
-      detail.textContent = [task.assignee, deadline.id === "overdue" && formatTaskDate(task.deadline)].filter(Boolean).join(" · ");
+      detail.textContent = [task.assignee, deadline.id === "overdue" && formatTaskDate(task.deadline),
+        recurrenceLabels[task.recurrence] && "↻ " + recurrenceLabels[task.recurrence]].filter(Boolean).join(" · ");
       description.append(detail);
     }
     entry.append(toggle, description);
@@ -155,6 +167,7 @@ function setBusy(value) {
   busy = value;
   for (const button of [save, cancel, refresh, add]) button.disabled = value;
   for (const control of taskForm.querySelectorAll("input")) control.readOnly = value;
+  taskForm.elements.recurrence.disabled = value;
   list.inert = value;
 }
 
@@ -166,17 +179,22 @@ async function changeTask(task, fields, clearEditor = false) {
     const options = { method: task ? "PATCH" : "POST", body: JSON.stringify(task
       ? { ...fields, version: task.version }
       : { ...fields, id: newId ??= crypto.randomUUID() }) };
-    const { task: saved } = await api(task ? "/tasks/" + task.id : "/tasks", options);
+    const { task: saved, nextTask, removedTaskId } = await api(task ? "/tasks/" + task.id : "/tasks", options);
+    tasks = tasks.filter(item => item.id !== removedTaskId);
     if (task) tasks = tasks.map(item => item.id === saved.id ? saved : item);
     else tasks = [saved, ...tasks.filter(item => item.id !== saved.id)];
+    if (nextTask) tasks = [nextTask, ...tasks.filter(item => item.id !== nextTask.id)];
     if (clearEditor) {
       resetEditor();
       focusAdd = true;
     } else if (editing?.id === task?.id) editing = saved;
     render();
-    status.textContent = task ? "Taak bijgewerkt." : "Taak toegevoegd.";
+    status.textContent = nextTask ? "Taak afgewerkt. Volgende deadline " + formatTaskDate(nextTask.deadline) + "." :
+      task ? "Taak bijgewerkt." : "Taak toegevoegd.";
   } catch (error) {
-    if (error.status === 409) {
+    if (error.status === 409 && task?.done && task.recurrence) {
+      status.textContent = "Heropenen kon niet. De volgende herhaling kan al gewijzigd zijn. Vernieuw de lijst.";
+    } else if (error.status === 409) {
       status.textContent = "Een collega heeft deze taak intussen bijgewerkt. Vernieuw de lijst en controleer je wijziging.";
     } else {
       status.textContent = "Opslaan kon niet worden bevestigd. Probeer opnieuw of vernieuw de lijst.";
@@ -221,6 +239,7 @@ taskForm.addEventListener("submit", event => {
     title: taskForm.elements.title.value,
     assignee: taskForm.elements.assignee.value,
     deadline: taskForm.elements.deadline.value || null,
+    recurrence: taskForm.elements.recurrence.value,
     done: Boolean(editing?.done)
   }, true);
 });

@@ -68,3 +68,6 @@
 .meld-month > summary > span:first-child { font: inherit; }
 .meld-entry summary time { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
 .meld-entry[open] > summary { margin-bottom: .65rem; }
+
+.meld-convert-task { margin-block: .6rem; background: var(--tile, #fdfbf8); }
+.meld-convert-task[open] > summary { margin-bottom: .65rem; }

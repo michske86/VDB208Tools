@@ -1,9 +1,11 @@
 import { unpackReport } from "./storage.mjs";
 
 const taskId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const taskColumns = "id, title, assignee, deadline, created_at, completed_at";
+const taskColumns = "tasks.id, tasks.title, tasks.assignee, tasks.deadline, tasks.created_at, tasks.completed_at, tasks.recurrence, report_tasks.report_id";
+const taskJoin = " FROM tasks LEFT JOIN report_tasks ON report_tasks.task_id = tasks.id";
 
 export function initFollowup(sql) {
+  sql.exec("CREATE TABLE IF NOT EXISTS report_tasks (report_id TEXT PRIMARY KEY, task_id TEXT NOT NULL UNIQUE)");
   sql.exec(`CREATE TABLE IF NOT EXISTS followup_done (
     source TEXT NOT NULL, item_key TEXT NOT NULL, snapshot TEXT NOT NULL,
     done_at INTEGER NOT NULL, comment TEXT NOT NULL,
@@ -34,11 +36,11 @@ export async function handleFollowup(request, sql, overtime, json, body) {
       source: row.source, key: row.item_key, item: JSON.parse(row.snapshot), doneAt: row.done_at, comment: row.comment
     }));
     const done = new Set(archived.map(entry => entry.source + "/" + entry.key));
-    const tasks = sql.exec("SELECT " + taskColumns + " FROM tasks WHERE done = 1").toArray()
+    const tasks = sql.exec("SELECT " + taskColumns + taskJoin + " WHERE tasks.done = 1").toArray()
       .filter(task => !done.has("task/" + taskKey(task)));
     const events = audit.filter(event => !done.has("overtime/" + event.sequence));
-    const reports = sql.exec("SELECT id, type_id, category, contact, informational, answers, created_at, done_at, comment FROM reports")
-      .toArray().map(unpackReport);
+    const reports = sql.exec("SELECT reports.*, tasks.id AS task_id, tasks.title AS task_title, tasks.done AS task_done FROM reports LEFT JOIN report_tasks ON report_tasks.report_id = reports.id LEFT JOIN tasks ON tasks.id = report_tasks.task_id")
+      .toArray().map(row => ({ ...unpackReport(row), linkedTask: row.task_id ? { id: row.task_id, title: row.task_title, done: Boolean(row.task_done) } : null }));
     return json({ reports, tasks, events, archived, overtimeUnavailable });
   }
 
@@ -53,7 +55,7 @@ export async function handleFollowup(request, sql, overtime, json, body) {
   let key;
   if (source === "task" && typeof input.id === "string" && taskId.test(input.id) &&
       (input.completedAt === null || Number.isSafeInteger(input.completedAt))) {
-    item = sql.exec("SELECT " + taskColumns + " FROM tasks WHERE id = ? AND done = 1 AND completed_at IS ?",
+    item = sql.exec("SELECT " + taskColumns + taskJoin + " WHERE tasks.id = ? AND tasks.done = 1 AND tasks.completed_at IS ?",
       input.id, input.completedAt).toArray()[0];
     if (item) key = taskKey(item);
   } else if (source === "overtime" && Number.isSafeInteger(input.id) && input.id > 0) {

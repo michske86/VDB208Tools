@@ -1,6 +1,6 @@
 import { $, call, dateTime, formatAnswer, labelled, managementKey, node, readSession, saveSession, sessionGate } from "./ui.mjs";
 import { formatAmount } from "../overuren/shared.mjs";
-import { formatTaskDate } from "../todo/date.mjs";
+import { formatTaskDate, recurrenceLabels } from "../todo/date.mjs?v=3";
 
 const gate = $("#management-gate");
 const status = $("#management-status");
@@ -39,7 +39,7 @@ function formEntry(report) {
     key: "report/" + report.id, source: "report", id: report.id,
     origin: report.informational ? "info" : "open",
     category: report.category, categoryKey: "report/" + report.typeId + "/" + report.category,
-    person: report.contact, at: report.submittedAt, doneAt: report.doneAt, comment: report.comment,
+    person: report.contact, at: report.submittedAt, doneAt: report.doneAt, comment: report.comment, linkedTask: report.linkedTask,
     title: report.answers.find(answer => answer.label === "Onderwerp")?.value || report.category,
     fields: report.answers.map(answer => [answer.label, formatAnswer(answer)])
   };
@@ -50,8 +50,11 @@ function taskEntry(task) {
     key: "task/" + task.id + "/" + (task.completed_at ?? "legacy"), source: "task", id: task.id, origin: "info",
     category: "Afgewerkte To Do", categoryKey: "task/completed", person: task.assignee,
     at: task.completed_at ?? task.created_at, completedAt: task.completed_at, legacyDate: task.completed_at === null,
-    deadline: task.deadline, title: task.title,
-    fields: task.deadline ? [["Deadline", formatTaskDate(task.deadline)]] : []
+    deadline: task.deadline, title: task.title, reportId: task.report_id,
+    fields: [
+      ...(task.deadline ? [["Deadline", formatTaskDate(task.deadline)]] : []),
+      ...(recurrenceLabels[task.recurrence] ? [["Herhaling", recurrenceLabels[task.recurrence]]] : [])
+    ]
   };
 }
 
@@ -145,8 +148,82 @@ function stamp(timestamp, detail = false) {
   return time;
 }
 
+function linkedTaskNote(task) {
+  return node("p", "To Do gekoppeld: " + task.title + (task.done ? " (afgewerkt)" : " (openstaand)"), "meld-note");
+}
+
+function renderTaskConversion(entry) {
+  const box = node("details", undefined, "meld-card meld-convert-task");
+  box.append(node("summary", "＋ Maak To Do"));
+  const form = node("form", undefined, "meld-stack");
+  const title = node("input");
+  title.required = true;
+  title.maxLength = 180;
+  title.value = String(entry.title).slice(0, 180);
+  const assignee = node("input");
+  assignee.maxLength = 60;
+  const deadline = node("input");
+  deadline.type = "date";
+  const submit = node("button", "Maak To Do", "meld-button meld-primary");
+  const message = node("p", "", "meld-status");
+  message.setAttribute("role", "status");
+  form.append(labelled("Taaknaam", title), labelled("Wie neemt dit op?", assignee), labelled("Deadline (optioneel)", deadline), submit, message);
+  box.append(form);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    const token = readSession(managementKey);
+    try {
+      const response = await call("/management/meldingen/" + encodeURIComponent(entry.id) + "/task", {
+        token, method: "POST", data: { title: title.value, assignee: assignee.value, deadline: deadline.value || null }
+      });
+      if (token !== readSession(managementKey)) return;
+      const task = { ...response.task, done: Boolean(response.task.done) };
+      const updated = entries.find(item => item.key === entry.key) || entry;
+      updated.linkedTask = task;
+      requestNumber++;
+      refresh.disabled = false;
+      if (box.isConnected) box.replaceWith(linkedTaskNote(task));
+      status.textContent = "To Do aangemaakt en gekoppeld aan deze melding.";
+    } catch (error) {
+      if (token !== readSession(managementKey)) return;
+      if (error.status === 401) showGate("Je managementsessie is verlopen.");
+      else message.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  return box;
+}
+
+function showOriginalReport(id) {
+  const original = entries.find(entry => entry.source === "report" && entry.id === id);
+  if (!original) return;
+  filters.reset();
+  selectView(original.doneAt ? "archive" : original.origin);
+  const group = list.querySelector('[data-month="' + original.month + '"]');
+  if (!group) return;
+  group.open = true;
+  requestAnimationFrame(() => {
+    const selector = '[data-report-id="' + CSS.escape(id) + '"]';
+    let report = group.querySelector(selector);
+    const more = group.querySelector(":scope > button");
+    while (!report && more && !more.hidden) {
+      more.click();
+      report = group.querySelector(selector);
+    }
+    if (report) {
+      report.open = true;
+      report.querySelector("summary").focus();
+      report.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
 function renderEntry(entry) {
   const details = node("details", undefined, "meld-card meld-entry");
+  if (entry.source === "report") details.dataset.reportId = entry.id;
   const heading = node("summary");
   const label = node("span", undefined, "meld-report-title");
   const meta = [sourceLabels[entry.source]];
@@ -164,6 +241,17 @@ function renderEntry(entry) {
       responses.append(pair);
     }
     details.append(responses);
+  }
+
+  if (entry.source === "report") {
+    if (entry.linkedTask) details.append(linkedTaskNote(entry.linkedTask));
+    else if (!entry.doneAt) details.append(renderTaskConversion(entry));
+  }
+  if (entry.reportId) {
+    const original = node("button", "Bekijk oorspronkelijke melding", "meld-button meld-small");
+    original.type = "button";
+    original.addEventListener("click", () => showOriginalReport(entry.reportId));
+    details.append(original);
   }
 
   if (entry.doneAt) {
@@ -224,6 +312,7 @@ function renderEntry(entry) {
 
 function renderMonth(key, items, initiallyOpen) {
   const group = node("details", undefined, "meld-card meld-fold meld-month");
+  group.dataset.month = key;
   const title = month.format(items[0].at);
   const heading = node("summary", undefined, "panel-heading");
   heading.append(node("span", title[0].toUpperCase() + title.slice(1) + " –"),
@@ -337,13 +426,16 @@ function showBoard() {
 }
 
 sessionGate(gate, status, { role: "management", onLogin: showBoard });
-tabs.addEventListener("click", event => {
-  const chosen = event.target.closest("[data-view]");
-  if (!chosen || view === chosen.dataset.view) return;
-  view = chosen.dataset.view;
-  for (const control of tabs.querySelectorAll("button")) control.setAttribute("aria-pressed", String(control === chosen));
+function selectView(next) {
+  view = next;
+  for (const control of tabs.querySelectorAll("button")) control.setAttribute("aria-pressed", String(control.dataset.view === view));
   for (const field of filters.querySelectorAll("[data-archive-filter]")) field.hidden = view !== "archive";
   render(true);
+}
+
+tabs.addEventListener("click", event => {
+  const chosen = event.target.closest("[data-view]");
+  if (chosen && view !== chosen.dataset.view) selectView(chosen.dataset.view);
 });
 filters.addEventListener("submit", event => event.preventDefault());
 filters.addEventListener("input", () => render(true));
