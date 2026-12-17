@@ -13,6 +13,35 @@ let active;
 let getAnswers;
 let requestNumber = 0;
 let payload;
+let countRequest = 0;
+
+async function refreshOpenCount() {
+  const badges = document.querySelectorAll(".management-count");
+  if (document.hidden || !badges.length) return;
+  const current = ++countRequest;
+  try {
+    const { count } = await call("/meldingen/open-count");
+    if (current !== countRequest) return;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error();
+    for (const badge of badges) {
+      const number = node("span", String(count));
+      number.setAttribute("aria-hidden", "true");
+      const label = count === 1 ? "1 openstaande melding" : count + " openstaande meldingen";
+      badge.replaceChildren(number, node("span", label, "visually-hidden"));
+      badge.dataset.empty = String(count === 0);
+      badge.title = label;
+      badge.hidden = false;
+    }
+  } catch {
+    if (current === countRequest) for (const badge of badges) badge.hidden = true;
+  }
+}
+
+document.addEventListener("launchpad-links-loaded", refreshOpenCount);
+document.addEventListener("visibilitychange", refreshOpenCount);
+window.addEventListener("pageshow", event => { if (event.persisted) refreshOpenCount(); });
+window.setInterval(refreshOpenCount, 60_000);
+refreshOpenCount();
 
 async function showForm() {
   const opening = ++requestNumber;
@@ -57,6 +86,7 @@ form.addEventListener("submit", async event => {
   status.textContent = "Melding versturen…";
   try {
     await call("/meldingen", { method: "POST", data: payload.data });
+    refreshOpenCount();
     if (sending !== requestNumber) return;
     form.hidden = true;
     status.textContent = "Je melding is doorgestuurd naar Management Opvolging.";

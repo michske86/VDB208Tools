@@ -121,6 +121,10 @@ export async function handleReports(request, sql, json, body) {
     return { version: row.version, types: JSON.parse(row.schema) };
   };
 
+  if (path === "/meldingen/open-count" && method === "GET") {
+    const { count } = sql.exec("SELECT COUNT(*) AS count FROM reports WHERE done_at IS NULL AND informational = 0").one();
+    return json({ count });
+  }
   if (path === "/meldingen/types" && method === "GET") {
     return json({ types: schema().types.filter(type => type.enabled).map(({ id, name }) => ({ id, name })) });
   }

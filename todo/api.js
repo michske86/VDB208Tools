@@ -100,7 +100,7 @@ export default {
         ? env.SESSION_SECRET + ":admin:" + adminDigest : null;
       const schemaRequest = path === "/management/meldingstypes" && ["GET", "POST"].includes(request.method);
       const publicReportRequest = (request.method === "GET" &&
-        (path === "/meldingen/types" || /^\/meldingen\/types\/[a-z0-9][a-z0-9-]{0,63}$/.test(path))) ||
+        (["/meldingen/types", "/meldingen/open-count"].includes(path) || /^\/meldingen\/types\/[a-z0-9][a-z0-9-]{0,63}$/.test(path))) ||
         (path === "/meldingen" && request.method === "POST");
       const taskRequest = (path === "/tasks" && (request.method === "GET" || request.method === "POST")) ||
         (request.method === "PATCH" && path.startsWith("/tasks/") && uuid.test(path.slice("/tasks/".length)));

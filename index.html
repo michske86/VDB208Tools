@@ -143,6 +143,9 @@
     .directory-list a:hover, .directory-list a.link-focus { border-color: var(--rose-line); background: var(--soft-red); color: var(--deep-red); }
     .link-action { flex: 0 0 auto; color: var(--muted); font-size: .85rem; line-height: 1; }
     .form-trigger .link-action { color: var(--red); font-weight: 700; }
+    .link-end { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .45rem; }
+    .management-count { display: inline-flex; justify-content: center; min-width: 1.65rem; padding: .08rem .4rem; border-radius: 2rem; background: var(--soft-red); color: var(--deep-red); font-size: .79rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .management-count[data-empty="true"] { background: var(--section-head); color: var(--muted); }
     .directory-list a.link-focus { font-weight: 700; }
     .directory-list a.link-focus .link-action { color: currentColor; }
     .directory-list a.link-focus:is(:hover, :focus-visible) { border-color: var(--red); background: var(--white); }
@@ -456,7 +459,7 @@
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=6"></script>
   <script type="module" src="todo/client.js?v=10"></script>
-  <script type="module" src="meldingen/launch.mjs?v=4"></script>
+  <script type="module" src="meldingen/launch.mjs?v=5"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>
   <script type="module" src="levering/wizard.mjs?v=7"></script>
 
@@ -585,12 +588,25 @@
           formDialog.showModal();
         });
       }
+      const managementUrl = new URL("meldingen/", location.href);
+      const isManagement = anchor.origin === managementUrl.origin &&
+        [managementUrl.pathname, managementUrl.pathname.slice(0, -1), managementUrl.pathname + "index.html"].includes(anchor.pathname);
+      let actionArea = anchor;
+      if (isManagement) {
+        actionArea = document.createElement("span");
+        actionArea.className = "link-end";
+        const badge = document.createElement("span");
+        badge.className = "management-count";
+        badge.hidden = true;
+        actionArea.append(badge);
+        anchor.append(actionArea);
+      }
       if (embedUrl || link.newTab || anchor.origin !== location.origin) {
         const action = document.createElement("span");
         action.className = "link-action";
         action.setAttribute("aria-hidden", "true");
         action.textContent = embedUrl ? "+" : "↗";
-        anchor.append(action);
+        actionArea.append(action);
       }
       return anchor;
     }
@@ -624,6 +640,7 @@
         }
         linkStatus.hidden = true;
         updateSearch();
+        document.dispatchEvent(new Event("launchpad-links-loaded"));
       } catch {
         linkStatus.textContent = "De snelkoppelingen konden niet laden. Vernieuw de pagina.";
       }
