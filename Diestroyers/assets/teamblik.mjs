@@ -50,6 +50,31 @@ function monthProgress(period, salesExtra) {
   return Math.max(1, now.getDate() - 1) / new Date(year, month, 0).getDate();
 }
 
+function rating(result, expected) {
+  if (result === null || !(expected > 0)) return "unknown";
+  const performance = result / expected * 100;
+  return performance >= 100 ? "good" : performance >= 90 ? "close" : "behind";
+}
+
+function readSellerResults(sellers, key, kind, progress) {
+  const ratio = window.Diestroyers.calculations.servicePercentage;
+  return sellers.map(seller => {
+    const units = number(seller[key + "Stuks"]);
+    const chances = number(seller[key + "Kansen"]);
+    let result = null;
+    if (kind === "count" || kind === "revenue") result = number(seller[key]);
+    if (kind === "percent") result = number(seller[key + "Pct"]);
+    if (kind === "ratio" && units !== null && chances !== null && (units !== 0 || chances !== 0)) {
+      result = ratio(units, chances);
+    }
+    const absolute = kind === "count" || kind === "revenue";
+    const target = number(seller[key + (absolute ? "Target" : "TargetPct")]);
+    const expected = absolute && target !== null ? target * progress : target;
+    return { name: String(seller.Naam ?? "").trim(), kind, result, units, chances, tone: rating(result, expected) };
+  }).filter(seller => seller.name).sort((a, b) =>
+    (b.result ?? -Infinity) - (a.result ?? -Infinity) || a.name.localeCompare(b.name, "nl-BE"));
+}
+
 function readStore(data, importStatus, salesExtra) {
   const clean = value => String(value ?? "").trim();
   const normalized = value => clean(value).toLowerCase();
@@ -59,6 +84,7 @@ function readStore(data, importStatus, salesExtra) {
 
   const ratio = window.Diestroyers.calculations.servicePercentage;
   const progress = monthProgress(period, salesExtra);
+  const sellers = data.filter(row => clean(row.Periode) === period && normalized(row.EntiteitType) === "verkoper");
   const values = metrics.map(([label, key, kind]) => {
     const units = number(store?.[kind === "count" ? key : key + "Stuks"]);
     const chances = number(store?.[key + "Kansen"]);
@@ -69,15 +95,13 @@ function readStore(data, importStatus, salesExtra) {
     const target = number(store?.[kind === "count" ? "LifeTarget" : key + "TargetPct"]);
     const expected = kind === "count" && target !== null ? target * progress : target;
     let gap = null;
-    let tone = "unknown";
+    const tone = rating(result, expected);
     if (result !== null && expected > 0) {
-      const performance = result / expected * 100;
-      tone = performance >= 100 ? "good" : performance >= 90 ? "close" : "behind";
       if (kind === "ratio") gap = Math.max(0, Math.ceil(expected / 100 * Math.max(1, chances) - units));
       else if (kind === "count") gap = Math.max(0, Math.ceil(expected - result));
       else gap = Math.max(0, expected - result);
     }
-    return { label, kind, result, units, chances, tone, gap };
+    return { label, kind, result, units, chances, tone, gap, sellers: readSellerResults(sellers, key, kind, progress) };
   });
   const checkedAt = importStatus?.valid === true
     ? clean(importStatus.checkedAt).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/)
@@ -91,7 +115,8 @@ function readStore(data, importStatus, salesExtra) {
   const previous = matchingSalesPeriod ? number(salesExtra.omzetMtdLy) : null;
   const revenue = {
     total: current ?? number(store?.Omzet) ?? (matchingSalesPeriod ? number(salesExtra.omzetMaand) : null),
-    change: current !== null && previous > 0 ? (current / previous - 1) * 100 : null
+    change: current !== null && previous > 0 ? (current / previous - 1) * 100 : null,
+    sellers: readSellerResults(sellers, "Omzet", "revenue", progress)
   };
   return { values, revenue, stamp };
 }
@@ -167,7 +192,48 @@ function getSnapshot() {
   return loading;
 }
 
-function revenueRow({ total, change }) {
+const toneLabels = {
+  good: "Op koers",
+  close: "Bijna op koers",
+  behind: "Achter op schema",
+  unknown: "Geen status beschikbaar"
+};
+
+function sellerRanking(sellers, kind) {
+  const list = document.createElement("ul");
+  list.className = "teamblik-sellers";
+  if (kind === "count" || kind === "revenue") list.classList.add("teamblik-sellers-absolute");
+  for (const seller of sellers) {
+    const entry = document.createElement("li");
+    entry.dataset.tone = seller.tone;
+    const name = document.createElement("span");
+    name.className = "teamblik-seller-name";
+    name.textContent = seller.name;
+    name.title = seller.name + " · " + toneLabels[seller.tone];
+    const detail = document.createElement("small");
+    detail.className = "teamblik-seller-counts";
+    if (seller.units !== null && seller.chances !== null) {
+      detail.textContent = counts.format(seller.units) + "/" + counts.format(seller.chances);
+      detail.title = counts.format(seller.units) + " stuks / " + counts.format(seller.chances) + " kansen";
+    } else if (seller.units !== null) {
+      detail.textContent = counts.format(seller.units) + " st.";
+    } else if (seller.chances !== null) {
+      detail.textContent = counts.format(seller.chances) + " k.";
+    }
+    const actual = document.createElement("strong");
+    actual.className = "teamblik-seller-result";
+    actual.textContent = seller.result === null ? "—" : kind === "revenue" ? euros.format(seller.result)
+      : kind === "count" ? counts.format(seller.result) : percentages.format(seller.result) + "%";
+    const accessible = document.createElement("span");
+    accessible.className = "visually-hidden";
+    accessible.textContent = toneLabels[seller.tone];
+    entry.append(name, detail, actual, accessible);
+    list.append(entry);
+  }
+  return list;
+}
+
+function revenueRow({ total, change, sellers }) {
   const row = document.createElement("div");
   row.className = "teamblik-revenue";
   row.dataset.tone = change > 0 ? "good" : change < 0 ? "behind" : "unknown";
@@ -182,21 +248,21 @@ function revenueRow({ total, change }) {
   comparison.textContent = change === null ? "—" : yearChange.format(change) + "%";
   comparison.setAttribute("aria-label", change === null ? "Vergelijking met vorig jaar niet beschikbaar"
     : yearChange.format(change) + " procent tegenover dezelfde periode vorig jaar");
-  value.append(actual, comparison);
+  value.append(actual, comparison, sellerRanking(sellers, "revenue"));
   row.append(term, value);
   return row;
 }
 
 function draw({ values, revenue, stamp }) {
   rows.replaceChildren(revenueRow(revenue));
-  for (const { label, kind, result, units, chances, tone, gap } of values) {
+  for (const { label, kind, result, units, chances, tone, gap, sellers } of values) {
     const row = document.createElement("div");
     row.dataset.tone = tone;
     const term = document.createElement("dt");
     term.textContent = label;
     const indication = document.createElement("span");
     indication.className = "visually-hidden";
-    indication.textContent = { good: "Op koers", close: "Bijna op koers", behind: "Achter op schema", unknown: "Geen status beschikbaar" }[tone];
+    indication.textContent = toneLabels[tone];
     term.append(indication);
     const value = document.createElement("dd");
     const actual = document.createElement("strong");
@@ -225,7 +291,7 @@ function draw({ values, revenue, stamp }) {
     } else {
       chase.textContent = "+" + counts.format(gap) + (gap === 1 ? " stuk" : " stuks");
     }
-    value.append(actual, detail, chase);
+    value.append(actual, detail, chase, sellerRanking(sellers, kind));
     row.append(term, value);
     rows.append(row);
   }
