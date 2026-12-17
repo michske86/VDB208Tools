@@ -147,6 +147,11 @@
 .trend-pace strong { color: var(--deep-red); }
 .analysis-results small, .print-report small { display: block; margin-top: .15rem; }
 .analysis-results small { color: var(--muted); }
+.coverage-details { display: inline-block; margin-inline-start: .55rem; }
+.coverage-details[open] { display: block; margin: .2rem 0 0; }
+.coverage-details summary { color: var(--deep-red); font-weight: 700; cursor: pointer; }
+.coverage-details ul { margin: .35rem 0 0; padding-inline-start: 1.15rem; }
+.coverage-details li + li { margin-top: .2rem; }
 
 .group-dialog {
   width: min(38rem, calc(100% - 1.5rem));
@@ -200,6 +205,14 @@
   .stock-results td:nth-child(2)::before { content: "Verkoop Diest"; }
   .stock-results td:nth-child(3)::before { content: "Voorraad bij export"; }
   .stock-results td:nth-child(4)::before { content: "MMX"; display: inline; margin-right: .4rem; }
+  .firm-sales-results td:nth-child(2)::before { content: "Verkoop"; }
+  .coverage-results td:nth-child(2)::before { content: "Actieve minimax"; }
+  .coverage-results td:nth-child(3)::before { content: "In shop"; }
+  .coverage-results td:nth-child(4) { grid-column: auto; font-size: inherit; color: var(--ink); }
+  .coverage-results td:nth-child(4)::before { content: "Niet in shop"; }
+  .coverage-results td:nth-child(5) { grid-column: auto; }
+  .coverage-results td:nth-child(5)::before { content: "Aanvulbaar uit depot"; }
+  .coverage-details, .coverage-details[open] { display: block; margin-inline-start: 0; }
 }
 .print-report { display: none; }
 

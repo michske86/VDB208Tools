@@ -13,7 +13,7 @@ const minimaxTrends = (() => {
     return value === "." || value === "" ? 0 : Number(value);
   }
 
-  function summarize(rows, fields) {
+  function summarize(rows, fields, normalizeCode) {
     const groups = new Map();
     const articles = rows.map((row) => {
       const article = {
@@ -26,7 +26,7 @@ const minimaxTrends = (() => {
         shopPrevious: amount(row[fields.shopTotal]) - amount(row[fields.shopRecent]),
         inShop: amount(row[fields.shop]),
         inDepot: amount(row[fields.depot]),
-        status: row[fields.status],
+        status: normalizeCode(row[fields.status]),
         minimax: row[fields.minimax],
         dynamicMinimax: row[fields.dynamicMinimax],
       };

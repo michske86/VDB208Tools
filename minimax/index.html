@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../Diestroyers/assets/launchpad-theme.css?v=2">
-  <link rel="stylesheet" href="minimax.css?v=8">
-  <script defer src="trends.js?v=2"></script>
-  <script defer src="stock-analysis.js?v=1"></script>
-  <script defer src="minimax.js?v=12"></script>
+  <link rel="stylesheet" href="minimax.css?v=9">
+  <script defer src="trends.js?v=3"></script>
+  <script defer src="stock-analysis.js?v=2"></script>
+  <script defer src="minimax.js?v=13"></script>
 </head>
 <body>
   <header class="topbar" id="boven" tabindex="-1">
@@ -62,6 +62,8 @@
               <button type="button" data-list="stock-low" aria-pressed="false">Bijna uitverkocht</button>
               <button type="button" data-list="stock-excess" aria-pressed="false">Boven maximum</button>
               <button type="button" data-list="minimax-low" aria-pressed="false">Minimax herbekijken</button>
+              <button type="button" data-list="assortment-coverage" aria-pressed="false">Assortimentsdekking per productgroep</button>
+              <button type="button" data-list="negative-stock" aria-pressed="false">Negatieve shopvoorraad</button>
             </div>
             <div class="list-category" role="group" aria-label="S en retour">
               <p>S en retour</p>
@@ -78,6 +80,7 @@
               <p>Verkooptrends</p>
               <button type="button" data-list="trending-diest" aria-pressed="false">Trending in Diest</button>
               <button type="button" data-list="firma-groeit" aria-pressed="false">Firma groeit, Diest blijft achter</button>
+              <button type="button" data-list="firm-sales-no-shop-sales" aria-pressed="false">Firma verkoopt vlot, Diest verkoopt niets</button>
             </div>
           </div>
         </details>

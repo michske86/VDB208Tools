@@ -12,6 +12,7 @@ const hiddenColumns = new Set([5, 6, 8, 9, 11, 15, 16, 17, 18, 19, 20, 21]);
 const pageSize = 100;
 const numberFormat = new Intl.NumberFormat("nl-BE");
 const groupOrder = new Intl.Collator("nl-BE", { numeric: true });
+const percentageFormat = new Intl.NumberFormat("nl-BE", { style: "percent", maximumFractionDigits: 0 });
 const fields = {
   group: 0, codic: 1, name: 2, status: 3, gamma: 4, firmTotal: 5, firmRecent: 6, price: 7,
   shopTotal: 8, shopRecent: 9, shop: 10, dynamicMinimax: 12, minimax: 13, depot: 14,
@@ -158,12 +159,16 @@ function readArticles(bytes) {
   );
 }
 
-function createRows(articlesToRender) {
+function createRows(articlesToRender, printing = false) {
   const fragment = document.createDocumentFragment();
   for (const article of articlesToRender) {
     const row = fragment.appendChild(document.createElement("tr"));
     if (trendMode) {
       renderTrendRow(row, article);
+      continue;
+    }
+    if (stockMode === "assortment-coverage") {
+      renderCoverageRow(row, article, printing);
       continue;
     }
     if (stockMode) {
@@ -185,7 +190,7 @@ function renderReportIdentity(row, article) {
   if (article.codic) {
     const detail = identity.appendChild(document.createElement("small"));
     detail.textContent = `Codic ${article.codic} · ${article.group}`;
-    if (stockMode && article.status) detail.append(` · St. ${code(article.status)}`);
+    if (stockMode && article.status) detail.append(` · St. ${article.status}`);
   }
 }
 
@@ -208,6 +213,11 @@ function renderStockRow(row, article) {
   renderReportIdentity(row, article);
   const sales = row.insertCell();
   sales.textContent = `${numberFormat.format(article.shopRecent)} in 7 d · ${numberFormat.format(article.shopRecent + article.shopPrevious)} in 30 d`;
+  if (stockMode === "firm-sales-no-shop-sales") {
+    sales.prepend("Diest ");
+    const firm = sales.appendChild(document.createElement("small"));
+    firm.textContent = `Firma ${numberFormat.format(article.firmRecent)} in 7 d · ${numberFormat.format(article.firmRecent + article.firmPrevious)} in 30 d`;
+  }
   if (article.previousWeekly !== undefined) {
     sales.appendChild(document.createElement("small")).textContent =
       `Voordien ${minimaxTrends.decimal.format(article.previousWeekly)} per week`;
@@ -217,8 +227,35 @@ function renderStockRow(row, article) {
   row.insertCell().textContent = article.reason;
 }
 
+function renderCoverageRow(row, group, printing) {
+  renderReportIdentity(row, group);
+  row.insertCell().textContent = numberFormat.format(group.total);
+  row.insertCell().textContent = `${numberFormat.format(group.inShop)} (${percentageFormat.format(group.inShop / group.total)})`;
+  row.insertCell().textContent = numberFormat.format(group.total - group.inShop);
+  const depot = row.insertCell();
+  depot.textContent = numberFormat.format(group.refillable.length);
+  if (!group.refillable.length) return;
+
+  if (printing) {
+    depot.appendChild(document.createElement("small")).textContent =
+      `Codics ${group.refillable.map((article) => article.codic).join(", ")}`;
+    return;
+  }
+
+  const details = depot.appendChild(document.createElement("details"));
+  details.className = "coverage-details";
+  details.appendChild(document.createElement("summary")).textContent = "Bekijk artikelen";
+  const list = details.appendChild(document.createElement("ul"));
+  for (const article of group.refillable) {
+    list.appendChild(document.createElement("li")).textContent =
+      `Codic ${article.codic} · ${article.name} · Depot ${numberFormat.format(article.inDepot)}`;
+  }
+}
+
 function resultNoun(count) {
-  if (trendMode && trendLevel === "group") return count === 1 ? "productgroep" : "productgroepen";
+  if ((trendMode && trendLevel === "group") || stockMode === "assortment-coverage") {
+    return count === 1 ? "productgroep" : "productgroepen";
+  }
   return count === 1 ? "artikel" : "artikelen";
 }
 
@@ -266,7 +303,9 @@ function updateResults() {
   trendPeriod.hidden = !trendMode;
   region.classList.toggle("analysis-results", hasReport);
   region.classList.toggle("trend-results", Boolean(trendMode));
-  region.classList.toggle("stock-results", Boolean(stockMode));
+  region.classList.toggle("stock-results", Boolean(stockMode) && stockMode !== "assortment-coverage");
+  region.classList.toggle("coverage-results", stockMode === "assortment-coverage");
+  region.classList.toggle("firm-sales-results", stockMode === "firm-sales-no-shop-sales");
   const priceOption = listSort.querySelector('option[value="price"]');
   priceOption.disabled = hasReport;
   if (hasReport && listSort.value === "price") listSort.value = "default";
@@ -341,7 +380,7 @@ function selectList(choice) {
 
 function displayArticles(rows) {
   articles = rows;
-  salesTrends = minimaxTrends.summarize(rows, fields);
+  salesTrends = minimaxTrends.summarize(rows, fields, code);
   // The export appends empty CSV fields after the last column.
   const columnCount = rows.reduce((count, row) => {
     let length = row.length;
@@ -365,8 +404,10 @@ function renderHeader() {
   let headings;
   if (trendMode) {
     headings = [trendLevel === "group" ? "Productgroep" : "Artikel", "Diest", "Firma", "Voorraad bij export", "Waarom op de lijst?"];
+  } else if (stockMode === "assortment-coverage") {
+    headings = ["Productgroep", "Actieve minimax", "In shop", "Niet in shop", "Aanvulbaar uit depot"];
   } else if (stockMode) {
-    headings = ["Artikel", "Verkoop Diest", "Voorraad bij export", "MMX", "Waarom op de lijst?"];
+    headings = ["Artikel", stockMode === "firm-sales-no-shop-sales" ? "Verkoop Diest en firma" : "Verkoop Diest", "Voorraad bij export", "MMX", "Waarom op de lijst?"];
   } else {
     headings = visibleColumns.map((index) => columns[index] ?? `Kolom ${index + 1}`);
   }
@@ -389,7 +430,7 @@ function preparePrint() {
   printTrend.textContent = trendMode ? `${trendPeriod.textContent}. ${trendRules.textContent}` : trendRules.textContent;
   printTable.hidden = count === 0;
   printTable.tHead.replaceChildren(...Array.from(header.children, (row) => row.cloneNode(true)));
-  printTable.tBodies[0].replaceChildren(createRows(filteredArticles));
+  printTable.tBodies[0].replaceChildren(createRows(filteredArticles, true));
 }
 
 function setStatus(message, error = false) {
