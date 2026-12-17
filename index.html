@@ -112,6 +112,8 @@
     }
     .sidebar { display: grid; align-content: start; gap: .75rem; }
     .sidebar .sidebar-card { min-width: 0; padding: 0; border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); }
+    .sidebar .logins-link { justify-content: space-between; padding: .48rem .8rem .48rem 1.05rem; text-decoration: none; }
+    .sidebar .logins-link:hover { border-color: var(--rose-line); background: var(--soft-red); color: var(--deep-red); }
     .sidebar-body { padding: .45rem; }
     .overtime-sidebar summary { justify-content: space-between; cursor: pointer; list-style: none; }
     .overtime-sidebar:not([open]) summary { border-radius: .6rem; }
@@ -282,6 +284,7 @@
             <ul class="overtime-people" id="overuren-personen" aria-label="Overurensaldi" hidden></ul>
           </div>
         </details>
+        <a class="sidebar-card panel-heading logins-link" href="logins/">Logins <span aria-hidden="true">›</span></a>
       </aside>
 
       <div class="catalogue">

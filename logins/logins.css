@@ -1,0 +1,36 @@
+.logins-main { max-width: 62rem; padding-block: clamp(.85rem, 3vw, 1.5rem) 2rem; }
+.logins-intro { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.logins-intro h1 { margin: 0; font: 800 clamp(2.15rem, 5vw, 3rem)/1 var(--headline); }
+.logins-panel { border: 1px solid var(--quiet-line); border-radius: .65rem; background: var(--white); }
+#gate { max-width: 29rem; }
+.unlock-form .meld-row { gap: .55rem; }
+.logins-toolbar { justify-content: space-between; }
+.logins-toolbar h2 { margin: 0; font: inherit; }
+.icon-button { flex: none; width: 2.55rem; padding: 0; }
+.icon-button svg { width: 1.2rem; height: 1.2rem; }
+.logins-list { display: grid; gap: .55rem; margin: 0; padding: .65rem; list-style: none; }
+.logins-list:empty { display: none; }
+.login-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .35rem .7rem; padding: .65rem .75rem; border: 1px solid var(--quiet-line); border-radius: .4rem; background: var(--tile); }
+.platform { margin: 0; align-self: center; font: 800 1.35rem/1.15 var(--headline); overflow-wrap: anywhere; }
+.login-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; margin: 0; }
+.login-fields > div { min-width: 0; }
+.login-fields dt { color: var(--muted); font-size: .79rem; font-weight: 700; }
+.login-fields dd { margin: 0; min-height: 2.55rem; align-content: center; overflow-wrap: anywhere; }
+.login-fields .notes-row { grid-column: 1 / -1; }
+.login-fields .notes { min-height: 0; white-space: pre-wrap; }
+.password-row { display: flex; align-items: center; gap: .5rem; }
+.password-value { font-family: ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.eye-slash { display: none; }
+.eye[aria-pressed="true"] .eye-slash { display: inline; }
+.logins-empty, #overview-status { padding: .75rem; }
+.logins-status { color: var(--deep-red); }
+.editor-actions { justify-content: flex-end; }
+.remove-button { margin-right: auto; color: var(--deep-red); }
+.optional { color: var(--muted); font-weight: 400; }
+@media (max-width: 35rem) {
+  .login-fields { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .login-fields .username { min-height: 1.6rem; }
+}
+@media print {
+  body > * { display: none !important; }
+}
