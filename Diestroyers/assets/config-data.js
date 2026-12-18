@@ -1,5 +1,5 @@
 window.DIESTROYERS_CONFIG_DATA = {
-  "version": "2026-12-16T12:00:25.266Z",
+  "version": "2026-12-18T00:05:24.713Z",
   "source": "admin",
   "shop": {
     "shopNr": "208",
@@ -151,14 +151,6 @@ window.DIESTROYERS_CONFIG_DATA = {
       "Actief": "Ja",
       "ShopNr": "208",
       "ImportAlias": "Vangilbergen Rodrick"
-    },
-    {
-      "Naam": "Sabrina",
-      "PersoneelsNr": "55781",
-      "ShopNr": "208",
-      "Avatar": "KSabrina.png",
-      "Actief": "Nee",
-      "ImportAlias": "Kisling Sabrina"
     }
   ],
   "targets": [
@@ -4241,27 +4233,9 @@ window.DIESTROYERS_CONFIG_DATA = {
       "LinkTargetPct": 40,
       "MonsterTarget": 2500,
       "NPSTarget": 65
-    },
-    {
-      "Periode": "2026-12",
-      "EntiteitType": "Verkoper",
-      "Naam": "Sabrina",
-      "ShopNr": "208",
-      "OmzetTarget": 10000,
-      "LifeTarget": 1,
-      "InsuranceTargetPct": 13,
-      "AboTargetPct": 12,
-      "DSPTargetPct": 45,
-      "SPGTargetPct": 22,
-      "SRPTargetPct": 24,
-      "AccessoiresTargetPct": 10,
-      "LinkTargetPct": 40,
-      "MonsterTarget": 250,
-      "BuyWayTarget": 2,
-      "NPSTarget": 65
     }
   ],
-  "archiefVersie": "2026-12-03T10:58:59.320Z",
+  "archiefVersie": "2026-12-18T00:05:25.835Z",
   "carouselDisabled": [
     "Teams.png",
     "AEGIciParis011026.301126.png",
@@ -4273,5 +4247,14 @@ window.DIESTROYERS_CONFIG_DATA = {
     "startDate": "2026-12-01",
     "endDate": "2026-12-30",
     "openedDates": []
-  }
+  },
+  "verwijderdeVerkopers": [
+    {
+      "id": "55781",
+      "name": "Sabrina",
+      "aliases": [
+        "Kisling Sabrina"
+      ]
+    }
+  ]
 };
