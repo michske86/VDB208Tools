@@ -51,6 +51,14 @@
       new Date(date + 'T12:00:00Z').getUTCDay() !== 0);
   }
 
+  function isBonusDate(date) {
+    return date >= '2026-12-18' && date <= '2026-12-24';
+  }
+
+  function validCount(value) {
+    return Number.isInteger(value) && value >= 0;
+  }
+
   function doors(rule) {
     const d = new Date(rule.startDate + 'T12:00:00Z');
     const days = [];
@@ -94,8 +102,13 @@
     for (const day of counted) {
       for (const record of days[day.date]) {
         if (!record?.id || !record.name) continue;
-        const value = record.counts?.[day.kpi];
-        if (!Number.isInteger(value) || value < 0) continue;
+        const normal = record.counts?.[day.kpi];
+        const bonus = isBonusDate(day.date) ? ['life', 'insurance']
+          .map(kpi => record.counts?.[kpi])
+          .filter(validCount)
+          .reduce((sum, count) => sum + count, 0) : 0;
+        if (!validCount(normal) && !bonus) continue;
+        const value = (validCount(normal) ? normal : 0) + bonus;
         if (!totals.has(record.id)) totals.set(record.id,{id:record.id,name:record.name,gifts:0,latestGifts:0});
         const row = totals.get(record.id);
         row.gifts += value;
@@ -113,5 +126,5 @@
       ended: now.date > rule.endDate};
   }
 
-  root.DIESTROYERS_DECEMBER = {kpis, defaults, issues, belgianTime, labelDate, sellers, snapshot};
+  root.DIESTROYERS_DECEMBER = {kpis, defaults, issues, belgianTime, labelDate, sellers, isBonusDate, snapshot};
 })(typeof window === 'undefined' ? globalThis : window);

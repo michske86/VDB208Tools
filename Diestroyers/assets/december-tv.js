@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {kpis,labelDate} = window.DIESTROYERS_DECEMBER;
+  const {kpis,labelDate,isBonusDate} = window.DIESTROYERS_DECEMBER;
   const files = 'assets/december/';
   const fmt = Intl.NumberFormat('nl-BE');
   let replayTimer;
@@ -73,7 +73,7 @@
     const kpi = state.today?.kpi;
     const scene = scenes[kpi];
     const current = state.pending ? ['Deurtje '+state.pending.day,'Verzegeld',labelDate(state.pending.date)] :
-      scene ? [scene[0],kpis[kpi],'1 stuk = 1 cadeau'] :
+      scene ? [scene[0],kpis[kpi],isBonusDate(state.today.date) && ['life','insurance'].includes(kpi) ? '1 stuk = 2 cadeaus' : '1 stuk = 1 cadeau'] :
       state.ended ? ['Incentive afgelopen','Eindstand','Volgende scène: de kerstsleerace'] :
       state.current ? [labelDate(state.current.date),'Rustdag','De deuren blijven vandaag dicht'] :
       ['Eerste deurtje',labelDate(rule.startDate),'De kalender is nog gesloten'];
@@ -153,6 +153,7 @@
     if (state.preview) note = 'Voorbeeldstand';
     else if (state.missingDays) note += ` · ${state.missingDays} ${state.missingDays===1?'dagstand ontbreekt':'dagstanden ontbreken'}`;
     if (unavailable) note = 'Dagstanden tijdelijk niet beschikbaar';
+    if (state.current && isBonusDate(state.current.date)) note += ' · 18–24 dec: +1 cadeau per Life en Insurance';
     slide.innerHTML = `
       <div class="dec-fog" aria-hidden="true"></div>
       <div class="dec-flurries" aria-hidden="true">${sparks(28,4,'dec-flake')}</div>
