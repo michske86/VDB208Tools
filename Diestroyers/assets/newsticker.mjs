@@ -6,11 +6,17 @@ export function activeAnnouncements(items, today = belgianDate()) {
   return Array.isArray(items) ? items.filter(item => item && typeof item.text === "string" && item.text.trim() && /^\d{4}-\d{2}-\d{2}$/.test(item.start) && /^\d{4}-\d{2}-\d{2}$/.test(item.end) && item.start <= today && today <= item.end) : [];
 }
 
+export function showChristmasLights(today = belgianDate()) {
+  return today >= "2026-12-01" && today < "2027-01-01";
+}
+
 const ticker = typeof document !== "undefined" && document.querySelector("#news-ticker");
 if (ticker) {
   const track = ticker.querySelector(".news-track");
+  const lights = document.querySelector("#christmas-lights");
   let previous = "";
   async function refresh() {
+    if (lights) lights.hidden = !showChristmasLights();
     try {
       const response = await fetch(new URL("../../news-ticker.json", import.meta.url), { cache: "no-store" });
       if (!response.ok) return;

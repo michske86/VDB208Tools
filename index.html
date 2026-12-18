@@ -258,6 +258,7 @@
     }
   .news-ticker { overflow:hidden; background:#333338; color:#f7f5f2; border-bottom:1px solid #45454a; font-weight:650; font-size:.85rem; }
     .news-ticker[hidden] { display:none; }
+    .christmas-lights { height:28px; flex:none; background:var(--paper) url("Diestroyers/assets/christmas-appliances.svg") repeat-x center top / 448px 28px; pointer-events:none; }
     .news-track { display:flex; width:max-content; animation:news-scroll var(--news-duration,20s) linear infinite; }
     .news-group { display:flex; align-items:center; flex-shrink:0; gap:2.5rem; padding:.45rem 2.5rem .45rem 1rem; min-width:100vw; }
     .news-group span { white-space:nowrap; }
@@ -292,6 +293,7 @@
     </div>
   </header>
   <aside id="news-ticker" class="news-ticker" aria-label="Aankondigingen" hidden><div class="news-track"></div></aside>
+  <div id="christmas-lights" class="christmas-lights" aria-hidden="true" hidden></div>
 
   <main class="wrap launchpad-main">
     <div class="launch">
@@ -506,7 +508,7 @@
   </dialog>
 
   <script type="module" src="Diestroyers/assets/teamblik.mjs?v=8"></script>
-  <script type="module" src="Diestroyers/assets/newsticker.mjs?v=1"></script>
+  <script type="module" src="Diestroyers/assets/newsticker.mjs?v=2"></script>
   <script type="module" src="todo/client.js?v=12"></script>
   <script type="module" src="meldingen/launch.mjs?v=6"></script>
   <script type="module" src="overuren/sidebar.mjs?v=2"></script>

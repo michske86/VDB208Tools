@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="28" viewBox="0 0 448 28">
+  <defs>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <path d="M0 1 Q28 9 56 1 Q84 9 112 1 Q140 9 168 1 Q196 9 224 1 Q252 9 280 1 Q308 9 336 1 Q364 9 392 1 Q420 9 448 1" fill="none" stroke="#615d57" stroke-opacity=".65" stroke-width=".8"/>
+  <g stroke="#615d57" stroke-width=".8" fill="none">
+    <path d="M28 5v5 M84 5v5 M140 5v5 M196 5v5 M252 5v5 M308 5v5 M364 5v5 M420 5v5"/>
+  </g>
+  <!-- Toaster -->
+  <g transform="translate(28 17.5)" stroke-linejoin="round" stroke-linecap="round">
+    <g filter="url(#glow)" fill="#ffb936" stroke="#b37b0c" stroke-width=".75">
+      <path d="M-5-5v-2q3-3 6 0v2"/>
+      <rect x="-7" y="-5" width="14" height="10" rx="2.5"/>
+      <path d="M-5 5v1m10-1v1" fill="none"/>
+    </g>
+    <path d="M-4-3h7M4-1v3m-7 0h1" fill="none" stroke="#fff4d2" stroke-width=".9"/>
+  </g>
+  <!-- Hair straightener -->
+  <g transform="translate(84 17.5) rotate(-17)" stroke-linecap="round" stroke-linejoin="round">
+    <g filter="url(#glow)" fill="#f46a95" stroke="#ab2857" stroke-width=".75">
+      <rect x="-2.5" y="-8" width="4" height="15" rx="1.7" transform="rotate(-16 0 6)"/>
+      <rect x="-2.5" y="-8" width="4" height="15" rx="1.7" transform="rotate(16 0 6)"/>
+      <circle cy="5.6" r="1.4"/>
+    </g>
+    <path d="M-3.1-5v7m6.2-7v7" stroke="#ffe2ed" stroke-width=".7" fill="none"/>
+  </g>
+  <!-- Washing machine -->
+  <g transform="translate(140 17.5)">
+    <rect x="-6.6" y="-7" width="13.2" height="14" rx="1.6" fill="#42cdd8" stroke="#14828d" stroke-width=".8" filter="url(#glow)"/>
+    <path d="M-5-4h10" stroke="#ecffff" stroke-width=".8"/>
+    <circle cy="1.6" r="3.6" fill="#168491" stroke="#e9ffff" stroke-width=".9"/>
+    <path d="M-2.8 2q2.8-2 5.6 0" stroke="#94f4f0" fill="none" stroke-width=".8"/>
+    <circle cx="4.3" cy="-5.5" r=".7" fill="#ecffff"/>
+  </g>
+  <!-- Television -->
+  <g transform="translate(196 17.5)" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="-8" y="-6" width="16" height="11" rx="1.6" fill="#9c8bff" stroke="#6854c7" stroke-width=".8" filter="url(#glow)"/>
+    <rect x="-5.9" y="-4" width="11.8" height="6.8" rx=".5" fill="#ece7ff"/>
+    <path d="M0 5v2m-3 0h6M-5-1l4-2" stroke="#6854c7" stroke-width=".9" fill="none"/>
+  </g>
+  <!-- Smartphone -->
+  <g transform="translate(252 17.5) rotate(7)">
+    <rect x="-4.8" y="-7.6" width="9.6" height="15.2" rx="1.8" fill="#fa6657" stroke="#ad372c" stroke-width=".8" filter="url(#glow)"/>
+    <rect x="-3.3" y="-5.6" width="6.6" height="10.6" rx=".8" fill="#ffe5d9"/>
+    <path d="M-1.6-6.5h3.2M-1 6.2h2" stroke="#fff5ed" stroke-width=".75" stroke-linecap="round"/>
+  </g>
+  <!-- Coffee machine -->
+  <g transform="translate(308 17.5)" stroke-linejoin="round">
+    <path d="M-6-6h12v3H2v8h4v2H-6z" fill="#63d08d" stroke="#26814a" stroke-width=".8" filter="url(#glow)"/>
+    <path d="M-4 0h4v4q-2 2-4 0zm4 .5q3 0 2 2H0M-4-4h2" fill="#e1ffea" stroke="#26814a" stroke-width=".6"/>
+  </g>
+  <!-- Vacuum cleaner -->
+  <g transform="translate(364 17.5)" stroke-linecap="round" stroke-linejoin="round">
+    <g filter="url(#glow)" fill="#ffac53" stroke="#b36519" stroke-width=".8">
+      <path d="M-1-8q3-1 3 2L-3 4H4v2h-9l2-3 4-9"/>
+      <rect x="-3" y="-4" width="4.6" height="7.5" rx="1.7" transform="rotate(25)"/>
+    </g>
+    <path d="M-1-1L.5-4.5" stroke="#fff1d2" stroke-width=".8"/>
+  </g>
+  <!-- Blender -->
+  <g transform="translate(420 17.5)" stroke-linejoin="round">
+    <g filter="url(#glow)" fill="#5aafff" stroke="#286eb2" stroke-width=".8">
+      <path d="M-5-7h10L3 1h-6z"/>
+      <rect x="-5" y="1" width="10" height="6" rx="1.4"/>
+      <path d="M5-5q6 0 2 5H3" fill="none"/>
+    </g>
+    <path d="M-4-6h8m-1 2h-4m0 8h2" stroke="#e4f6ff" stroke-width=".8" stroke-linecap="round"/>
+  </g>
+</svg>
