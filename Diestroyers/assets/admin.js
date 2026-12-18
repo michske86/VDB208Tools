@@ -31,6 +31,8 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
   const alias = field => field[0].toLowerCase()+field.slice(1);
   const targetIdentity = new Set(["Periode","periode","EntiteitType","entiteitType","Naam","naam","ShopNr","shopNr"]);
   const sellerDrafts = new WeakSet();
+  const sellerOriginal = new WeakMap((state.verkopers || []).map(person=>[person,structuredClone(person)]));
+  const pendingDeletes = [];
   let carouselAdmin;
   let indexLinksAdmin; let newsAdmin;
   let published = JSON.stringify(base);
@@ -101,6 +103,25 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       ["Winkel","Winkelnaam"],["ShopNr","Winkelnummer"],["Regio","Regio"],["Actief","Status"]
     ]}
   };
+  function queueSellerDeletion(person,entry) {
+    const original=entry && sellerOriginal.get(entry);
+    const id=String(original?.PersoneelsNr || original?.personeelsNr || person.id || "").trim();
+    const name=String(original?.Naam || original?.naam || person.name || "").trim();
+    const aliases=[person.name,original?.ImportAlias,original?.importAlias,entry?.ImportAlias].filter(value=>value && norm(value)!==norm(name));
+    if(!id && !name) return;
+    if(!archiveReady) {
+      status($("saveStatus"),["Het maandarchief is niet beschikbaar. Vernieuw Admin voordat je definitief verwijdert."]);
+      return;
+    }
+    if(!confirm(name+" definitief verwijderen? Alle individuele resultaten, targets en historiek verdwijnen bij het publiceren. Deze actie kan niet via Admin ongedaan worden gemaakt.")) return;
+    const removal={id,name,aliases:[...new Set(aliases)]};
+    if(entry) state.verkopers=state.verkopers.filter(row=>row!==entry);
+    pendingDeletes.push(removal);
+    (state.verwijderdeVerkopers ||= []).push(removal);
+    archive.purgeConfig(state,[removal]);
+    renderRecords("verkopers");
+    status($("saveStatus"),[name+" staat klaar om definitief te verwijderen. Klik op Wijzigingen opslaan om te publiceren."],true);
+  }
   function renderSellerArchive() {
     const sellerId = row => norm(row.PersoneelsNr || row.personeelsNr);
     const sellerName = row => row.Naam || row.naam;
@@ -116,10 +137,11 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       const key = id || norm(name);
       if (!archived.has(key)) archived.set(key,{id,name});
     }
-    const visible=[...archived.values()].filter(resultEdits.hasSellerHistory).map(person=>person.name);
+    const removed=archive.sellerMatches(state.verwijderdeVerkopers||[]);
+    const visible=[...archived.values()].filter(person=>!removed(person)&&resultEdits.hasSellerHistory(person)).sort((a,b)=>a.name.localeCompare(b.name,"nl-BE"));
     $("sellerArchive").hidden=!visible.length;
-    $("archivedSellerTable").innerHTML=visible.sort((a,b)=>a.localeCompare(b,"nl-BE"))
-      .map(name=>`<li class="score-row name-only"><span class="score-name">${escape(name)}</span></li>`).join("");
+    $("archivedSellerTable").innerHTML=visible.map((person,index)=>`<li class="score-row name-only"><span class="score-name">${escape(person.name)}</span><button type="button" class="score-button" data-archive-delete="${index}">Definitief verwijderen</button></li>`).join("");
+    for(const button of $("archivedSellerTable").querySelectorAll("[data-archive-delete]")) button.onclick=()=>queueSellerDeletion(visible[Number(button.dataset.archiveDelete)]);
   }
   function renderRecords(kind, selected = -1) {
     const list = state[kind], definition = listDefinitions[kind];
@@ -131,9 +153,10 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
         ? `<label class="score-field">${label}<select data-key="${key}"><option value="Ja"${active(entry)?" selected":""}>Actief</option><option value="Nee"${active(entry)?"":" selected"}>Inactief</option></select></label>`
         : `<label class="score-field">${label}<input data-key="${key}" value="${escape(entry[key] ?? entry[alias(key)])}"></label>`).join("");
       const action = kind==="district" ? "Winkel verwijderen" : active(entry) ? "Deactiveren" : "";
+      const permanent = kind==="verkopers" && !sellerDrafts.has(entry) ? '<button type="button" class="score-button" data-permanent-delete>Definitief verwijderen</button>' : "";
       const discard = sellerDrafts.has(entry) ? '<button type="button" class="score-button" data-discard>Nieuwe verkoper verwijderen</button>' : "";
       return `<details class="admin-record" data-record-index="${index}"${index===selected?" open":""}><summary>${escape(entry[definition.name] || entry[alias(definition.name)] || "Nieuw")}${active(entry)?"":"<small>Inactief</small>"}</summary>
-        <div class="admin-editor"><div class="admin-grid">${fields}</div>${action?`<button type="button" class="score-button" data-remove>${action}</button>`:""}${discard}</div></details>`;
+        <div class="admin-editor"><div class="admin-grid">${fields}</div>${action?`<button type="button" class="score-button" data-remove>${action}</button>`:""}${discard}${permanent}</div></details>`;
     };
     for (const [container,enabled,emptyMessage] of sections) {
       container.innerHTML=list.map((entry,index)=>enabled===null || active(entry)===enabled ? renderRow(entry,index) : "").join("")
@@ -188,6 +211,8 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
         else list.splice(index,1);
         renderRecords(kind);
       };
+      const permanent = panel.querySelector("[data-permanent-delete]");
+      if(permanent) permanent.onclick=()=>queueSellerDeletion({id:entry.PersoneelsNr||entry.personeelsNr,name:entry.Naam||entry.naam},entry);
       const discard = panel.querySelector("[data-discard]");
       if (discard) discard.onclick = () => {
         list.splice(index,1);
@@ -697,6 +722,8 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
         if (name) names.add(name);
       }
     }
+    const removed=archive.sellerMatches(state.verwijderdeVerkopers||[]);
+    if(state.verkopers.some(removed)) errors.push("Een definitief verwijderde verkoper kan niet opnieuw worden toegevoegd.");
     for (const [index,entry] of state.tvIncentives.entries()) {
       const label = entry.name?.trim() || "Incentive "+(index+1);
       const dateIssue = monthly.dateError(entry);
@@ -804,7 +831,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     return fetch(configEndpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},
       body:JSON.stringify({branch:"main",sha:file.sha,message,content:base64(serialize(data))})});
   }
-  async function publishArchive(headers,saved,changes) {
+  async function publishArchive(headers,saved,changes,removals=[]) {
     const repo="https://api.github.com/repos/michske86/VDB208Tools";
     const request=async url=>{
       const response=await fetch(url,{headers,cache:"no-store"});
@@ -821,10 +848,49 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     for (const draft of changes) archive.update(next.maanden[draft.periode],draft,resultEdits,String(state.shop.shopNr),stamp);
     saved.archiefVersie=next.versie;
     const periods=new Set(changes.map(row=>row.periode));
+    if(removals.length) for(const [period,month] of Object.entries(next.maanden)) {
+      const before=JSON.stringify(month);
+      archive.purgeMonth(month,removals);
+      if(JSON.stringify(month)!==before) periods.add(period);
+    }
     const files=[
       ["assets/config-data.js",serialize(saved)],["assets/archief-data.js",archive.project(next)],
       ...[...periods].map(period=>["archief/"+period+".json",JSON.stringify(next.maanden[period],null,2)+"\n"])
     ];
+    if(removals.length) {
+      const readRaw=async path=>{
+        const response=await fetch(repo+"/contents/Diestroyers/"+path+"?ref="+head,{headers:{...headers,Accept:"application/vnd.github.raw+json"},cache:"no-store"});
+        checkResponse(response);
+        return response.text();
+      };
+      const auxiliary=["assets/klantbeleving-archief.js","assets/december-sales.json","assets/nps-reviews-last-good.json","assets/omzet-snapshots.tsv","assets/resultaten-recovery.tsv"];
+      const [bundle,version,...extras]=await Promise.all(["assets/dashboard-data.js","dashboard-version.json",...auxiliary].map(readRaw));
+      const result=await archive.purgeBundle(bundle,removals);
+      files.push(["assets/dashboard-data.js",result.bundle],["dashboard-version.json",JSON.stringify({...JSON.parse(version),dataRevision:result.revision})+"\n"]);
+      for(const [index,path] of auxiliary.entries()) {
+        const content=archive.purgeAuxiliary(path,extras[index],removals);
+        if(content!==extras[index]) files.push([path,content]);
+      }
+    }
+    // De volledige resultaatbundel is groter dan een normale configuratiewijziging.
+    // Upload blobs afzonderlijk en publiceer alle bestanden via één fast-forward commit.
+    if(removals.length) {
+      const post=async (path,body,method="POST")=>{
+        const response=await fetch(repo+path,{method,headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+        checkResponse(response);
+        return response.json();
+      };
+      const parent=await request(repo+"/git/commits/"+head);
+      const tree=[];
+      for(const [path,content] of files) {
+        const blob=await post("/git/blobs",{content:base64(content),encoding:"base64"});
+        if(!blob.sha) throw new Error("GitHub kon een verwijderbestand niet opslaan.");
+        tree.push({path:"Diestroyers/"+path,mode:"100644",type:"blob",sha:blob.sha});
+      }
+      const updatedTree=await post("/git/trees",{base_tree:parent.tree.sha,tree});
+      const commit=await post("/git/commits",{message:"Verwijder verkoper en individuele historiek",tree:updatedTree.sha,parents:[head]});
+      await post("/git/refs/heads/main",{sha:commit.sha,force:false},"PATCH");
+    } else {
     const response=await fetch("https://api.github.com/graphql",{method:"POST",headers:{...headers,"Content-Type":"application/json"},
       body:JSON.stringify({
         query:"mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}",
@@ -835,6 +901,7 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     checkResponse(response);
     const result=await response.json();
     if (!result.data?.createCommitOnBranch?.commit?.oid) throw new Error("GitHub kon het archief niet opslaan. Vernieuw Admin als er intussen nieuwe cijfers zijn.");
+    }
     storedArchive=next;
     window.DIESTROYERS_ARCHIEF=next;
     window.DIESTROYERS_CONFIG_DATA=saved;
@@ -885,11 +952,13 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       const saved=structuredClone(snapshot());
       const submittedDrafts=state.verkopers.filter(person=>sellerDrafts.has(person));
       const items=archivedDrafts();
-      if (items.length) {
+      const removals=pendingDeletes.slice();
+      if (items.length || removals.length) {
         const keep=corrections().filter(row=>!items.includes(row));
         if (keep.length) saved.resultaatCorrecties=keep;
         else delete saved.resultaatCorrecties;
-        await publishArchive(headers,saved,items);
+        await publishArchive(headers,saved,items,removals);
+        pendingDeletes.splice(0,removals.length);
         if (keep.length) state.resultaatCorrecties=keep;
         else delete state.resultaatCorrecties;
       } else {
@@ -901,10 +970,11 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
       published=sent;
       publishedCorrections=JSON.parse(sent).resultaatCorrecties || [];
       submittedDrafts.forEach(person=>sellerDrafts.delete(person));
+      for(const person of state.verkopers) sellerOriginal.set(person,structuredClone(person));
       renderRecords("verkopers");
       if (["targets","resultaten"].includes($("adminSection").value)) renderTargets();
       if ($("adminSection").value==="archief") renderArchive();
-      status(output,[items.length?"Opgeslagen in het maandarchief. De website en TV lezen dit na de publicatie van GitHub Pages."
+      status(output,[removals.length?"Verkoper en individuele historiek definitief verwijderd. GitHub Pages verwerkt de publicatie.":items.length?"Opgeslagen in het maandarchief. De website en TV lezen dit na de publicatie van GitHub Pages."
         : "Opgeslagen op GitHub. De wijziging wordt zichtbaar nadat GitHub Pages de configuratie heeft gepubliceerd.",...tokenNotes()],true);
     } catch (error) {
       status(output,[error.message || "Opslaan op GitHub is mislukt."]);
@@ -917,6 +987,10 @@ import { adminKey, call, readSession, saveSession } from "../../meldingen/ui.mjs
     }
   }
   function download() {
+    if (pendingDeletes.length) {
+      status($("saveStatus"),["Publiceer eerst de definitieve verwijdering vanuit Admin."]);
+      return;
+    }
     if (archivedDrafts().length) {
       status($("saveStatus"),["Sla de archiefcorrecties op en download de maand daarna via Archief."]);
       return;

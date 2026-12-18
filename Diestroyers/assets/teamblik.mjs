@@ -177,6 +177,10 @@ function getSnapshot() {
       window.DIESTROYERS_RESULTATEN = bundle.results;
       window.DIESTROYERS_CONFIG_DATA = config;
       await loadScript(new URL("data-bridge.js?v=tv-targets-2", assets), true);
+      if (config.verwijderdeVerkopers?.length) {
+        if (!window.ScorebladArchief?.purgeSource) await loadScript(new URL("archief.js?v=2", assets));
+        window.ScorebladArchief.purgeSource(window, config.verwijderdeVerkopers);
+      }
       snapshot = {
         revision: dataRevision, configVersion, day,
         ...readStore(window.DIESTROYERS_RESULTATEN, bundle.imported, bundle.salesExtra)

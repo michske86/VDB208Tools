@@ -26,6 +26,98 @@
     {key:"S",value:"SEuro",percentage:"SRatio",count:"SStuks"}
   ];
   const keysFor=metric=>[metric.value,metric.percentage,metric.count,metric.chances].filter(Boolean);
+  // Personeelsnummer blijft de identiteit wanneer een verkoper van naam verandert.
+  function sellerMatches(people) {
+    return (row) => {
+      const id=text(row?.PersoneelsNr ?? row?.personeelsNr ?? row?.id);
+      const name=norm(row?.Naam ?? row?.naam ?? row?.name ?? row?.sellerName);
+      return people.some(person => id && person.id ? id===text(person.id)
+        : name && [person.name,...(person.aliases||[])].some(value=>norm(value)===name));
+    };
+  }
+  function purgeConfig(config,people) {
+    const matches=sellerMatches(people);
+    config.verkopers=(config.verkopers||[]).filter(row=>!matches(row));
+    config.targets=(config.targets||[]).filter(row=>typeOf(row)!=="verkoper"||!matches(row));
+    if (Array.isArray(config.resultaatCorrecties)) config.resultaatCorrecties=config.resultaatCorrecties.filter(row=>typeOf({EntiteitType:row.type})!=="verkoper"||!matches(row));
+  }
+  function purgeMonth(snapshot,people) {
+    const matches=sellerMatches(people);
+    for(const key of ["resultaten","historiek","details","targetsBijAfsluiting"]) {
+      snapshot[key]=(snapshot[key]||[]).filter(row=>typeOf(row)!=="verkoper"||!matches(row));
+    }
+    snapshot.wijzigingen=(snapshot.wijzigingen||[]).filter(row=>norm(row.type)!=="verkoper"||!matches(row));
+  }
+  function purgeSource(source,people) {
+    if (!people?.length) return;
+    const matches=sellerMatches(people);
+    for(const key of ["DIESTROYERS_RESULTATEN","DIESTROYERS_HISTORIEK_DAG","DIESTROYERS_HISTORIEK_MAAND","DIESTROYERS_KPI_DETAIL","DIESTROYERS_TARGETS"]) {
+      if(Array.isArray(source[key])) source[key]=source[key].filter(row=>typeOf(row)!=="verkoper"||!matches(row));
+    }
+    if(Array.isArray(source.DIESTROYERS_VERKOPERS)) source.DIESTROYERS_VERKOPERS=source.DIESTROYERS_VERKOPERS.filter(row=>!matches(row));
+    for(const key of ["DIESTROYERS_GISTEREN_SERVICE","DIESTROYERS_OMZET_DAG"]) {
+      if(Array.isArray(source[key]?.sellers)) source[key].sellers=source[key].sellers.filter(row=>!matches(row));
+    }
+    for(const key of ["DIESTROYERS_AVV","DIESTROYERS_NPS"]) {
+      const data=source[key];
+      if(!data) continue;
+      for(const id of Object.keys(data.sellers||{})) if(matches({id})) delete data.sellers[id];
+      if(key==="DIESTROYERS_NPS") for(const field of ["details","comments"]) {
+        if(Array.isArray(data[field])) data[field]=data[field].filter(row=>!matches({id:row.sellerBips,name:row.sellerName}));
+      }
+    }
+    for(const id of Object.keys(source.DIESTROYERS_PORTFOLIO||{})) if(matches({id})) delete source.DIESTROYERS_PORTFOLIO[id];
+    for(const month of Object.values(source.DIESTROYERS_AVV_ARCHIVE?.months||{})) {
+      for(const id of Object.keys(month.sellers||{})) if(matches({id})) delete month.sellers[id];
+    }
+  }
+  async function purgeBundle(bundle,people) {
+    const newline=bundle.indexOf("\n");
+    if(newline<0) throw new Error("Onleesbare resultaatbundel.");
+    const body=bundle.slice(newline+1);
+    const assignments=/^window\.(DIESTROYERS_[A-Z_]+)\s*=\s*([\s\S]*?);[ \t]*\r?$/gm;
+    const data={};
+    for(const match of body.matchAll(assignments)) {
+      // De Excel-export bevat JS-getallen zoals 123. die geen geldige JSON zijn.
+      const json=match[2].replace(/"(?:\\.|[^"\\])*"|-?\d+\.(?=[,\]}\s])/g, token=>token.startsWith('"')?token:token+"0");
+      data[match[1]]=JSON.parse(json);
+    }
+    if(!Array.isArray(data.DIESTROYERS_RESULTATEN)) throw new Error("Resultaatbundel kon niet worden gecontroleerd.");
+    const before=Object.fromEntries(Object.entries(data).map(([key,value])=>[key,JSON.stringify(value)]));
+    purgeSource(data,people);
+    const next=body.replace(assignments,(whole,key)=>JSON.stringify(data[key])===before[key]?whole:"window."+key+" = "+JSON.stringify(data[key])+";");
+    const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(next));
+    const revision=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,"0")).join("");
+    return {bundle:'window.DIESTROYERS_DATA_REVISION = "'+revision+'";\n'+next,revision};
+  }
+  function purgeAuxiliary(path,content,people) {
+    const matches=sellerMatches(people);
+    if(path.endsWith("klantbeleving-archief.js")) {
+      const match=content.match(/^\s*window\.DIESTROYERS_AVV_ARCHIVE\s*=\s*([\s\S]+);\s*$/);
+      if(!match) throw new Error("Ongeldig klantbelevingsarchief.");
+      const data={DIESTROYERS_AVV_ARCHIVE:JSON.parse(match[1])};
+      purgeSource(data,people);
+      return "window.DIESTROYERS_AVV_ARCHIVE = "+JSON.stringify(data.DIESTROYERS_AVV_ARCHIVE)+";\n";
+    }
+    if(path.endsWith("december-sales.json")) {
+      const data=JSON.parse(content);
+      for(const [date,rows] of Object.entries(data.days||{})) data.days[date]=rows.filter(row=>!matches(row));
+      return JSON.stringify(data,null,2)+"\n";
+    }
+    if(path.endsWith("nps-reviews-last-good.json")) {
+      return JSON.stringify(JSON.parse(content).filter(row=>!matches({name:row.sellerName})),null,2)+"\n";
+    }
+    if(path.endsWith("omzet-snapshots.tsv")) return content.split("\n").filter(line=>!matches({id:line.split("\t")[1]})).join("\n");
+    if(path.endsWith("resultaten-recovery.tsv")) {
+      const [header,...lines]=content.split("\n");
+      const cols=header.trimEnd().split("\t");
+      return [header,...lines.filter(line=>{
+        const values=line.split("\t");
+        return norm(values[cols.indexOf("EntiteitType")])!=="verkoper"||!matches({id:values[cols.indexOf("PersoneelsNr")],name:values[cols.indexOf("Naam")]});
+      })].join("\n");
+    }
+    throw new Error("Onbekende verwijderbron: "+path);
+  }
   function currentMonth(date=new Date()) {
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit"}).formatToParts(date);
     return parts.find(part=>part.type==="year").value+"-"+parts.find(part=>part.type==="month").value;
@@ -71,12 +163,15 @@
     return output;
   }
   function apply(source=w) {
+    const removed=source.DIESTROYERS_CONFIG_DATA?.verwijderdeVerkopers||[];
+    purgeSource(source,removed);
     const published=source.DIESTROYERS_ARCHIEF;
     const expected=source.DIESTROYERS_CONFIG_DATA?.archiefVersie;
     const entries=Object.entries(published?.maanden || {});
     if (published?.format!==1 || !expected || published.versie!==expected ||
       !entries.every(([period,snapshot])=>valid(snapshot,period))) return false;
     const archive=Object.fromEntries(entries);
+    if(removed.length) for(const snapshot of Object.values(archive)) purgeMonth(snapshot,removed);
     const data=read(source);
     for (const [bucket,key] of Object.entries(buckets)) source[key]=compatible(data[bucket],archive,bucket);
     return true;
@@ -148,10 +243,11 @@
   function project(archive) {
     return "window.DIESTROYERS_ARCHIEF = "+JSON.stringify(archive)+";\nwindow.ScorebladArchief.apply(window);\n";
   }
-  const api={buckets,currentMonth,read,periods,valid,capture,apply,update,project};
+  const api={buckets,currentMonth,read,periods,valid,capture,apply,update,project,sellerMatches,purgeConfig,purgeMonth,purgeSource,purgeBundle,purgeAuxiliary};
   if (typeof module!=="undefined") module.exports=api;
   else {
     w.ScorebladArchief=api;
+    purgeSource(w,w.DIESTROYERS_CONFIG_DATA?.verwijderdeVerkopers);
     const version=w.DIESTROYERS_CONFIG_DATA?.archiefVersie;
     if (w.document?.currentScript?.hasAttribute("data-load-archive") && /^[a-zA-Z0-9_.:-]{1,64}$/.test(version||"")) {
       w.document.write('<script src="assets/archief-data.js?rev='+encodeURIComponent(version)+'"><\/script>');

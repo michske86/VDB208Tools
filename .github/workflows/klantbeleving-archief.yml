@@ -6,6 +6,8 @@ on:
     paths:
       - Diestroyers/assets/dashboard-data.js
       - Diestroyers/tools/archive-klantbeleving.cjs
+      - Diestroyers/tools/purge-deleted-sellers.cjs
+      - Diestroyers/assets/archief.js
       - .github/workflows/klantbeleving-archief.yml
   workflow_dispatch:
 
@@ -31,8 +33,10 @@ jobs:
           for attempt in 1 2 3; do
             git fetch --no-tags origin main
             git switch --detach FETCH_HEAD
+            node Diestroyers/tools/purge-deleted-sellers.cjs
             node Diestroyers/tools/archive-klantbeleving.cjs
-            git add -- Diestroyers/assets/klantbeleving-archief.js
+            node Diestroyers/tools/purge-deleted-sellers.cjs
+            git add -- Diestroyers/assets/klantbeleving-archief.js Diestroyers/assets/dashboard-data.js Diestroyers/dashboard-version.json Diestroyers/assets/archief-data.js Diestroyers/assets/config-data.js Diestroyers/archief/*.json Diestroyers/assets/december-sales.json Diestroyers/assets/nps-reviews-last-good.json Diestroyers/assets/omzet-snapshots.tsv Diestroyers/assets/resultaten-recovery.tsv
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Archiveer afgesloten Diestroyers-klantbeleving"
             if git push origin HEAD:main; then exit 0; fi
