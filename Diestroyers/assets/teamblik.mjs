@@ -4,9 +4,15 @@ const rows = document.querySelector("#teamblik-resultaten");
 const status = document.querySelector("#teamblik-status");
 const updated = document.querySelector("#teamblik-update");
 const updateLine = updated.parentElement;
+const login = document.querySelector("#teamblik-login");
+const password = document.querySelector("#teamblik-password");
+const submit = login.querySelector("button");
+const countdown = document.querySelector("#teamblik-countdown");
+const closeButton = document.querySelector("#teamblik-close");
 const assets = new URL("./", import.meta.url);
 const versionUrl = new URL("../dashboard-version.json", assets);
-const touchDuration = 10000;
+const displayDuration = 10000;
+const passwordHash = "c85d6abe3cea1cb877384f55a9dac59bbdc71830a5ff316014c3863283468281";
 const metrics = [
   ["LIFE", "Life", "count"],
   ["INS", "Insurance", "ratio"],
@@ -32,7 +38,7 @@ let loading;
 let lastCheck = 0;
 let trigger = 0;
 let closeTimer;
-let pointer = "";
+let countdownTimer;
 
 function number(value) {
   if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
@@ -311,51 +317,113 @@ function close() {
   if (panel.hidden) return;
   trigger++;
   clearTimeout(closeTimer);
+  clearInterval(countdownTimer);
+  const restoreFocus = panel.contains(document.activeElement) && document.hasFocus();
   panel.hidden = true;
   control.setAttribute("aria-expanded", "false");
+  panel.dataset.stage = "locked";
+  countdown.hidden = true;
+  countdown.textContent = "";
+  login.reset();
+  submit.disabled = false;
+  password.removeAttribute("aria-invalid");
   rows.replaceChildren();
-  updated.textContent = "";
-  updated.removeAttribute("datetime");
-}
-
-async function open(event) {
-  const current = ++trigger;
-  const touch = event.pointerType === "touch" || event.pointerType === "pen" ||
-    (!event.pointerType && event.detail > 0 && (pointer === "touch" || pointer === "pen" || matchMedia("(hover: none)").matches));
-  control.setAttribute("aria-expanded", "true");
   rows.hidden = true;
   updateLine.hidden = true;
-  status.hidden = false;
-  status.textContent = "Resultaten laden…";
-  panel.hidden = false;
-  if (touch) closeTimer = setTimeout(close, touchDuration);
-  try {
-    const data = await getSnapshot();
-    if (current !== trigger) return;
-    draw(data);
-    if (touch) {
-      clearTimeout(closeTimer);
-      closeTimer = setTimeout(close, touchDuration);
-    }
-  } catch {
-    if (current === trigger) status.textContent = "De winkelresultaten konden niet worden geladen. Probeer opnieuw.";
-  }
+  status.hidden = true;
+  updated.textContent = "";
+  updated.removeAttribute("datetime");
+  if (restoreFocus) control.focus({ preventScroll: true });
 }
 
-control.addEventListener("pointerdown", event => { pointer = event.pointerType; });
-control.addEventListener("click", event => {
-  if (panel.hidden) open(event);
+function open() {
+  trigger++;
+  panel.dataset.stage = "locked";
+  login.hidden = false;
+  login.reset();
+  status.hidden = true;
+  countdown.hidden = true;
+  control.setAttribute("aria-expanded", "true");
+  panel.hidden = false;
+  password.focus({ preventScroll: true });
+}
+
+function startCountdown() {
+  const end = performance.now() + displayDuration;
+  countdown.hidden = false;
+  function tick() {
+    const remaining = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+    if (!remaining) {
+      close();
+      return;
+    }
+    countdown.textContent = remaining + " s";
+  }
+  tick();
+  countdownTimer = setInterval(tick, 100);
+  closeTimer = setTimeout(close, displayDuration);
+}
+
+login.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (submit.disabled || panel.hidden || panel.dataset.stage !== "locked") return;
+  const current = ++trigger;
+  submit.disabled = true;
+  status.hidden = true;
+  const entered = password.value;
+  password.value = "";
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(entered));
+    if (current !== trigger) return;
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    if (hash !== passwordHash) {
+      password.setAttribute("aria-invalid", "true");
+      status.textContent = "Onjuist wachtwoord.";
+      status.hidden = false;
+      password.focus({ preventScroll: true });
+      return;
+    }
+    password.removeAttribute("aria-invalid");
+    login.hidden = true;
+    panel.dataset.stage = "loading";
+    status.textContent = "Resultaten laden…";
+    status.hidden = false;
+    const data = await getSnapshot();
+    if (current !== trigger) return;
+    panel.dataset.stage = "results";
+    draw(data);
+    closeButton.focus({ preventScroll: true });
+    startCountdown();
+  } catch {
+    if (current !== trigger) return;
+    panel.dataset.stage = "locked";
+    login.hidden = false;
+    status.textContent = "De winkelresultaten konden niet worden geladen. Probeer opnieuw.";
+    status.hidden = false;
+    password.focus({ preventScroll: true });
+  } finally {
+    if (current === trigger) submit.disabled = false;
+  }
+});
+
+password.addEventListener("input", () => {
+  password.removeAttribute("aria-invalid");
+  status.hidden = true;
+});
+control.addEventListener("click", () => {
+  if (panel.hidden) open();
   else close();
 });
-control.addEventListener("pointerleave", event => {
-  if (event.pointerType === "mouse") close();
-});
-control.addEventListener("blur", close);
+closeButton.addEventListener("click", close);
 document.addEventListener("pointerdown", event => {
   if (!control.contains(event.target) && !panel.contains(event.target)) close();
 });
-document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !panel.hidden) {
+    event.preventDefault();
+    close();
+  }
+});
 document.addEventListener("visibilitychange", () => { if (document.hidden) close(); });
 window.addEventListener("blur", close);
 window.addEventListener("pagehide", close);
-window.addEventListener("scroll", close, { capture: true, passive: true });
