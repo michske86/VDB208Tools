@@ -22,6 +22,38 @@ let newId = null;
 let busy = false;
 let renderedDay = null;
 
+const assigneePalette = [
+  "#f5cdd7", "#d5d3fa", "#c5e1fc", "#c6efdf", "#f7debd", "#f9edb4",
+  "#e3d1fa", "#bde6e9", "#f9cfc1", "#d9e8ba", "#f1d2eb", "#dedcce",
+  "#c5c6e0", "#d0e7ce", "#b5c3f4", "#d1e6f0"
+];
+
+function assigneeColors(names) {
+  const colors = new Map();
+  const used = new Set();
+  for (const name of names) {
+    let hash = 0;
+    for (const char of name.normalize("NFC").toLocaleLowerCase("nl-BE")) {
+      hash = (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0;
+    }
+    let index = hash % assigneePalette.length;
+    if (used.size < assigneePalette.length) {
+      while (used.has(index)) index = (index + 1) % assigneePalette.length;
+      colors.set(name, assigneePalette[index]);
+      used.add(index);
+    } else {
+      colors.set(name, "hsl(" + (hash % 360) + " 72% " + (85 + colors.size / 100) + "%)");
+    }
+  }
+  return colors;
+}
+
+function filterOption(label, value, count, color) {
+  const option = new Option(label + " (" + count + ")", value);
+  option.style.backgroundColor = color || "var(--white)";
+  return option;
+}
+
 async function api(path, options = {}) {
   const headers = {};
   if (options.body) headers["Content-Type"] = "application/json";
@@ -96,15 +128,24 @@ function render() {
   const days = taskCalendarDays();
   renderedDay = days.today;
   list.replaceChildren();
-  openCount.textContent = tasks.filter(task => !task.done).length + " open";
+  const openTasks = tasks.filter(task => !task.done);
+  openCount.textContent = openTasks.length + " open";
   openCount.hidden = false;
   const previous = assigneeFilter.value;
   const assignees = [...new Set(tasks.map(task => task.assignee).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "nl-BE"));
-  assigneeFilter.replaceChildren(new Option("Iedereen", "all"), new Option("Onverdeeld", "none"),
-    ...assignees.map(name => new Option(name, "person:" + name)));
+  const colors = assigneeColors(assignees);
+  const openByName = new Map();
+  for (const task of openTasks) {
+    const name = task.assignee || "";
+    openByName.set(name, (openByName.get(name) || 0) + 1);
+  }
+  assigneeFilter.replaceChildren(filterOption("Iedereen", "all", openTasks.length),
+    filterOption("Onverdeeld", "none", openByName.get("") || 0),
+    ...assignees.map(name => filterOption(name, "person:" + name, openByName.get(name) || 0, colors.get(name))));
   if ([...assigneeFilter.options].some(option => option.value === previous)) assigneeFilter.value = previous;
   const selected = assigneeFilter.value;
+  assigneeFilter.style.backgroundColor = colors.get(selected.startsWith("person:") ? selected.slice(7) : "") || "";
   const shown = tasks.filter(task => (completed.checked || !task.done) &&
     (selected === "all" || (selected === "none" ? !task.assignee : selected === "person:" + task.assignee)))
     .map(task => ({ task, deadline: taskDeadlineGroup(task, days) }))
@@ -129,6 +170,7 @@ function render() {
     const row = document.createElement("li");
     row.className = "todo-task";
     if (task.done) row.classList.add("todo-done");
+    if (task.assignee) row.style.setProperty("--assignee-tint", colors.get(task.assignee));
     const entry = document.createElement("label");
     const toggle = document.createElement("input");
     toggle.type = "checkbox";
@@ -140,8 +182,15 @@ function render() {
     description.append(title);
     if (task.assignee || deadline.id === "overdue" || task.recurrence) {
       const detail = document.createElement("small");
-      detail.textContent = [task.assignee, deadline.id === "overdue" && formatTaskDate(task.deadline),
+      if (task.assignee) {
+        const badge = document.createElement("span");
+        badge.className = "todo-assignee-badge";
+        badge.textContent = task.assignee;
+        detail.append(badge);
+      }
+      const metadata = [deadline.id === "overdue" && formatTaskDate(task.deadline),
         recurrenceLabels[task.recurrence] && "↻ " + recurrenceLabels[task.recurrence]].filter(Boolean).join(" · ");
+      if (metadata) detail.append(document.createTextNode((task.assignee ? " · " : "") + metadata));
       description.append(detail);
     }
     entry.append(toggle, description);

@@ -38,6 +38,7 @@
 .todo-task input, .todo-options input { flex: none; width: 1.05rem; height: 1.05rem; accent-color: var(--red); }
 .todo-task strong { display: block; overflow-wrap: anywhere; font-size: .92rem; }
 .todo-task small { display: block; margin-top: .08rem; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.todo-assignee-badge { display:inline-block; padding:.04rem .35rem; border-radius:.25rem; background:var(--assignee-tint, var(--section-head)); color:var(--ink); font-weight:650; line-height:1.35; }
 .todo-deadline-heading.todo-overdue { color: var(--red); font-weight: 800; }
 .todo-done strong { color: var(--muted); text-decoration: line-through; }
 .todo-empty, .todo-status { margin: 0; color: var(--muted); font-size: .88rem; }
